@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: crm_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/crm_test
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+
+      # 민감 시크릿 — GitHub Secrets에 등록. 미등록 시 CI용 기본값 사용
+      NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'ci-nextauth-secret-minimum-32-chars-ok' }}
+      LINKCELL_WEBHOOK_SECRET: ${{ secrets.LINKCELL_WEBHOOK_SECRET || 'test-webhook-secret-change-in-prod' }}
+
+      # Stripe — CI에서는 실제 결제 API 호출 없음. 가짜 값으로 앱 구동
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY || 'sk_test_fakekeyforcinotforactualuse000000000000000' }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET || 'whsec_fakecitestvaluefakecitestvaluefakeci' }}
+      STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID || 'price_fake_ci' }}
+
+      # 시드 계정 (테스트 전용)
+      ADMIN_SEED_EMAIL: admin@crm.local
+      ADMIN_SEED_PASSWORD: Admin1234!
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Unit tests (Vitest)
+        run: npx vitest run
+
+      - name: Run database migrations
+        run: npx prisma migrate deploy
+
+      - name: Seed database
+        run: node prisma/seed.js
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests (Playwright)
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+  # ── 자동 배포 (CD) — main 브랜치 push 시 프로덕션 서버에 배포 ───────────────
+  # 활성화하려면:
+  #   1. scripts/setup-github-secrets.sh 실행 → SERVER_HOST, SERVER_USER,
+  #      SSH_PRIVATE_KEY, SERVER_APP_PATH 등록
+  #   2. 아래 job 전체의 주석(#)을 제거
+  #
+  # deploy:
+  #   needs: test
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #
+  #   steps:
+  #     - name: Deploy to production server
+  #       uses: appleboy/ssh-action@v1
+  #       with:
+  #         host: ${{ secrets.SERVER_HOST }}
+  #         username: ${{ secrets.SERVER_USER }}
+  #         key: ${{ secrets.SSH_PRIVATE_KEY }}
+  #         script: |
+  #           set -e
+  #           cd ${{ secrets.SERVER_APP_PATH }}
+  #           git pull origin main
+  #           # HTTP 배포:  docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --no-deps app
+  #           # HTTPS 배포: docker compose -f docker-compose.prod.ssl.yml --env-file .env.prod up -d --build --no-deps app
+  #           docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --no-deps app
+  #           docker compose -f docker-compose.prod.yml exec -T app npx prisma migrate deploy
+  #           echo "배포 완료"

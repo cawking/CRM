@@ -1,0 +1,17 @@
+{
+  "_comment": "Mock Linkcell Webhook Payload",
+  "_headers": {
+    "x-linkcell-event-id": "evt_test_001",
+    "x-linkcell-timestamp": "REPLACE_WITH_CURRENT_UNIX_TIMESTAMP",
+    "x-linkcell-signature": "sha256=REPLACE_WITH_HMAC_SHA256_OF_BODY_USING_WEBHOOK_SECRET"
+  },
+  "event_id": "evt_test_001",
+  "event_type": "customer.created",
+  "timestamp": 1740000000,
+  "data": {
+    "id": "cust_linkcell_001",
+    "name": "홍길동",
+    "phone": "010-1234-5678",
+    "email": "hong@example.com"
+  }
+}

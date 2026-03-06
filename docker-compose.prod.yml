@@ -1,0 +1,81 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 프로덕션 Docker Compose
+#
+# 서비스 구성:
+#   nginx  — 리버스 프록시 (80 → app:3000), 외부 진입점
+#   app    — Next.js 애플리케이션 (standalone 빌드)
+#   db     — PostgreSQL 16 (내부 네트워크 전용, 외부 포트 미노출)
+#
+# 사용법:
+#   1. .env.prod 파일을 .env.example 기반으로 작성한다.
+#   2. docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - frontend
+    restart: always
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    env_file:
+      - .env.prod
+    environment:
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - frontend
+      - backend
+    restart: always
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-crm_prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # 보안: 외부 포트 미노출 (내부 backend 네트워크 전용)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+    restart: always
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true   # DB는 인터넷 접근 불가 (app ↔ db 내부 통신만)

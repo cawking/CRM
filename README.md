@@ -1,36 +1,269 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CRM System
 
-## Getting Started
+상담사(Consultant) 배정 및 고객 상담 이력 관리 CRM 시스템입니다.  
+Next.js 16 (App Router) + PostgreSQL + Prisma로 구축되었습니다.
 
-First, run the development server:
+---
+
+## 주요 기능
+
+| 기능 | 설명 |
+|------|------|
+| 인증 | NextAuth.js 기반 자격증명 로그인 |
+| RBAC | ADMIN / CONSULTANT 역할 분리 |
+| 고객 관리 | 고객 목록 조회 (페이지네이션, 상태 필터) |
+| 배정 | Round-Robin 자동 배정 + 관리자 수동 재배정 |
+| 상담 히스토리 | Append-only 상담 로그 (DB 트리거로 수정/삭제 차단) |
+| 웹훅 | Linkcell HMAC-SHA256 서명 검증 + 중복 방지(inbox 패턴) |
+
+---
+
+## 로컬 개발 환경
+
+### 필요 조건
+
+- Node.js 20+
+- PostgreSQL 16+ (또는 Docker)
+
+### 설치 및 실행
 
 ```bash
+# 의존성 설치
+npm install
+
+# 환경변수 설정
+cp .env.example .env.local
+# .env.local 에서 DATABASE_URL, NEXTAUTH_SECRET 등 수정
+
+# DB 마이그레이션 + 시드
+npx prisma migrate dev
+node prisma/seed.js
+
+# 개발 서버 시작
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000) 접속.  
+초기 관리자 계정은 `.env.local`의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 값을 사용합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 테스트
 
-## Learn More
+```bash
+# 단위 테스트 (vitest)
+npx vitest run
 
-To learn more about Next.js, take a look at the following resources:
+# E2E 테스트 (Playwright) — 로컬 서버가 먼저 실행되어야 함
+npx playwright test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## CI/CD (GitHub Actions)
 
-## Deploy on Vercel
+### GitHub Secrets 등록
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+GitHub 레포지토리에 다음 Secrets를 등록해야 CI가 정상 동작합니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+# gh CLI 설치 후 아래 스크립트 실행
+chmod +x scripts/setup-github-secrets.sh
+./scripts/setup-github-secrets.sh
+```
+
+또는 GitHub 웹 UI에서 직접 등록 (Settings → Secrets and variables → Actions):
+
+| Secret | 설명 | 필수 |
+|--------|------|------|
+| `NEXTAUTH_SECRET` | JWT 서명 키 (`openssl rand -base64 32`) | ✅ |
+| `LINKCELL_WEBHOOK_SECRET` | Linkcell 웹훅 HMAC 시크릿 | ✅ |
+| `STRIPE_SECRET_KEY` | Stripe API 비밀키 (`sk_live_...`) | Stripe 연동 시 |
+| `STRIPE_WEBHOOK_SECRET` | Stripe 웹훅 서명 시크릿 (`whsec_...`) | Stripe 연동 시 |
+| `STRIPE_PRICE_ID` | 멤버십 상품 Price ID | Stripe 연동 시 |
+
+> **CI 기본값**: Secrets 미등록 시 테스트용 가짜 값으로 대체되어 CI는 통과합니다. 실제 Stripe 연동은 프로덕션 Secrets 등록 후 동작합니다.
+
+### 자동 배포(CD) 활성화
+
+1. 서버 관련 Secrets 추가 등록 (`SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SERVER_APP_PATH`)
+2. `.github/workflows/ci.yml`의 `deploy` job 주석 제거
+
+---
+
+## Docker Compose 배포
+
+### 개발 환경 (docker-compose.yml)
+
+```bash
+cp .env.example .env
+# .env 값 수정 후
+
+docker compose up -d --build
+```
+
+앱: http://localhost:3000
+
+---
+
+### 프로덕션 환경 (docker-compose.prod.yml)
+
+구성: **nginx (80) → app (3000) → db (내부 네트워크)**
+
+DB는 외부 포트를 바인딩하지 않으며 `internal` 네트워크로 격리됩니다.
+
+#### 1단계: 환경변수 파일 준비
+
+```bash
+cp .env.example .env.prod
+```
+
+`.env.prod` 필수 항목:
+
+```env
+# DB 연결 (app 서비스 내 db 호스트명 사용)
+DATABASE_URL=postgresql://postgres:<PASSWORD>@db:5432/crm_prod?schema=public
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=<강력한_패스워드>
+POSTGRES_DB=crm_prod
+
+# NextAuth
+NEXTAUTH_SECRET=<openssl rand -base64 32 으로 생성>
+NEXTAUTH_URL=http://<서버_IP_또는_도메인>
+
+# 관리자 초기 계정
+ADMIN_SEED_EMAIL=admin@yourcompany.com
+ADMIN_SEED_PASSWORD=<초기_패스워드>
+
+# Linkcell 웹훅 시크릿
+LINKCELL_WEBHOOK_SECRET=<웹훅_시크릿>
+```
+
+#### 2단계: 빌드 및 실행
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+#### 3단계: 상태 확인
+
+```bash
+# 컨테이너 상태 확인
+docker compose -f docker-compose.prod.yml ps
+
+# 앱 로그 확인
+docker compose -f docker-compose.prod.yml logs -f app
+
+# 헬스체크
+curl http://localhost/api/health
+```
+
+#### 4단계: 업데이트 배포
+
+```bash
+# 이미지 재빌드 + 재시작 (DB 데이터 보존)
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --no-deps app
+```
+
+#### 5단계: 종료 및 볼륨 정리
+
+```bash
+# 서비스 종료 (볼륨 유지)
+docker compose -f docker-compose.prod.yml down
+
+# 볼륨 포함 완전 삭제 (주의: DB 데이터 삭제됨)
+docker compose -f docker-compose.prod.yml down -v
+```
+
+---
+
+### 아키텍처 다이어그램
+
+```
+인터넷
+  │
+  ▼
+[nginx:80]  ── frontend network ──▶ [app:3000]
+                                         │
+                                    backend network
+                                         │
+                                         ▼
+                                    [db:5432]  ← internal (외부 접근 차단)
+```
+
+---
+
+### HTTPS 배포 (Let's Encrypt)
+
+> **전제 조건**: 도메인 A 레코드가 서버 공인 IP를 가리키고, 포트 80/443이 외부에서 접근 가능해야 합니다.
+
+#### 1단계: .env.prod 추가 항목 설정
+
+```env
+DOMAIN=example.com                       # 실제 도메인
+LETSENCRYPT_EMAIL=admin@example.com      # Let's Encrypt 알림 수신 이메일
+NEXTAUTH_URL=https://example.com         # ← https:// 로 변경 필수
+```
+
+#### 2단계: 인증서 최초 발급
+
+```bash
+chmod +x scripts/init-letsencrypt.sh
+./scripts/init-letsencrypt.sh
+```
+
+스크립트가 하는 일:
+1. certbot standalone 모드로 Let's Encrypt 인증서 발급
+2. TLS 권장 설정 파일(`options-ssl-nginx.conf`, `ssl-dhparams.pem`) 생성
+3. Docker named volume(`certbot_conf`)에 인증서 복사
+
+#### 3단계: HTTPS 모드로 시작
+
+```bash
+docker compose -f docker-compose.prod.ssl.yml --env-file .env.prod up -d --build
+```
+
+#### 자동 갱신
+
+`certbot` 컨테이너가 12시간마다 자동으로 갱신을 시도합니다 (만료 30일 전 자동 갱신).
+nginx는 갱신된 인증서를 적용하기 위해 가끔 재시작이 필요합니다:
+
+```bash
+# 갱신 후 nginx 재시작 (월 1회 크론 권장)
+docker compose -f docker-compose.prod.ssl.yml --env-file .env.prod restart nginx
+```
+
+#### HTTPS 아키텍처
+
+```
+인터넷
+  │
+  ▼ 80 (ACME 챌린지 허용 + HTTP→HTTPS 리다이렉트)
+[nginx]
+  │ 443 (TLS 종료)
+  ▼
+[app:3000]  ── frontend network ──▶  [certbot] (인증서 갱신)
+                │
+           backend network
+                │
+                ▼
+           [db:5432]  ← internal
+```
+
+---
+
+## 환경변수 참조
+
+| 변수 | 필수 | 설명 |
+|------|------|------|
+| `DATABASE_URL` | ✅ | PostgreSQL 연결 문자열 |
+| `POSTGRES_USER` | ✅ | PostgreSQL 사용자 |
+| `POSTGRES_PASSWORD` | ✅ | PostgreSQL 패스워드 |
+| `POSTGRES_DB` | ✅ | PostgreSQL 데이터베이스 이름 |
+| `NEXTAUTH_SECRET` | ✅ | JWT 서명 키 (32바이트 이상) |
+| `NEXTAUTH_URL` | ✅ | 앱 공개 URL (예: http://example.com) |
+| `ADMIN_SEED_EMAIL` | ✅ | 초기 관리자 이메일 |
+| `ADMIN_SEED_PASSWORD` | ✅ | 초기 관리자 패스워드 |
+| `LINKCELL_WEBHOOK_SECRET` | ✅ | Linkcell 웹훅 HMAC 시크릿 |
+| `DOMAIN` | HTTPS 전용 | 서버 도메인 (예: `example.com`) |
+| `LETSENCRYPT_EMAIL` | HTTPS 전용 | Let's Encrypt 알림 이메일 |

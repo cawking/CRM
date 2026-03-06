@@ -1,0 +1,246 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState, useMemo } from 'react'
+
+type Customer = {
+  id: string
+  name: string
+  phone: string | null
+  email: string | null
+  status: string
+  callStatus: string | null
+  seminarPaid: boolean
+  seminarDate: string | null
+  attendanceConfirmed: boolean
+  createdAt: string
+  adminMemo: string | null
+  assignments: { consultant: { name: string } | null }[]
+}
+
+type SortState = {
+  column: string | null
+  order: 'asc' | 'desc' | 'asc_empty'
+}
+
+function formatPhone(phone: string | null) {
+  if (!phone) return '-'
+  const p = phone.replace(/[^0-9]/g, '')
+  if (p.length === 11) return p.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3')
+  if (p.length === 10) return p.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')
+  return phone
+}
+
+function getDdayBadge(dateStr: string | null) {
+  if (!dateStr) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return null
+  const diff = Math.round((d.getTime() - today.getTime()) / 86400000)
+  if (diff < 0) return null
+  if (diff === 0) return <span className="ml-1 text-[10px] bg-red-500 text-white px-1.5 py-0.5 rounded-full font-bold">오늘!</span>
+  if (diff === 1) return <span className="ml-1 text-[10px] bg-yellow-400 text-gray-900 px-1.5 py-0.5 rounded-full font-bold">D-1</span>
+  if (diff <= 7) return <span className="ml-1 text-[10px] bg-sky-400 text-white px-1.5 py-0.5 rounded-full font-bold">D-{diff}</span>
+  return null
+}
+
+const CALL_STATUS_COLORS: Record<string, string> = {
+  '성공(3분 이상)': 'bg-green-100 text-green-700',
+  '부재': 'bg-red-100 text-red-600',
+  '거절': 'bg-red-200 text-red-800',
+  '재통화': 'bg-blue-100 text-blue-700',
+  'DCA/결번': 'bg-purple-100 text-purple-700',
+}
+
+export default function CustomerTable({
+  customers,
+  isAdmin,
+  translations: t,
+}: {
+  customers: Customer[]
+  isAdmin: boolean
+  translations: Record<string, string>
+}) {
+  const router = useRouter()
+  const [sort, setSort] = useState<SortState>({ column: null, order: 'asc' })
+
+  const sorted = useMemo(() => {
+    if (!sort.column) return customers
+    const col = sort.column
+    return [...customers].sort((a, b) => {
+      const valA = (a as any)[col] ?? ''
+      const valB = (b as any)[col] ?? ''
+
+      if (col === 'seminarDate') {
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        const dateA = new Date(valA)
+        const dateB = new Date(valB)
+        const validA = !isNaN(dateA.getTime()) && valA !== ''
+        const validB = !isNaN(dateB.getTime()) && valB !== ''
+
+        if (sort.order === 'asc') {
+          if (!validA && !validB) return 0
+          if (!validA) return 1
+          if (!validB) return -1
+          const pastA = dateA < today
+          const pastB = dateB < today
+          if (!pastA && pastB) return -1
+          if (pastA && !pastB) return 1
+          if (!pastA && !pastB) return dateA.getTime() - dateB.getTime()
+          return dateB.getTime() - dateA.getTime()
+        }
+        if (sort.order === 'desc') {
+          if (!validA && !validB) return 0
+          if (!validA) return 1
+          if (!validB) return -1
+          return dateA.getTime() - dateB.getTime()
+        }
+        // asc_empty
+        const futA = validA && dateA >= today
+        const futB = validB && dateB >= today
+        const gA = futA ? 1 : !validA ? 2 : 3
+        const gB = futB ? 1 : !validB ? 2 : 3
+        if (gA !== gB) return gA - gB
+        if (gA === 1) return dateA.getTime() - dateB.getTime()
+        if (gA === 3) return dateB.getTime() - dateA.getTime()
+        return 0
+      }
+
+      const emptyA = valA === '' || valA == null
+      const emptyB = valB === '' || valB == null
+      if (emptyA && emptyB) return 0
+      if (emptyA) return 1
+      if (emptyB) return -1
+      const sA = String(valA).toLowerCase()
+      const sB = String(valB).toLowerCase()
+      if (sA < sB) return sort.order === 'asc' ? -1 : 1
+      if (sA > sB) return sort.order === 'asc' ? 1 : -1
+      return 0
+    })
+  }, [customers, sort])
+
+  function toggleSort(column: string) {
+    setSort((prev) => {
+      if (prev.column !== column) return { column, order: 'asc' }
+      if (column === 'seminarDate') {
+        if (prev.order === 'asc') return { column, order: 'desc' }
+        if (prev.order === 'desc') return { column, order: 'asc_empty' }
+        return { column, order: 'asc' }
+      }
+      return { column, order: prev.order === 'asc' ? 'desc' : 'asc' }
+    })
+  }
+
+  function sortIcon(column: string) {
+    if (sort.column !== column) return ''
+    if (sort.order === 'asc') return ' ▲'
+    if (sort.order === 'desc') return ' ▼'
+    return ' ⬍'
+  }
+
+  const columns = [
+    { key: 'createdAt', label: t.colDate ?? '등록일' },
+    { key: 'name', label: t.colName ?? '고객명' },
+    { key: 'phone', label: t.colPhone ?? '연락처' },
+    { key: 'seminarPaid', label: t.colSeminarPaid ?? '세미나결제' },
+    { key: 'callStatus', label: t.colCallStatus ?? '통화상태' },
+    { key: 'seminarDate', label: t.colSeminarDate ?? '세미나 희망일' },
+    { key: 'attendanceConfirmed', label: t.colConfirmed ?? '참석재확인' },
+    ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
+    { key: 'adminMemo', label: t.colAdminMemo ?? '관리자 메모' },
+  ]
+
+  if (sorted.length === 0) {
+    return <div className="text-center py-16 text-gray-400 text-lg">{t.noCustomers ?? '데이터가 없습니다.'}</div>
+  }
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="overflow-x-auto" style={{ maxHeight: '65vh' }}>
+        <table className="w-full text-sm text-center">
+          <thead className="bg-gray-900 text-white sticky top-0 z-10">
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  onClick={() => toggleSort(col.key)}
+                  className="px-3 py-3 font-medium whitespace-nowrap cursor-pointer hover:bg-gray-700 select-none"
+                  title={`${col.label} 정렬 (현재: ${sort.column === col.key ? (sort.order === 'asc' ? '오름차순' : sort.order === 'desc' ? '내림차순' : '초기화') : '미정렬'})`}
+                >
+                  {col.label}{sortIcon(col.key)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {sorted.map((c) => {
+              const rawPhone = c.phone?.replace(/[^0-9]/g, '') ?? ''
+              const date = new Date(c.createdAt)
+              const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+              const callColor = c.callStatus ? (CALL_STATUS_COLORS[c.callStatus] ?? 'bg-gray-100 text-gray-600') : ''
+              const semDateStr = c.seminarDate ? new Date(c.seminarDate).toISOString().split('T')[0] : ''
+              const memo = c.adminMemo ?? ''
+              const memoShort = memo.length > 10 ? memo.substring(0, 10) + '…' : memo
+
+              return (
+                <tr
+                  key={c.id}
+                  onClick={() => router.push(`/dashboard/customers/${c.id}`)}
+                  className="hover:bg-gray-50 cursor-pointer transition-colors"
+                >
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded">{dateStr}</span>
+                  </td>
+                  <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-blue-700">{c.name}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    {rawPhone ? (
+                      <a
+                        href={`tel:${rawPhone}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-gray-700 hover:text-blue-600 font-medium"
+                      >
+                        {formatPhone(c.phone)}
+                      </a>
+                    ) : '-'}
+                  </td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    {c.seminarPaid
+                      ? <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">{t.paid ?? '결제완료'}</span>
+                      : <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">{t.unpaid ?? '미결제'}</span>
+                    }
+                  </td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    {c.callStatus
+                      ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${callColor}`}>{c.callStatus}</span>
+                      : <span className="text-gray-400">-</span>
+                    }
+                  </td>
+                  <td className="px-3 py-2.5 whitespace-nowrap text-red-600 font-bold">
+                    {semDateStr || '-'}
+                    {getDdayBadge(c.seminarDate)}
+                  </td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    {c.attendanceConfirmed
+                      ? <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{t.confirmed ?? '확인됨'}</span>
+                      : null
+                    }
+                  </td>
+                  {isAdmin && (
+                    <td className="px-3 py-2.5 whitespace-nowrap text-gray-500 text-xs">
+                      {c.assignments[0]?.consultant?.name ?? '-'}
+                    </td>
+                  )}
+                  <td className="px-3 py-2.5 text-gray-500 text-xs text-left max-w-[120px] truncate" title={memo}>
+                    {memoShort || '-'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,39 @@
+'use client'
+
+import { useState } from 'react'
+
+export default function ReferralCopyButton({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // fallback
+      const el = document.createElement('textarea')
+      el.value = url
+      document.body.appendChild(el)
+      el.select()
+      document.execCommand('copy')
+      document.body.removeChild(el)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
+  return (
+    <button
+      onClick={handleCopy}
+      aria-label={copied ? '링크 복사됨' : '링크 복사'}
+      className={`shrink-0 text-sm font-medium px-4 py-2 rounded-lg transition-colors ${
+        copied
+          ? 'bg-green-100 text-green-700'
+          : 'bg-blue-600 hover:bg-blue-700 text-white'
+      }`}
+    >
+      {copied ? '복사됨!' : '링크 복사'}
+    </button>
+  )
+}

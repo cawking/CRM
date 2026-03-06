@@ -1,0 +1,142 @@
+'use client'
+
+import { useState, useRef, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+
+type Consultant = { id: string; name: string }
+
+export default function SettlementFilter({
+  consultants,
+  currentStatus,
+  currentSettleMonth,
+  currentConsultantId,
+}: {
+  consultants: Consultant[]
+  currentStatus?: string
+  currentSettleMonth?: string
+  currentConsultantId?: string
+}) {
+  const router = useRouter()
+  const [status, setStatus] = useState(currentStatus ?? '')
+  const [settleMonth, setSettleMonth] = useState(currentSettleMonth ?? '')
+  const [consultantId, setConsultantId] = useState(currentConsultantId ?? '')
+  const [consultantQuery, setConsultantQuery] = useState(
+    consultants.find((c) => c.id === currentConsultantId)?.name ?? ''
+  )
+  const [showDropdown, setShowDropdown] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  const filtered = consultantQuery.trim()
+    ? consultants.filter((c) =>
+        c.name.toLowerCase().includes(consultantQuery.toLowerCase())
+      )
+    : consultants
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
+
+  function handleSubmit() {
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    if (settleMonth) params.set('settleMonth', settleMonth)
+    if (consultantId) params.set('consultantId', consultantId)
+    router.push(`/dashboard/settlements?${params.toString()}`)
+  }
+
+  function selectConsultant(c: Consultant | null) {
+    if (c) {
+      setConsultantId(c.id)
+      setConsultantQuery(c.name)
+    } else {
+      setConsultantId('')
+      setConsultantQuery('')
+    }
+    setShowDropdown(false)
+  }
+
+  const inputCls = 'text-sm text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-end">
+      <div>
+        <label className="block text-xs font-medium text-gray-500 mb-1">상태</label>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className={inputCls}
+        >
+          <option value="">전체</option>
+          <option value="PENDING">대기</option>
+          <option value="CONFIRMED">확정</option>
+          <option value="PAID">지급 완료</option>
+          <option value="CANCELLED">취소</option>
+        </select>
+      </div>
+      <div>
+        <label className="block text-xs font-medium text-gray-500 mb-1">정산월</label>
+        <input
+          type="month"
+          value={settleMonth}
+          onChange={(e) => setSettleMonth(e.target.value)}
+          className={inputCls}
+        />
+      </div>
+      <div className="relative" ref={dropdownRef}>
+        <label className="block text-xs font-medium text-gray-500 mb-1">조교</label>
+        <input
+          type="text"
+          value={consultantQuery}
+          onChange={(e) => {
+            setConsultantQuery(e.target.value)
+            setConsultantId('')
+            setShowDropdown(true)
+          }}
+          onFocus={() => setShowDropdown(true)}
+          placeholder="조교명 검색..."
+          className={`${inputCls} w-40`}
+        />
+        {showDropdown && (
+          <div className="absolute z-50 top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => selectConsultant(null)}
+              className="w-full text-left px-3 py-2 text-sm text-gray-500 hover:bg-gray-50"
+            >
+              전체
+            </button>
+            {filtered.length === 0 ? (
+              <div className="px-3 py-2 text-sm text-gray-400">결과 없음</div>
+            ) : (
+              filtered.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => selectConsultant(c)}
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-blue-50 ${
+                    consultantId === c.id ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-900'
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={handleSubmit}
+        className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg font-medium transition-colors"
+      >
+        조회
+      </button>
+    </div>
+  )
+}

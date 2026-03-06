@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────────
+# nginx HTTPS 설정 템플릿 (Let's Encrypt)
+#
+# ${DOMAIN}은 컨테이너 시작 시 envsubst로 치환됨.
+# 직접 편집하지 말고 .env.prod의 DOMAIN 환경변수를 수정할 것.
+# ─────────────────────────────────────────────────────────────────
+
+upstream nextjs {
+    server app:3000;
+    keepalive 32;
+}
+
+# ── HTTP: ACME 챌린지 허용, 나머지는 HTTPS 리다이렉트 ─────────────
+server {
+    listen 80;
+    server_name ${DOMAIN};
+
+    # Let's Encrypt 도메인 인증 경로 (certbot webroot)
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    # 그 외 모든 요청 → HTTPS
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# ── HTTPS ─────────────────────────────────────────────────────────
+server {
+    listen 443 ssl;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    include             /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
+
+    client_max_body_size 10m;
+
+    # ── 보안 헤더 ────────────────────────────────────────────────
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Frame-Options "SAMEORIGIN"            always;
+    add_header X-Content-Type-Options "nosniff"        always;
+    add_header X-XSS-Protection "1; mode=block"        always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # ── Next.js 정적 파일 (장기 캐시) ───────────────────────────
+    location /_next/static/ {
+        proxy_pass http://nextjs;
+        proxy_cache_valid 200 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # ── 헬스체크 ─────────────────────────────────────────────────
+    location /api/health {
+        proxy_pass http://nextjs;
+        proxy_read_timeout 5s;
+        access_log off;
+    }
+
+    # ── 모든 요청 → Next.js ──────────────────────────────────────
+    location / {
+        proxy_pass http://nextjs;
+
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        "upgrade";
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # SSE 스트리밍
+        proxy_buffering    off;
+        proxy_cache        off;
+        proxy_read_timeout 300s;
+    }
+}

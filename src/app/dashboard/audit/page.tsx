@@ -1,0 +1,71 @@
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
+import { notFound } from 'next/navigation'
+import AuditLogList from '@/components/AuditLogList'
+
+const PAGE_SIZE = 20
+
+type SearchParams = Promise<{ page?: string }>
+
+export default async function AuditPage({ searchParams }: { searchParams: SearchParams }) {
+  const session = await getServerSession(authOptions)
+  const user = session?.user as any
+  if (user?.role !== 'ADMIN') notFound()
+
+  const { page: pageParam } = await searchParams
+  const rawPage = parseInt(pageParam ?? '1', 10)
+  const total = await prisma.auditLog.count()
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const page = Math.min(Math.max(1, isNaN(rawPage) ? 1 : rawPage), totalPages)
+
+  const logs = await prisma.auditLog.findMany({
+    orderBy: { createdAt: 'desc' },
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+    include: {
+      actor: { select: { id: true, name: true, email: true } },
+    },
+  })
+
+  const serializedLogs = logs.map((log) => ({
+    id: log.id,
+    action: log.action,
+    targetType: log.targetType,
+    targetId: log.targetId,
+    meta: log.meta as Record<string, any> | null,
+    createdAt: log.createdAt.toISOString(),
+    actor: log.actor,
+  }))
+
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">감사 로그</h1>
+        <p className="text-sm text-gray-500 mt-1">시스템 변경 이력 — 총 {total}건</p>
+      </div>
+
+      {serializedLogs.length === 0 ? (
+        <div className="text-center py-16 text-gray-400">
+          <p className="text-lg">아직 기록된 이력이 없습니다.</p>
+        </div>
+      ) : (
+        <AuditLogList logs={serializedLogs} />
+      )}
+
+      {totalPages > 1 && (
+        <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl mt-4 flex items-center justify-between">
+          <span className="text-xs text-gray-500">{page} / {totalPages} 페이지</span>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">← 이전</a>
+            )}
+            {page < totalPages && (
+              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">다음 →</a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
