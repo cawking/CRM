@@ -81,7 +81,8 @@ export default async function ConsultantsPage({
           name="q"
           type="text"
           defaultValue={q ?? ''}
-          placeholder={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색...'}
+          aria-label={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색'}
+          placeholder={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색…'}
           className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button

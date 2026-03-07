@@ -30,7 +30,8 @@ export default async function SettlementsPage({
   const user = session?.user as any
   if (!user || user.role !== 'ADMIN') notFound()
 
-  const t = await getTranslations('settlements')
+  // async-parallel: 번역·searchParams를 먼저 시작, 쿼리와 병렬 실행
+  const tPromise = getTranslations('settlements')
   const { status, settleMonth, consultantId, page: pageParam } = await searchParams
   const page = Math.max(1, parseInt(pageParam ?? '1', 10))
   const limit = 20
@@ -40,7 +41,8 @@ export default async function SettlementsPage({
   if (settleMonth) where.settleMonth = settleMonth
   if (consultantId) where.consultantId = consultantId
 
-  const [settlements, total, summary, consultants] = await Promise.all([
+  const [t, settlements, total, summary, consultants, eligibleCount] = await Promise.all([
+    tPromise,
     prisma.settlement.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -68,14 +70,13 @@ export default async function SettlementsPage({
       select: { id: true, name: true },
       orderBy: { name: 'asc' },
     }),
+    prisma.settlement.count({
+      where: { status: 'PENDING', payment: { settleAt: { lte: new Date() } } },
+    }),
   ])
 
   const totalPages = Math.ceil(total / limit)
   const summaryMap = Object.fromEntries(summary.map((s) => [s.status, { amount: s._sum.amount ?? 0, count: s._count }]))
-
-  const eligibleCount = await prisma.settlement.count({
-    where: { status: 'PENDING', payment: { settleAt: { lte: new Date() } } },
-  })
 
   const summaryCards = [
     { label: t('statusPending'), status: 'PENDING', color: 'text-yellow-600' },

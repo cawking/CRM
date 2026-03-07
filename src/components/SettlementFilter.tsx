@@ -68,8 +68,9 @@ export default function SettlementFilter({
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-end">
       <div>
-        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterStatus')}</label>
+        <label htmlFor="sf-status" className="block text-xs font-medium text-gray-500 mb-1">{t('filterStatus')}</label>
         <select
+          id="sf-status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className={inputCls}
@@ -82,8 +83,9 @@ export default function SettlementFilter({
         </select>
       </div>
       <div>
-        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterSettleMonth')}</label>
+        <label htmlFor="sf-month" className="block text-xs font-medium text-gray-500 mb-1">{t('filterSettleMonth')}</label>
         <input
+          id="sf-month"
           type="month"
           value={settleMonth}
           onChange={(e) => setSettleMonth(e.target.value)}
@@ -91,8 +93,9 @@ export default function SettlementFilter({
         />
       </div>
       <div className="relative" ref={dropdownRef}>
-        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterConsultant')}</label>
+        <label htmlFor="sf-consultant" className="block text-xs font-medium text-gray-500 mb-1">{t('filterConsultant')}</label>
         <input
+          id="sf-consultant"
           type="text"
           value={consultantQuery}
           onChange={(e) => {

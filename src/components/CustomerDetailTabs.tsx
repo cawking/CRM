@@ -23,7 +23,7 @@ const LOG_TYPES = ['통화성공', '부재', '거절', '재통화', '메모', '�
 export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs, t }: Props) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState(0)
-  const [form, setForm] = useState({ ...customer })
+  const [form, setForm] = useState(() => ({ ...customer }))
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
   const [logType, setLogType] = useState('메모')
@@ -122,12 +122,16 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       {/* 탭 헤더 */}
-      <div className="flex border-b border-gray-200 overflow-x-auto">
+      <div role="tablist" className="flex border-b border-gray-200 overflow-x-auto">
         {tabs.map((tab, i) => (
           <button
             key={i}
+            role="tab"
+            aria-selected={activeTab === i}
+            aria-controls={`tabpanel-${i}`}
+            id={`tab-${i}`}
             onClick={() => setActiveTab(i)}
-            className={`px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+            className={`px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${
               activeTab === i
                 ? 'border-b-2 border-blue-600 text-blue-600 bg-blue-50/50'
                 : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
@@ -138,7 +142,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         ))}
       </div>
 
-      <div className="p-6">
+      <div className="p-6" role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
         {/* 탭 0: 기본 정보 */}
         {activeTab === 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -370,12 +374,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         {activeTab === 5 && (
           <div>
             <div className="flex gap-2 mb-4">
-              <select className={`${selectCls} w-auto`} value={logType} onChange={(e) => setLogType(e.target.value)}>
+              <select className={`${selectCls} w-auto`} value={logType} onChange={(e) => setLogType(e.target.value)} aria-label={t.logTypeLabel ?? '이력 유형'}>
                 {LOG_TYPES.map((lt) => <option key={lt} value={lt}>{lt}</option>)}
               </select>
               <input
                 className={`${inputCls} flex-1`}
-                placeholder={t.logPlaceholder ?? '이력 내용을 입력하세요...'}
+                aria-label={t.logPlaceholder ?? '이력 내용 입력'}
+                placeholder={t.logPlaceholder ?? '이력 내용을 입력하세요…'}
                 value={logContent}
                 onChange={(e) => setLogContent(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAddLog()}
@@ -385,7 +390,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
                 disabled={logSaving}
                 className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap font-medium"
               >
-                {logSaving ? (t.logSaving ?? '저장...') : (t.logAdd ?? '+ 추가')}
+                {logSaving ? (t.logSaving ?? '저장…') : (t.logAdd ?? '+ 추가')}
               </button>
             </div>
 
@@ -425,9 +430,9 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               disabled={saving}
               className="bg-blue-600 text-white text-sm px-6 py-2.5 rounded-lg hover:bg-blue-700 disabled:opacity-50 font-bold"
             >
-              {saving ? (t.saving ?? '저장 중...') : (t.save ?? '💾 변경내용 저장')}
+              {saving ? (t.saving ?? '저장 중…') : (t.save ?? '💾 변경내용 저장')}
             </button>
-            {saveMsg && <span className="text-sm text-gray-600">{saveMsg}</span>}
+            <span className="text-sm text-gray-600" aria-live="polite">{saveMsg}</span>
           </div>
         )}
       </div>
@@ -436,10 +441,14 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
       {showConfirm && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          style={{ overscrollBehavior: 'contain' }}
           onClick={(e) => { if (e.target === e.currentTarget) setShowConfirm(false) }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-dialog-title"
         >
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg mx-4 p-6">
-            <h3 className="text-base font-bold text-gray-900 mb-4">
+            <h3 id="confirm-dialog-title" className="text-base font-bold text-gray-900 mb-4">
               {t.confirmTitle ?? '변경 사항 확인'}
             </h3>
             <p className="text-sm text-gray-500 mb-3">

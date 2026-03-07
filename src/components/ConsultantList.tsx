@@ -142,7 +142,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   onChange={(e) => setNameInput(e.target.value)}
                   onKeyDown={handleNameKeyDown}
                   autoFocus
-                  className="text-sm font-semibold text-gray-900 border border-blue-400 rounded px-2 py-0.5 outline-none bg-white flex-1"
+                  className="text-sm font-semibold text-gray-900 border border-blue-400 rounded px-2 py-0.5 bg-white flex-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   aria-label={t('editName')}
                 />
                 <button
@@ -163,9 +163,15 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               </div>
             ) : (
               <p
-                className="text-sm font-semibold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors"
+                role="button"
+                tabIndex={0}
+                className="text-sm font-semibold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
                 title={t('editName')}
+                aria-label={t('editName')}
                 onClick={() => { setNameInput(name); setEditingName(true) }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') { setNameInput(name); setEditingName(true) }
+                }}
               >
                 {name}
               </p>
@@ -217,14 +223,16 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         )}
       </div>
 
-      {error && (
-        <p className="text-xs text-red-600 mt-2">{error}</p>
-      )}
+      <div aria-live="polite">
+        {error && (
+          <p className="text-xs text-red-600 mt-2">{error}</p>
+        )}
+      </div>
 
       {showCustomers && (
         <div className="mt-3 pt-3 border-t border-gray-100">
           {loadingCustomers ? (
-            <p className="text-xs text-gray-400 text-center py-2">...</p>
+            <p className="text-xs text-gray-400 text-center py-2">로딩 중…</p>
           ) : customers.length === 0 ? (
             <p className="text-xs text-gray-400 text-center py-2">담당 고객이 없습니다.</p>
           ) : (
@@ -289,7 +297,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
         onClick={() => setOpen(true)}
         className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
       >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
         </svg>
         {t('addButton')}
@@ -305,10 +313,13 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       <p className="text-sm font-semibold text-gray-900">{t('newTitle')}</p>
 
       <div>
-        <label className="block text-xs text-gray-600 mb-1">{t('nameLabel')}</label>
+        <label htmlFor="create-consultant-name" className="block text-xs text-gray-600 mb-1">{t('nameLabel')}</label>
         <input
+          id="create-consultant-name"
           type="text"
+          name="name"
           required
+          autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('namePlaceholder')}
@@ -317,10 +328,14 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-600 mb-1">{t('emailLabel')}</label>
+        <label htmlFor="create-consultant-email" className="block text-xs text-gray-600 mb-1">{t('emailLabel')}</label>
         <input
+          id="create-consultant-email"
           type="email"
+          name="email"
           required
+          autoComplete="email"
+          spellCheck={false}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t('emailPlaceholder')}
@@ -329,11 +344,14 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-600 mb-1">{t('passwordLabel')}</label>
+        <label htmlFor="create-consultant-pw" className="block text-xs text-gray-600 mb-1">{t('passwordLabel')}</label>
         <input
+          id="create-consultant-pw"
           type="password"
+          name="password"
           required
           minLength={8}
+          autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder={t('passwordPlaceholder')}
@@ -341,11 +359,13 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
         />
       </div>
 
-      {error && (
-        <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          {error}
-        </p>
-      )}
+      <div aria-live="polite">
+        {error && (
+          <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            {error}
+          </p>
+        )}
+      </div>
 
       <div className="flex gap-2 pt-1">
         <button

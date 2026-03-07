@@ -166,7 +166,9 @@ export default function CustomerTable({
                 <th
                   key={col.key}
                   onClick={() => toggleSort(col.key)}
-                  className="px-3 py-3 font-medium whitespace-nowrap cursor-pointer hover:bg-gray-700 select-none"
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSort(col.key) } }}
+                  tabIndex={0}
+                  className="px-3 py-3 font-medium whitespace-nowrap cursor-pointer hover:bg-gray-700 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
                   title={`${col.label} 정렬 (현재: ${sort.column === col.key ? (sort.order === 'asc' ? '오름차순' : sort.order === 'desc' ? '내림차순' : '초기화') : '미정렬'})`}
                 >
                   {col.label}{sortIcon(col.key)}
@@ -188,9 +190,12 @@ export default function CustomerTable({
                 <tr
                   key={c.id}
                   onClick={() => router.push(`/dashboard/customers/${c.id}`)}
-                  className="hover:bg-gray-50 cursor-pointer transition-colors"
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/dashboard/customers/${c.id}`) }}
+                  tabIndex={0}
+                  role="link"
+                  className="customer-card hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
                 >
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
                     <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded">{dateStr}</span>
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-blue-700">{c.name}</td>

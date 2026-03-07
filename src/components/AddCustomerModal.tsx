@@ -79,7 +79,7 @@ export default function AddCustomerModal() {
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
       >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
         </svg>
         {t('addButton')}
@@ -88,18 +88,22 @@ export default function AddCustomerModal() {
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          style={{ overscrollBehavior: 'contain' }}
           onClick={(e) => { if (e.target === e.currentTarget) handleClose() }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-customer-title"
         >
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-base font-semibold text-gray-900">{t('title')}</h2>
+              <h2 id="add-customer-title" className="text-base font-semibold text-gray-900">{t('title')}</h2>
               <button
                 type="button"
                 onClick={handleClose}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
                 aria-label="닫기"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -107,12 +111,15 @@ export default function AddCustomerModal() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
+                <label htmlFor="add-cust-name" className="block text-xs font-medium text-gray-600 mb-1">
                   {t('nameLabel')} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="add-cust-name"
                   type="text"
+                  name="name"
                   required
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('namePlaceholder')}
@@ -121,9 +128,12 @@ export default function AddCustomerModal() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">{t('phoneLabel')}</label>
+                <label htmlFor="add-cust-phone" className="block text-xs font-medium text-gray-600 mb-1">{t('phoneLabel')}</label>
                 <input
+                  id="add-cust-phone"
                   type="tel"
+                  name="phone"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={t('phonePlaceholder')}
@@ -132,9 +142,13 @@ export default function AddCustomerModal() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">{t('emailLabel')}</label>
+                <label htmlFor="add-cust-email" className="block text-xs font-medium text-gray-600 mb-1">{t('emailLabel')}</label>
                 <input
+                  id="add-cust-email"
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('emailPlaceholder')}
@@ -187,11 +201,13 @@ export default function AddCustomerModal() {
                 </div>
               </div>
 
-              {error && (
-                <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                  {error}
-                </p>
-              )}
+              <div aria-live="polite">
+                {error && (
+                  <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    {error}
+                  </p>
+                )}
+              </div>
 
               <div className="flex gap-2 pt-1">
                 <button

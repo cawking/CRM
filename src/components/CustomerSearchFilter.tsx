@@ -15,9 +15,10 @@ export default function CustomerSearchFilter({
   const searchParams = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
 
+  // rerender-defer-reads: read searchParams inside callback to keep it stable
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString())
+      const params = new URLSearchParams(window.location.search)
       for (const [key, value] of Object.entries(updates)) {
         if (value == null || value === '') {
           params.delete(key)
@@ -28,7 +29,7 @@ export default function CustomerSearchFilter({
       params.delete('page')
       router.push(`${pathname}?${params.toString()}`)
     },
-    [router, pathname, searchParams]
+    [router, pathname]
   )
 
   function handleSearch() {
@@ -41,7 +42,7 @@ export default function CustomerSearchFilter({
   }
 
   function handleExportCSV() {
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(window.location.search)
     window.open(`/api/customers/export?${params.toString()}`, '_blank')
   }
 
@@ -53,10 +54,12 @@ export default function CustomerSearchFilter({
       <div className="flex gap-2 mb-3">
         <input
           type="text"
+          name="q"
+          aria-label={t.searchPlaceholder ?? '고객 검색'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder={t.searchPlaceholder ?? '이름, 연락처, 메모 등 검색...'}
+          placeholder={t.searchPlaceholder ?? '이름, 연락처, 메모 등 검색…'}
           className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button

@@ -121,7 +121,11 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
               <tr
                 key={log.id}
                 onClick={() => setExpandedId(isExpanded ? null : log.id)}
-                className="hover:bg-gray-50 cursor-pointer transition-colors"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setExpandedId(isExpanded ? null : log.id)
+                }}
+                tabIndex={0}
+                className="hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
               >
                 <td className="px-4 py-3 text-xs text-gray-400 tabular-nums whitespace-nowrap align-top">
                   {new Date(log.createdAt).toLocaleString('ko-KR', {

@@ -119,7 +119,7 @@ async function getConsultantStats(consultantId: string) {
 function StatCard({
   label,
   value,
-  color = 'text-gray-900',
+  color = 'text-slate-900',
   href,
   badge,
 }: {
@@ -130,12 +130,12 @@ function StatCard({
   badge?: React.ReactNode
 }) {
   const content = (
-    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-sm transition-shadow">
+    <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 card-hover stat-accent">
       <div className="flex items-start justify-between">
-        <p className="text-sm text-gray-500">{label}</p>
+        <p className="text-sm text-slate-500 font-medium">{label}</p>
         {badge}
       </div>
-      <p className={`text-3xl font-bold mt-2 ${color}`}>{value.toLocaleString()}</p>
+      <p className={`text-3xl font-bold mt-2 tabular-nums tracking-tight ${color}`}>{value.toLocaleString()}</p>
     </div>
   )
   return href ? <Link href={href}>{content}</Link> : content
@@ -147,10 +147,12 @@ export default async function DashboardPage() {
 
   const user = session.user as any
   const isAdmin = user.role === 'ADMIN'
-  const t = await getTranslations('dashboard')
+
+  // async-parallel: 번역과 통계 쿼리를 병렬 실행 (async-defer-await)
+  const tPromise = getTranslations('dashboard')
 
   if (isAdmin) {
-    const {
+    const [t, {
       totalCustomers,
       pendingCount,
       unassignedCount,
@@ -161,63 +163,66 @@ export default async function DashboardPage() {
       callStatusMap,
       noCallCount,
       seminarPaidCount,
-    } = await getAdminStats()
+    }] = await Promise.all([tPromise, getAdminStats()])
+
+    // js-combine-iterations: max 계산을 map 루프 밖으로 호이스트 (O(n²) → O(n))
+    const maxActiveCount = Math.max(...consultants.map((x) => x.activeCount), 1)
 
     return (
-      <div>
+      <div className="animate-fade-in">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('adminTitle')}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t('adminSubtitle')}</p>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('adminTitle')}</h1>
+            <p className="text-sm text-slate-500 mt-1">{t('adminSubtitle')}</p>
           </div>
           <DashboardPoller />
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           <StatCard label={t('totalCustomers')} value={totalCustomers} href="/dashboard/customers" />
-          <StatCard label={t('pendingLabel')} value={pendingCount} color="text-yellow-600" href="/dashboard/customers?status=PENDING" />
-          <StatCard label={t('activeLabel')} value={activeCount} color="text-green-600" href="/dashboard/customers?status=ACTIVE" />
+          <StatCard label={t('pendingLabel')} value={pendingCount} color="text-amber-600" href="/dashboard/customers?status=PENDING" />
+          <StatCard label={t('activeLabel')} value={activeCount} color="text-emerald-600" href="/dashboard/customers?status=ACTIVE" />
           <StatCard
             label={t('unassignedLabel')}
             value={unassignedCount}
-            color={unassignedCount > 0 ? 'text-red-600' : 'text-gray-900'}
+            color={unassignedCount > 0 ? 'text-rose-600' : 'text-slate-900'}
             href="/dashboard/customers?status=UNASSIGNED"
             badge={
               unassignedCount > 0 ? (
-                <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">
+                <span className="text-xs bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-medium ring-1 ring-rose-200/50">
                   {t('unassignedAlert')}
                 </span>
               ) : undefined
             }
           />
-          <StatCard label={t('todayLogs')} value={todayLogs} color="text-blue-600" />
+          <StatCard label={t('todayLogs')} value={todayLogs} color="text-indigo-600" />
         </div>
 
         {/* 통화상태 현황 */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 mb-8">
-          <h2 className="text-sm font-semibold text-gray-900 mb-4">{t('callStatusTitle')}</h2>
+        <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 mb-8">
+          <h2 className="text-sm font-semibold text-slate-900 mb-4">{t('callStatusTitle')}</h2>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
             {[
-              { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, color: 'text-green-600', bg: 'bg-green-50', href: '/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84%20%EC%9D%B4%EC%83%81)' },
-              { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, color: 'text-red-500', bg: 'bg-red-50', href: '/dashboard/customers?callStatus=%EB%B6%80%EC%9E%AC' },
-              { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, color: 'text-red-700', bg: 'bg-red-50', href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
-              { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, color: 'text-blue-600', bg: 'bg-blue-50', href: '/dashboard/customers?callStatus=%EC%9E%AC%ED%86%B5%ED%99%94' },
-              { label: t('callNoCall'), value: noCallCount, color: 'text-gray-500', bg: 'bg-gray-50', href: '/dashboard/customers?callStatus=__none__' },
+              { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, color: 'text-emerald-600', bg: 'bg-emerald-50/80', href: '/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84%20%EC%9D%B4%EC%83%81)' },
+              { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, color: 'text-rose-500', bg: 'bg-rose-50/80', href: '/dashboard/customers?callStatus=%EB%B6%80%EC%9E%AC' },
+              { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, color: 'text-rose-700', bg: 'bg-rose-50/80', href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
+              { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, color: 'text-indigo-600', bg: 'bg-indigo-50/80', href: '/dashboard/customers?callStatus=%EC%9E%AC%ED%86%B5%ED%99%94' },
+              { label: t('callNoCall'), value: noCallCount, color: 'text-slate-500', bg: 'bg-slate-50/80', href: '/dashboard/customers?callStatus=__none__' },
               {
                 label: t('seminarPaid'),
                 value: seminarPaidCount,
                 color: 'text-emerald-600',
-                bg: 'bg-emerald-50',
+                bg: 'bg-emerald-50/80',
                 sub: totalCustomers > 0 ? `${((seminarPaidCount / totalCustomers) * 100).toFixed(1)}%` : '0%',
                 href: undefined as string | undefined,
               },
             ].map((item) => {
               const content = (
-                <div className={`${item.bg} rounded-lg p-3 text-center ${item.href ? 'hover:opacity-80 transition-opacity' : ''}`}>
-                  <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                  <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
+                <div className={`${item.bg} rounded-xl p-3 text-center transition-all ${item.href ? 'hover:scale-[1.02] hover:shadow-sm' : ''}`}>
+                  <p className="text-xs text-slate-500 mb-1">{item.label}</p>
+                  <p className={`text-xl font-bold tabular-nums ${item.color}`}>{item.value}</p>
                   {'sub' in item && item.sub && (
-                    <p className="text-xs text-gray-400 mt-0.5">{item.sub}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{item.sub}</p>
                   )}
                 </div>
               )
@@ -229,37 +234,40 @@ export default async function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-900">{t('consultantLoad')}</h2>
-              <span className="text-xs text-gray-400">{t('assignmentBasis')}</span>
+          <div className="lg:col-span-2 bg-white rounded-xl shadow-[var(--crm-card-shadow)]">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-slate-900">{t('consultantLoad')}</h2>
+              <span className="text-xs text-slate-400">{t('assignmentBasis')}</span>
             </div>
 
             {consultants.length === 0 ? (
-              <div className="px-5 py-8 text-center text-gray-400 text-sm">{t('noConsultants')}</div>
+              <div className="px-5 py-8 text-center text-slate-400 text-sm">{t('noConsultants')}</div>
             ) : (
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-slate-50">
                 {consultants.map((c) => {
-                  const barWidth = Math.min((c.activeCount / Math.max(...consultants.map((x) => x.activeCount), 1)) * 100, 100)
+                  const barWidth = Math.min((c.activeCount / maxActiveCount) * 100, 100)
                   return (
                     <div key={c.id} className="px-5 py-3.5">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-800">{c.name}</span>
-                          <span className="text-xs text-gray-400">{c.email}</span>
+                          <span className="text-sm font-medium text-slate-800">{c.name}</span>
+                          <span className="text-xs text-slate-400">{c.email}</span>
                           {!c.isActive && (
-                            <span className="text-xs bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">{t('inactive')}</span>
+                            <span className="text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">{t('inactive')}</span>
                           )}
                           {c.isActive && !c.isAssignable && (
-                            <span className="text-xs bg-yellow-100 text-yellow-600 px-1.5 py-0.5 rounded-full">{t('assignmentPaused')}</span>
+                            <span className="text-xs bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded-full">{t('assignmentPaused')}</span>
                           )}
                         </div>
-                        <span className={`text-sm font-bold tabular-nums ${c.activeCount > 0 ? 'text-blue-600' : 'text-gray-400'}`}>
+                        <span className={`text-sm font-bold tabular-nums ${c.activeCount > 0 ? 'text-indigo-600' : 'text-slate-400'}`}>
                           {t('persons', { count: c.activeCount })}
                         </span>
                       </div>
-                      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-blue-400 rounded-full transition-all" style={{ width: `${barWidth}%` }} />
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-[width] duration-300 bg-gradient-to-r from-indigo-500 to-indigo-400"
+                          style={{ width: `${barWidth}%` }}
+                        />
                       </div>
                     </div>
                   )
@@ -268,9 +276,9 @@ export default async function DashboardPage() {
             )}
 
             {consultants.length > 0 && (
-              <div className="px-5 py-3 bg-gray-50 rounded-b-xl border-t border-gray-100 flex justify-between">
-                <span className="text-xs text-gray-500">{t('totalConsultants', { count: consultants.length })}</span>
-                <span className="text-xs text-gray-500">
+              <div className="px-5 py-3 bg-slate-50/50 rounded-b-xl border-t border-slate-100 flex justify-between">
+                <span className="text-xs text-slate-500">{t('totalConsultants', { count: consultants.length })}</span>
+                <span className="text-xs text-slate-500">
                   {t('avgPerConsultant', {
                     avg: consultants.length > 0
                       ? (consultants.reduce((s, c) => s + c.activeCount, 0) / consultants.length).toFixed(1)
@@ -281,31 +289,31 @@ export default async function DashboardPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h2 className="text-sm font-semibold text-gray-900">{t('recentWebhooks')}</h2>
+          <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)]">
+            <div className="px-5 py-4 border-b border-slate-100">
+              <h2 className="text-sm font-semibold text-slate-900">{t('recentWebhooks')}</h2>
             </div>
 
             {recentWebhooks.length === 0 ? (
-              <div className="px-5 py-8 text-center text-gray-400 text-sm">{t('noWebhooks')}</div>
+              <div className="px-5 py-8 text-center text-slate-400 text-sm">{t('noWebhooks')}</div>
             ) : (
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-slate-50">
                 {recentWebhooks.map((evt) => (
                   <div key={evt.id} className="px-5 py-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-gray-700 truncate">
+                        <p className="text-xs font-medium text-slate-700 truncate">
                           {evt.customer?.name ?? t('unknownCustomer')}
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5 font-mono truncate">{evt.eventType}</p>
+                        <p className="text-xs text-slate-400 mt-0.5 font-mono truncate">{evt.eventType}</p>
                       </div>
-                      <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium ${
-                        evt.status === 'PROCESSED' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
+                      <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${
+                        evt.status === 'PROCESSED' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/50' : 'bg-rose-50 text-rose-600 ring-1 ring-rose-200/50'
                       }`}>
                         {evt.status === 'PROCESSED' ? t('webhookProcessed') : t('webhookFailed')}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       {new Date(evt.processedAt).toLocaleString('ko-KR', {
                         month: 'short',
                         day: 'numeric',
@@ -323,29 +331,33 @@ export default async function DashboardPage() {
     )
   }
 
-  const { myCustomers, myActiveLogs } = await getConsultantStats(user.id)
+  // async-parallel: consultant 브랜치에서도 번역과 통계를 병렬 실행
+  const [t, { myCustomers, myActiveLogs }] = await Promise.all([
+    tPromise,
+    getConsultantStats(user.id),
+  ])
 
   return (
-    <div>
+    <div className="animate-fade-in">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('consultantTitle')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('consultantSubtitle', { name: user.name ?? user.email })}</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('consultantTitle')}</h1>
+          <p className="text-sm text-slate-500 mt-1">{t('consultantSubtitle', { name: user.name ?? user.email })}</p>
         </div>
         <DashboardPoller />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <StatCard label={t('myCustomers')} value={myCustomers} color="text-blue-600" href="/dashboard/customers" />
-        <StatCard label={t('myTodayLogs')} value={myActiveLogs} color="text-green-600" />
+        <StatCard label={t('myCustomers')} value={myCustomers} color="text-indigo-600" href="/dashboard/customers" />
+        <StatCard label={t('myTodayLogs')} value={myActiveLogs} color="text-emerald-600" />
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <p className="text-sm font-medium text-gray-700 mb-3">{t('quickNav')}</p>
+      <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5">
+        <p className="text-sm font-medium text-slate-700 mb-3">{t('quickNav')}</p>
         <div className="flex gap-3">
           <Link
             href="/dashboard/customers"
-            className="text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-2 rounded-lg transition-colors"
+            className="text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg transition-colors font-medium"
           >
             {t('goToCustomers')}
           </Link>

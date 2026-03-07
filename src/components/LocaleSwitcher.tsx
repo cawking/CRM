@@ -11,7 +11,7 @@ export default function LocaleSwitcher({ locale }: { locale: string }) {
   return (
     <button
       onClick={switchLocale}
-      className="text-xs text-gray-500 hover:text-gray-700 border border-gray-200 rounded px-2 py-1 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="text-xs text-slate-400 hover:text-slate-700 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 font-medium"
       title={locale === 'ko' ? 'Switch to English' : '한국어로 전환'}
       aria-label={locale === 'ko' ? 'Switch to English' : '한국어로 전환'}
     >

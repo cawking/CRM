@@ -24,32 +24,34 @@ export default async function ReferralPage() {
   const user = session?.user as any
   if (!user) notFound()
 
-  const t = await getTranslations('referral')
   const userId = user.id
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
 
-  const referral = await prisma.referral.upsert({
-    where: { consultantId: userId },
-    update: {},
-    create: { consultantId: userId },
-    include: {
-      _count: { select: { payments: true } },
-      payments: {
-        orderBy: { createdAt: 'desc' },
-        take: 5,
-        include: {
-          settlement: { select: { amount: true, status: true, settleMonth: true } },
-          customer: { select: { name: true } },
+  // async-parallel: 번역, referral upsert, 정산 요약을 병렬 실행
+  const [t, referral, summaryRaw] = await Promise.all([
+    getTranslations('referral'),
+    prisma.referral.upsert({
+      where: { consultantId: userId },
+      update: {},
+      create: { consultantId: userId },
+      include: {
+        _count: { select: { payments: true } },
+        payments: {
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          include: {
+            settlement: { select: { amount: true, status: true, settleMonth: true } },
+            customer: { select: { name: true } },
+          },
         },
       },
-    },
-  })
-
-  const summaryRaw = await prisma.settlement.groupBy({
-    by: ['status'],
-    where: { consultantId: userId },
-    _sum: { amount: true },
-  })
+    }),
+    prisma.settlement.groupBy({
+      by: ['status'],
+      where: { consultantId: userId },
+      _sum: { amount: true },
+    }),
+  ])
   const summaryMap = Object.fromEntries(summaryRaw.map((s) => [s.status, s._sum.amount ?? 0]))
 
   const referralUrl = `${baseUrl}/ref/${referral.code}`

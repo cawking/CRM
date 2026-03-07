@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import DeleteCustomerButton from '@/components/DeleteCustomerButton'
 import CustomerStatusSelect from '@/components/CustomerStatusSelect'
 import CustomerDetailTabs from '@/components/CustomerDetailTabs'
+import ConsultationForm from '@/components/ConsultationForm'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
@@ -26,8 +27,6 @@ export default async function CustomerDetailPage({
   const { id: customerId } = await params
   const user = session.user as any
   const isAdmin = user.role === 'ADMIN'
-  const t = await getTranslations('customers')
-  const tD = await getTranslations('customerDetail')
 
   if (!isAdmin) {
     const assignment = await prisma.assignment.findFirst({
@@ -36,20 +35,25 @@ export default async function CustomerDetailPage({
     if (!assignment) notFound()
   }
 
-  const customer = await prisma.customer.findUnique({
-    where: { id: customerId },
-    include: {
-      assignments: {
-        where: { activeTo: null },
-        include: { consultant: { select: { name: true, email: true } } },
-        take: 1,
+  // async-parallel: 번역 2개 + 고객 조회를 병렬 실행
+  const [t, tD, customer] = await Promise.all([
+    getTranslations('customers'),
+    getTranslations('customerDetail'),
+    prisma.customer.findUnique({
+      where: { id: customerId },
+      include: {
+        assignments: {
+          where: { activeTo: null },
+          include: { consultant: { select: { name: true, email: true } } },
+          take: 1,
+        },
+        consultationLogs: {
+          orderBy: { createdAt: 'desc' },
+          include: { author: { select: { name: true, role: true } } },
+        },
       },
-      consultationLogs: {
-        orderBy: { createdAt: 'desc' },
-        include: { author: { select: { name: true, role: true } } },
-      },
-    },
-  })
+    }),
+  ])
 
   if (!customer || customer.deletedAt) notFound()
 
@@ -202,6 +206,45 @@ export default async function CustomerDetailPage({
         logs={logs}
         t={translations}
       />
+
+      {/* 상담 기록 섹션 */}
+      <div className="mt-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('consultationLogs')}</h2>
+        <ConsultationForm customerId={customerId} />
+        <div className="mt-4 space-y-3">
+          {logs.length === 0 ? (
+            <p className="text-center py-8 text-gray-400 text-sm">{t('noLogs')}</p>
+          ) : (
+            logs.map((log) => (
+              <div key={log.id} className="timeline-entry border border-gray-200 rounded-xl p-4 bg-white">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    {(log as any).logType && (
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">
+                        {(log as any).logType}
+                      </span>
+                    )}
+                    {log.source === 'SYSTEM' && (
+                      <span className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">
+                        {t('systemBadge')}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {log.author && (
+                      <span className="text-xs text-gray-500 font-medium">{log.author.name}</span>
+                    )}
+                    <span className="text-xs text-gray-400">
+                      {new Date(log.createdAt).toLocaleString('ko-KR')}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{log.content}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   )
 }

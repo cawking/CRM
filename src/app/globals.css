@@ -1,30 +1,213 @@
 @import "tailwindcss";
 
-html {
-  color-scheme: light dark;
-}
+/* ═══════════════════════════════════════════
+   Seoul Dusk — CRM Design System
+   Premium Korean Fintech Dashboard Aesthetic
+   ═══════════════════════════════════════════ */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ── Brand Palette ── */
+  --crm-primary: #4f46e5;
+  --crm-primary-light: #6366f1;
+  --crm-primary-dark: #4338ca;
+  --crm-accent: #f59e0b;
+  --crm-accent-light: #fbbf24;
+
+  /* ── Sidebar ── */
+  --crm-sidebar-from: #0f172a;
+  --crm-sidebar-to: #1e293b;
+
+  /* ── Surfaces ── */
+  --crm-content-bg: #f8fafc;
+  --crm-card-bg: #ffffff;
+  --crm-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --crm-card-shadow-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+  /* ── Status ── */
+  --crm-success: #10b981;
+  --crm-warning: #fb923c;
+  --crm-error: #f43f5e;
+  --crm-info: #3b82f6;
+
+  /* ── Typography ── */
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ibm-plex-sans-kr), 'IBM Plex Sans KR', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* ── Base ── */
+html {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(79, 70, 229, 0.15);
+  color: #312e81;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Sidebar dark scrollbar */
+aside::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+aside::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Animations ── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out both;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out both;
+}
+
+/* Stagger delays for card grids */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+/* ── Card lift on hover ── */
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--crm-card-shadow-hover);
+}
+
+/* ── Gradient shimmer for buttons ── */
+.btn-shimmer {
+  background-size: 200% 100%;
+  transition: background-position 0.4s ease;
+}
+.btn-shimmer:hover {
+  background-position: right center;
+}
+
+/* ── Grid pattern for login bg ── */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Sidebar active indicator ── */
+.nav-active-bar {
+  position: relative;
+}
+.nav-active-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--crm-primary-light);
+  border-radius: 0 4px 4px 0;
+}
+
+/* ── Stat card top accent line ── */
+.stat-accent {
+  position: relative;
+  overflow: hidden;
+}
+.stat-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--crm-primary), var(--crm-primary-light));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.stat-accent:hover::before {
+  opacity: 1;
+}
+
+/* ── Focus visible consistent style ── */
+*:focus-visible {
+  outline: 2px solid var(--crm-primary-light);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Table improvements ── */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
 }

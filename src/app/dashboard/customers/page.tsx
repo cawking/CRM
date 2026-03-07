@@ -14,15 +14,17 @@ export default async function CustomersPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user as any
+  // async-parallel: session과 번역을 먼저 시작, searchParams 해석 후 쿼리와 병렬 실행
+  const sessionPromise = getServerSession(authOptions)
+  const tPromise = getTranslations('customers')
   const resolvedParams = await searchParams
   const status = resolvedParams.status
   const callStatus = resolvedParams.callStatus
   const q = resolvedParams.q?.trim()
   const page = parseInt(resolvedParams.page ?? '1', 10)
   const limit = 50
-  const t = await getTranslations('customers')
+  const session = await sessionPromise
+  const user = session?.user as any
 
   const where: any = {
     deletedAt: null,
@@ -55,7 +57,8 @@ export default async function CustomersPage({
     }
   }
 
-  const [customers, total] = await Promise.all([
+  const [t, customers, total] = await Promise.all([
+    tPromise,
     prisma.customer.findMany({
       where,
       skip: (page - 1) * limit,

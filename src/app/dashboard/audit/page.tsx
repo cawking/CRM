@@ -14,10 +14,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   const user = session?.user as any
   if (user?.role !== 'ADMIN') notFound()
 
-  const t = await getTranslations('audit')
-  const { page: pageParam } = await searchParams
+  // async-parallel: 독립적인 작업을 병렬 실행
+  const [t, { page: pageParam }, total] = await Promise.all([
+    getTranslations('audit'),
+    searchParams,
+    prisma.auditLog.count(),
+  ])
   const rawPage = parseInt(pageParam ?? '1', 10)
-  const total = await prisma.auditLog.count()
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const page = Math.min(Math.max(1, isNaN(rawPage) ? 1 : rawPage), totalPages)
 

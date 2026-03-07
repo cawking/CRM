@@ -72,10 +72,13 @@ export default function SettingsPage() {
       ) : (
         <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('currentPassword')}</label>
+            <label htmlFor="settings-current-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('currentPassword')}</label>
             <input
+              id="settings-current-pw"
               type="password"
+              name="current-password"
               required
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -83,11 +86,14 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('newPassword')}</label>
+            <label htmlFor="settings-new-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('newPassword')}</label>
             <input
+              id="settings-new-pw"
               type="password"
+              name="new-password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t('newPasswordPlaceholder')}
@@ -96,10 +102,13 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('confirmPassword')}</label>
+            <label htmlFor="settings-confirm-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('confirmPassword')}</label>
             <input
+              id="settings-confirm-pw"
               type="password"
+              name="confirm-password"
               required
+              autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"

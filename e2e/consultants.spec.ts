@@ -58,8 +58,8 @@ test.describe('조교 관리 UI', () => {
     await page.getByRole('button', { name: '조교 추가' }).click()
 
     await expect(page.getByText('새 조교 추가')).toBeVisible()
-    await expect(page.getByRole('textbox', { name: '홍길동' })).toBeVisible()
-    await expect(page.getByRole('textbox', { name: 'consultant@example.com' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '이름', exact: true })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '이메일', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '생성' })).toBeVisible()
     await expect(page.getByRole('button', { name: '취소' })).toBeVisible()
   })
@@ -74,9 +74,9 @@ test.describe('조교 관리 UI', () => {
     const beforeCount = parseInt(summaryText?.match(/전체 (\d+)명/)?.[1] ?? '0')
 
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '홍길동' }).fill(name)
-    await page.getByRole('textbox', { name: 'consultant@example.com' }).fill(email)
-    await page.getByRole('textbox', { name: '8자 이상' }).fill('Test1234!')
+    await page.getByRole('textbox', { name: '이름', exact: true }).fill(name)
+    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
+    await page.getByLabel('초기 비밀번호').fill('Test1234!')
     await page.getByRole('button', { name: '생성' }).click()
 
     // 목록에 새 조교 이름 표시
@@ -99,9 +99,9 @@ test.describe('조교 관리 UI', () => {
     // 페이지 새로고침 후 중복 시도
     await page.reload()
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '홍길동' }).fill('중복조교')
-    await page.getByRole('textbox', { name: 'consultant@example.com' }).fill(email)
-    await page.getByRole('textbox', { name: '8자 이상' }).fill('Test1234!')
+    await page.getByRole('textbox', { name: '이름', exact: true }).fill('중복조교')
+    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
+    await page.getByLabel('초기 비밀번호').fill('Test1234!')
     await page.getByRole('button', { name: '생성' }).click()
 
     // 에러 메시지
@@ -205,9 +205,9 @@ test.describe('조교 관리 UI', () => {
     const email = uniqueEmail('badge')
 
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '홍길동' }).fill(name)
-    await page.getByRole('textbox', { name: 'consultant@example.com' }).fill(email)
-    await page.getByRole('textbox', { name: '8자 이상' }).fill('Test1234!')
+    await page.getByRole('textbox', { name: '이름', exact: true }).fill(name)
+    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
+    await page.getByLabel('초기 비밀번호').fill('Test1234!')
     await page.getByRole('button', { name: '생성' }).click()
 
     await expect(page.getByText(name)).toBeVisible({ timeout: 10_000 })
