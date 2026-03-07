@@ -198,27 +198,33 @@ export default async function DashboardPage() {
           <h2 className="text-sm font-semibold text-gray-900 mb-4">{t('callStatusTitle')}</h2>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
             {[
-              { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, color: 'text-green-600', bg: 'bg-green-50' },
-              { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, color: 'text-red-500', bg: 'bg-red-50' },
-              { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, color: 'text-red-700', bg: 'bg-red-50' },
-              { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, color: 'text-blue-600', bg: 'bg-blue-50' },
-              { label: t('callNoCall'), value: noCallCount, color: 'text-gray-500', bg: 'bg-gray-50' },
+              { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, color: 'text-green-600', bg: 'bg-green-50', href: '/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84%20%EC%9D%B4%EC%83%81)' },
+              { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, color: 'text-red-500', bg: 'bg-red-50', href: '/dashboard/customers?callStatus=%EB%B6%80%EC%9E%AC' },
+              { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, color: 'text-red-700', bg: 'bg-red-50', href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
+              { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, color: 'text-blue-600', bg: 'bg-blue-50', href: '/dashboard/customers?callStatus=%EC%9E%AC%ED%86%B5%ED%99%94' },
+              { label: t('callNoCall'), value: noCallCount, color: 'text-gray-500', bg: 'bg-gray-50', href: '/dashboard/customers?callStatus=__none__' },
               {
                 label: t('seminarPaid'),
                 value: seminarPaidCount,
                 color: 'text-emerald-600',
                 bg: 'bg-emerald-50',
                 sub: totalCustomers > 0 ? `${((seminarPaidCount / totalCustomers) * 100).toFixed(1)}%` : '0%',
+                href: undefined as string | undefined,
               },
-            ].map((item) => (
-              <div key={item.label} className={`${item.bg} rounded-lg p-3 text-center`}>
-                <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
-                {'sub' in item && item.sub && (
-                  <p className="text-xs text-gray-400 mt-0.5">{item.sub}</p>
-                )}
-              </div>
-            ))}
+            ].map((item) => {
+              const content = (
+                <div className={`${item.bg} rounded-lg p-3 text-center ${item.href ? 'hover:opacity-80 transition-opacity' : ''}`}>
+                  <p className="text-xs text-gray-500 mb-1">{item.label}</p>
+                  <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
+                  {'sub' in item && item.sub && (
+                    <p className="text-xs text-gray-400 mt-0.5">{item.sub}</p>
+                  )}
+                </div>
+              )
+              return item.href
+                ? <Link key={item.label} href={item.href}>{content}</Link>
+                : <div key={item.label}>{content}</div>
+            })}
           </div>
         </div>
 

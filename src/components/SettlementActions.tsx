@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   id: string
@@ -11,6 +12,7 @@ interface Props {
 export default function SettlementActions({ id, status }: Props) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const t = useTranslations('settlements')
 
   async function handleAction(newStatus: 'CONFIRMED' | 'PAID') {
     setLoading(true)
@@ -24,10 +26,10 @@ export default function SettlementActions({ id, status }: Props) {
         router.refresh()
       } else {
         const data = await res.json()
-        alert(data.error ?? '처리에 실패했습니다.')
+        alert(data.error ?? t('actionFailed'))
       }
     } catch {
-      alert('네트워크 오류가 발생했습니다.')
+      alert(t('networkError'))
     } finally {
       setLoading(false)
     }
@@ -40,7 +42,7 @@ export default function SettlementActions({ id, status }: Props) {
         disabled={loading}
         className="text-xs px-2 py-1 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded font-medium disabled:opacity-50 transition-colors"
       >
-        {loading ? '처리 중...' : '확정'}
+        {loading ? t('actionProcessing') : t('actionConfirm')}
       </button>
     )
   }
@@ -52,7 +54,7 @@ export default function SettlementActions({ id, status }: Props) {
         disabled={loading}
         className="text-xs px-2 py-1 bg-green-100 text-green-700 hover:bg-green-200 rounded font-medium disabled:opacity-50 transition-colors"
       >
-        {loading ? '처리 중...' : '지급 완료'}
+        {loading ? t('actionProcessing') : t('actionPaid')}
       </button>
     )
   }

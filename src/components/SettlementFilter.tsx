@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 type Consultant = { id: string; name: string }
 
@@ -17,6 +18,7 @@ export default function SettlementFilter({
   currentConsultantId?: string
 }) {
   const router = useRouter()
+  const t = useTranslations('settlements')
   const [status, setStatus] = useState(currentStatus ?? '')
   const [settleMonth, setSettleMonth] = useState(currentSettleMonth ?? '')
   const [consultantId, setConsultantId] = useState(currentConsultantId ?? '')
@@ -66,21 +68,21 @@ export default function SettlementFilter({
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-end">
       <div>
-        <label className="block text-xs font-medium text-gray-500 mb-1">상태</label>
+        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterStatus')}</label>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className={inputCls}
         >
-          <option value="">전체</option>
-          <option value="PENDING">대기</option>
-          <option value="CONFIRMED">확정</option>
-          <option value="PAID">지급 완료</option>
-          <option value="CANCELLED">취소</option>
+          <option value="">{t('filterAll')}</option>
+          <option value="PENDING">{t('statusPending')}</option>
+          <option value="CONFIRMED">{t('statusConfirmed')}</option>
+          <option value="PAID">{t('statusPaid')}</option>
+          <option value="CANCELLED">{t('statusCancelled')}</option>
         </select>
       </div>
       <div>
-        <label className="block text-xs font-medium text-gray-500 mb-1">정산월</label>
+        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterSettleMonth')}</label>
         <input
           type="month"
           value={settleMonth}
@@ -89,7 +91,7 @@ export default function SettlementFilter({
         />
       </div>
       <div className="relative" ref={dropdownRef}>
-        <label className="block text-xs font-medium text-gray-500 mb-1">조교</label>
+        <label className="block text-xs font-medium text-gray-500 mb-1">{t('filterConsultant')}</label>
         <input
           type="text"
           value={consultantQuery}
@@ -99,7 +101,7 @@ export default function SettlementFilter({
             setShowDropdown(true)
           }}
           onFocus={() => setShowDropdown(true)}
-          placeholder="조교명 검색..."
+          placeholder={t('filterConsultantSearch')}
           className={`${inputCls} w-40`}
         />
         {showDropdown && (
@@ -109,10 +111,10 @@ export default function SettlementFilter({
               onClick={() => selectConsultant(null)}
               className="w-full text-left px-3 py-2 text-sm text-gray-500 hover:bg-gray-50"
             >
-              전체
+              {t('filterAll')}
             </button>
             {filtered.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-gray-400">결과 없음</div>
+              <div className="px-3 py-2 text-sm text-gray-400">—</div>
             ) : (
               filtered.map((c) => (
                 <button
@@ -135,7 +137,7 @@ export default function SettlementFilter({
         onClick={handleSubmit}
         className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg font-medium transition-colors"
       >
-        조회
+        {t('filterSearch')}
       </button>
     </div>
   )

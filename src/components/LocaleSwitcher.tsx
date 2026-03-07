@@ -4,7 +4,8 @@ export default function LocaleSwitcher({ locale }: { locale: string }) {
   function switchLocale() {
     const next = locale === 'ko' ? 'en' : 'ko'
     document.cookie = `NEXT_LOCALE=${next};path=/;max-age=31536000`
-    window.location.reload()
+    // Full page navigation to clear Next.js Router Cache
+    window.location.href = window.location.href
   }
 
   return (

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 
 type Consultant = {
   id: string
@@ -61,6 +62,20 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const [nameInput, setNameInput] = useState(consultant.name)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showCustomers, setShowCustomers] = useState(false)
+  const [customers, setCustomers] = useState<{ id: string; name: string; phone: string | null }[]>([])
+  const [loadingCustomers, setLoadingCustomers] = useState(false)
+
+  async function loadCustomers() {
+    if (showCustomers) { setShowCustomers(false); return }
+    setShowCustomers(true)
+    setLoadingCustomers(true)
+    try {
+      const res = await fetch(`/api/consultants/${consultant.id}/customers`)
+      if (res.ok) setCustomers(await res.json())
+    } catch { /* ignore */ }
+    setLoadingCustomers(false)
+  }
 
   async function patch(fields: Partial<Pick<Consultant, 'isActive' | 'isAssignable'> & { name: string }>) {
     setSaving(true)
@@ -93,7 +108,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     patch({ isAssignable: v })
   }
 
-  function commitNameEdit() {
+  function saveNameEdit() {
     const trimmed = nameInput.trim()
     if (!trimmed || trimmed === name) {
       setNameInput(name)
@@ -105,12 +120,13 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     patch({ name: trimmed })
   }
 
+  function cancelNameEdit() {
+    setNameInput(name)
+    setEditingName(false)
+  }
+
   function handleNameKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') commitNameEdit()
-    if (e.key === 'Escape') {
-      setNameInput(name)
-      setEditingName(false)
-    }
+    if (e.key === 'Escape') cancelNameEdit()
   }
 
   return (
@@ -119,16 +135,32 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             {editingName ? (
-              <input
-                type="text"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                onBlur={commitNameEdit}
-                onKeyDown={handleNameKeyDown}
-                autoFocus
-                className="text-sm font-semibold text-gray-900 border-b border-blue-500 outline-none bg-transparent w-full"
-                aria-label={t('editName')}
-              />
+              <div className="flex items-center gap-1.5 w-full">
+                <input
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onKeyDown={handleNameKeyDown}
+                  autoFocus
+                  className="text-sm font-semibold text-gray-900 border border-blue-400 rounded px-2 py-0.5 outline-none bg-white flex-1"
+                  aria-label={t('editName')}
+                />
+                <button
+                  type="button"
+                  onClick={saveNameEdit}
+                  disabled={saving}
+                  className="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {t('createButton')}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelNameEdit}
+                  className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded hover:bg-gray-200"
+                >
+                  {t('cancelButton')}
+                </button>
+              </div>
             ) : (
               <p
                 className="text-sm font-semibold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors"
@@ -147,12 +179,16 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <p className="text-xs text-gray-400 mt-0.5 truncate">{consultant.email}</p>
         </div>
 
-        <div className="shrink-0 text-right">
+        <button
+          type="button"
+          onClick={loadCustomers}
+          className="shrink-0 text-right hover:bg-blue-50 rounded-lg px-2 py-1 transition-colors"
+        >
           <p className="text-xl font-bold text-blue-600 tabular-nums">
             {consultant._count.assignments}
           </p>
           <p className="text-xs text-gray-400">{t('managedCustomers')}</p>
-        </div>
+        </button>
       </div>
 
       <div className="mt-4 pt-4 border-t border-gray-100 flex items-center gap-6">
@@ -183,6 +219,29 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
       {error && (
         <p className="text-xs text-red-600 mt-2">{error}</p>
+      )}
+
+      {showCustomers && (
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          {loadingCustomers ? (
+            <p className="text-xs text-gray-400 text-center py-2">...</p>
+          ) : customers.length === 0 ? (
+            <p className="text-xs text-gray-400 text-center py-2">담당 고객이 없습니다.</p>
+          ) : (
+            <div className="space-y-1 max-h-48 overflow-y-auto">
+              {customers.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/dashboard/customers/${c.id}`}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors group"
+                >
+                  <span className="text-sm text-gray-800 group-hover:text-blue-700 font-medium">{c.name}</span>
+                  <span className="text-xs text-gray-400">{c.phone ?? ''}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   )

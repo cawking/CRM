@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import AuditLogList from '@/components/AuditLogList'
+import { getTranslations } from 'next-intl/server'
 
 const PAGE_SIZE = 20
 
@@ -13,6 +14,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   const user = session?.user as any
   if (user?.role !== 'ADMIN') notFound()
 
+  const t = await getTranslations('audit')
   const { page: pageParam } = await searchParams
   const rawPage = parseInt(pageParam ?? '1', 10)
   const total = await prisma.auditLog.count()
@@ -41,13 +43,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">감사 로그</h1>
-        <p className="text-sm text-gray-500 mt-1">시스템 변경 이력 — 총 {total}건</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t('totalItems', { count: total })}</p>
       </div>
 
       {serializedLogs.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
-          <p className="text-lg">아직 기록된 이력이 없습니다.</p>
+          <p className="text-lg">—</p>
         </div>
       ) : (
         <AuditLogList logs={serializedLogs} />
@@ -55,13 +57,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
 
       {totalPages > 1 && (
         <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl mt-4 flex items-center justify-between">
-          <span className="text-xs text-gray-500">{page} / {totalPages} 페이지</span>
+          <span className="text-xs text-gray-500">{page} / {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
-              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">← 이전</a>
+              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">{t('prevPage')}</a>
             )}
             {page < totalPages && (
-              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">다음 →</a>
+              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">{t('nextPage')}</a>
             )}
           </div>
         </div>

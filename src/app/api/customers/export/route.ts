@@ -2,6 +2,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth-guard'
 
+const CSV_HEADERS = [
+  '고객명', '연락처', '이메일', '상태', '통화상태', '세미나결제',
+  '세미나 희망일', '참석재확인', '거래종목', '선물경험', '시드', '투자성향',
+  '상담 메모', '관리자 메모', '담당조교', '등록일',
+]
+
+function escapeCsv(val: string | null | undefined): string {
+  if (val == null) return ''
+  const s = String(val)
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return `"${s.replace(/"/g, '""')}"`
+  }
+  return s
+}
+
 export async function GET(req: NextRequest) {
   const { session, error } = await requireAuth()
   if (error) return error
@@ -56,5 +71,37 @@ export async function GET(req: NextRequest) {
     },
   })
 
-  return NextResponse.json({ data: customers })
+  const BOM = '\uFEFF'
+  const rows = [CSV_HEADERS.join(',')]
+
+  for (const c of customers) {
+    const consultant = c.assignments[0]?.consultant?.name ?? ''
+    rows.push([
+      escapeCsv(c.name),
+      escapeCsv(c.phone),
+      escapeCsv(c.email),
+      escapeCsv(c.status),
+      escapeCsv(c.callStatus),
+      c.seminarPaid ? 'Y' : 'N',
+      escapeCsv(c.seminarDate?.toISOString().split('T')[0]),
+      c.attendanceConfirmed ? 'Y' : 'N',
+      escapeCsv(c.tradingItem),
+      escapeCsv(c.futuresExperience),
+      escapeCsv(c.seed),
+      escapeCsv(c.investmentStyle),
+      escapeCsv(c.consultMemo),
+      escapeCsv(c.adminMemo),
+      escapeCsv(consultant),
+      c.createdAt.toISOString().split('T')[0],
+    ].join(','))
+  }
+
+  const csv = BOM + rows.join('\n')
+
+  return new NextResponse(csv, {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="customers_${new Date().toISOString().slice(0, 10)}.csv"`,
+    },
+  })
 }

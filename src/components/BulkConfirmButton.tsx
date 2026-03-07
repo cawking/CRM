@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 export default function BulkConfirmButton({ eligibleCount }: { eligibleCount: number }) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const t = useTranslations('settlements')
 
   if (eligibleCount === 0) return null
 
@@ -15,13 +17,13 @@ export default function BulkConfirmButton({ eligibleCount }: { eligibleCount: nu
       const res = await fetch('/api/settlements/confirm-eligible', { method: 'POST' })
       if (res.ok) {
         const data = await res.json()
-        alert(`${data.confirmed}건이 확정 처리되었습니다.`)
+        alert(t('bulkSuccess', { count: data.confirmed }))
         router.refresh()
       } else {
-        alert('일괄 확정에 실패했습니다.')
+        alert(t('bulkFailed'))
       }
     } catch {
-      alert('네트워크 오류가 발생했습니다.')
+      alert(t('networkError'))
     } finally {
       setLoading(false)
     }
@@ -33,7 +35,7 @@ export default function BulkConfirmButton({ eligibleCount }: { eligibleCount: nu
       disabled={loading}
       className="text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg font-medium transition-colors"
     >
-      {loading ? '처리 중...' : `지급 대상 일괄 확정 (${eligibleCount}건)`}
+      {loading ? t('bulkProcessing') : t('bulkConfirm', { count: eligibleCount })}
     </button>
   )
 }
