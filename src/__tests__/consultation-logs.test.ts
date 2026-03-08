@@ -17,6 +17,9 @@ const mockLogs: any[] = []
 let mockLogIdCounter = 1
 
 const mockPrisma = {
+  auditLog: {
+    create: vi.fn(() => Promise.resolve({})),
+  },
   consultationLog: {
     findMany: vi.fn(({ where, orderBy }: any) => {
       let result = mockLogs.filter((l) => l.customerId === where.customerId)

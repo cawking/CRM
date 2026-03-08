@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useState, useCallback } from 'react'
 
-const CALL_STATUSES = ['성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번']
+const CALL_STATUSES = ['성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제']
 
 export default function CustomerSearchFilter({
   translations: t,
@@ -47,6 +47,8 @@ export default function CustomerSearchFilter({
   }
 
   const currentCallStatus = searchParams.get('callStatus') ?? ''
+  const currentAvailDate = searchParams.get('consultAvailDate') ?? ''
+  const currentAvailTime = searchParams.get('consultAvailTime') ?? ''
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
@@ -112,6 +114,46 @@ export default function CustomerSearchFilter({
         >
           {t.noCall ?? '미통화'}
         </button>
+      </div>
+
+      {/* 빠른 라디오 필터: 상담가능일정 + 상담가능시간 */}
+      <div className="flex flex-wrap gap-4 mt-3 pt-3 border-t border-gray-100">
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-gray-500 mr-1">{t.availDateLabel ?? '상담일정:'}</span>
+          {[
+            { label: t.all ?? '전체', value: '' },
+            { label: t.weekday ?? '평일', value: '평일' },
+            { label: t.weekend ?? '주말', value: '주말' },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => updateParams({ consultAvailDate: opt.value || null })}
+              className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                currentAvailDate === opt.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-gray-500 mr-1">{t.availTimeLabel ?? '시간대:'}</span>
+          {[
+            { label: t.all ?? '전체', value: '' },
+            { label: t.morning ?? '오전', value: '오전' },
+            { label: t.afternoon ?? '오후', value: '오후' },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => updateParams({ consultAvailTime: opt.value || null })}
+              className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                currentAvailTime === opt.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

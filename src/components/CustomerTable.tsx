@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useMemo } from 'react'
+import CustomerDetailModal from '@/components/CustomerDetailModal'
 
 type Customer = {
   id: string
@@ -15,6 +16,10 @@ type Customer = {
   attendanceConfirmed: boolean
   createdAt: string
   adminMemo: string | null
+  utmSource: string | null
+  exchangeEmail: string | null
+  discordNickname: string | null
+  cafeNickname: string | null
   assignments: { consultant: { name: string } | null }[]
 }
 
@@ -51,19 +56,23 @@ const CALL_STATUS_COLORS: Record<string, string> = {
   '거절': 'bg-red-200 text-red-800',
   '재통화': 'bg-blue-100 text-blue-700',
   'DCA/결번': 'bg-purple-100 text-purple-700',
+  '세미나결제': 'bg-emerald-100 text-emerald-700',
 }
 
 export default function CustomerTable({
   customers,
   isAdmin,
   translations: t,
+  detailTranslations,
 }: {
   customers: Customer[]
   isAdmin: boolean
   translations: Record<string, string>
+  detailTranslations?: Record<string, string>
 }) {
   const router = useRouter()
   const [sort, setSort] = useState<SortState>({ column: null, order: 'asc' })
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
 
   const sorted = useMemo(() => {
     if (!sort.column) return customers
@@ -157,6 +166,7 @@ export default function CustomerTable({
   }
 
   return (
+    <>
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto" style={{ maxHeight: '65vh' }}>
         <table className="w-full text-sm text-center">
@@ -189,8 +199,24 @@ export default function CustomerTable({
               return (
                 <tr
                   key={c.id}
-                  onClick={() => router.push(`/dashboard/customers/${c.id}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/dashboard/customers/${c.id}`) }}
+                  onClick={(e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                      window.open(`/dashboard/customers/${c.id}`, '_blank')
+                    } else if (detailTranslations) {
+                      setSelectedCustomerId(c.id)
+                    } else {
+                      router.push(`/dashboard/customers/${c.id}`)
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (detailTranslations) {
+                        setSelectedCustomerId(c.id)
+                      } else {
+                        router.push(`/dashboard/customers/${c.id}`)
+                      }
+                    }
+                  }}
                   tabIndex={0}
                   role="link"
                   className="customer-card hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
@@ -198,7 +224,15 @@ export default function CustomerTable({
                   <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
                     <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded">{dateStr}</span>
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-blue-700">{c.name}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <span className="font-semibold text-blue-700">{c.name}</span>
+                    {c.seminarPaid && (!c.exchangeEmail || !c.discordNickname || !c.cafeNickname) && (
+                      <span className="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold" title={t.badgeMissing ?? '필수정보 누락'}>{t.badgeMissing ?? '누락'}</span>
+                    )}
+                    {c.utmSource && (
+                      <span className="ml-1 text-[10px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-full font-bold" title={`UTM: ${c.utmSource}`}>{t.badgeAd ?? '광고'}</span>
+                    )}
+                  </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     {rawPhone ? (
                       <a
@@ -247,5 +281,14 @@ export default function CustomerTable({
         </table>
       </div>
     </div>
+    {detailTranslations && (
+      <CustomerDetailModal
+        customerId={selectedCustomerId}
+        isAdmin={isAdmin}
+        detailTranslations={detailTranslations}
+        onClose={() => setSelectedCustomerId(null)}
+      />
+    )}
+    </>
   )
 }

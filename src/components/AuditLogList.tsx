@@ -21,6 +21,9 @@ const ACTION_COLORS: Record<string, string> = {
   CUSTOMER_ASSIGNED: 'bg-purple-100 text-purple-700',
   CONSULTANT_CREATED: 'bg-green-100 text-green-700',
   CONSULTANT_UPDATED: 'bg-yellow-100 text-yellow-700',
+  CONSULTATION_LOG_ADDED: 'bg-indigo-100 text-indigo-700',
+  CONSULTANT_PASSWORD_RESET: 'bg-orange-100 text-orange-700',
+  CONSULTANT_EMAIL_CHANGED: 'bg-cyan-100 text-cyan-700',
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -78,6 +81,12 @@ function describeMeta(action: string, meta: Record<string, any> | null): string 
       return meta.name ? `${meta.name} 생성` : '조교 생성'
     case 'CONSULTANT_UPDATED':
       return meta.name ? `${meta.name} 수정` : '조교 수정'
+    case 'CONSULTATION_LOG_ADDED':
+      return `${meta.logType ? `[${meta.logType}] ` : ''}${meta.contentPreview ?? '상담 이력 추가'}`
+    case 'CONSULTANT_PASSWORD_RESET':
+      return meta.consultantName ? `${meta.consultantName} 비밀번호 초기화` : '비밀번호 초기화'
+    case 'CONSULTANT_EMAIL_CHANGED':
+      return meta.consultantName ? `${meta.consultantName} 이메일 변경` : '이메일 변경'
     default:
       return ''
   }
@@ -95,6 +104,9 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
     CUSTOMER_ASSIGNED: t('actionCustomerAssigned'),
     CONSULTANT_CREATED: t('actionConsultantCreated'),
     CONSULTANT_UPDATED: t('actionConsultantUpdated'),
+    CONSULTATION_LOG_ADDED: t('actionConsultationLogAdded'),
+    CONSULTANT_PASSWORD_RESET: t('actionConsultantPasswordReset'),
+    CONSULTANT_EMAIL_CHANGED: t('actionConsultantEmailChanged'),
   }
 
   return (

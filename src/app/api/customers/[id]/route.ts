@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin, requireAuth, requireConsultantOwnership } from '@/lib/auth-guard'
-import { CustomerStatus } from '@prisma/client'
+import { CustomerStatus, MembershipStatus } from '@prisma/client'
 import { logAudit } from '@/lib/audit'
 
 const VALID_STATUSES = Object.values(CustomerStatus)
+const VALID_MEMBERSHIP_STATUSES = Object.values(MembershipStatus)
 
 const ALLOWED_FIELDS = [
   'name', 'phone', 'email', 'status', 'version',
@@ -19,6 +20,7 @@ const ALLOWED_FIELDS = [
   'consultAvailDate', 'consultAvailTime', 'consultAvailSlot',
   'consultNote', 'acquisitionChannel',
   'termsConsent', 'privacyConsent',
+  'membershipStatus', 'membershipStartDate', 'membershipExpireDate',
 ] as const
 
 const ADMIN_ONLY_FIELDS = new Set([
@@ -26,6 +28,7 @@ const ADMIN_ONLY_FIELDS = new Set([
   'alumniJoined', 'clubAssigned', 'discordAuthorized', 'cafeUpgraded',
   'lectureAccess', 'marketingConsent', 'utmSource', 'name', 'phone', 'email', 'version',
   'termsConsent', 'privacyConsent',
+  'membershipStatus', 'membershipStartDate', 'membershipExpireDate',
 ])
 
 export async function PATCH(
@@ -69,8 +72,11 @@ export async function PATCH(
       value = value === true || value === 'true' || value === 'TRUE'
     } else if (field === 'age') {
       value = value != null ? parseInt(value, 10) || null : null
-    } else if (field === 'seminarDate') {
+    } else if (field === 'seminarDate' || field === 'membershipStartDate' || field === 'membershipExpireDate') {
       value = value ? new Date(value) : null
+    } else if (field === 'membershipStatus') {
+      if (value && !VALID_MEMBERSHIP_STATUSES.includes(value)) continue
+      value = value || null
     }
 
     data[field] = value

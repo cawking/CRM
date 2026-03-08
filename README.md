@@ -5,6 +5,13 @@ Next.js 16 (App Router) + PostgreSQL + Prisma로 구축되었습니다.
 
 ---
 
+## 🔑 초기 관리자(Admin) 접속 정보
+- **이메일**: `admin@crm.local` (또는 `.env.local`의 `ADMIN_SEED_EMAIL`)
+- **비밀번호**: `Admin1234!` (또는 `.env.local`의 `ADMIN_SEED_PASSWORD`)
+- *최초 관리자 로그인 시 비밀번호 변경 페이지로 강제 이동합니다.*
+
+---
+
 ## 주요 기능
 
 | 기능 | 설명 |
@@ -44,7 +51,7 @@ npm run dev
 ```
 
 브라우저에서 [http://localhost:3000](http://localhost:3000) 접속.  
-초기 관리자 계정은 `.env.local`의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 값을 사용합니다.
+(초기 관리자 계정 정보는 문서 최상단을 참조하세요)
 
 ---
 

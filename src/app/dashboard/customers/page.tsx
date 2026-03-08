@@ -7,7 +7,7 @@ import AddCustomerModal from '@/components/AddCustomerModal'
 import CustomerTable from '@/components/CustomerTable'
 import CustomerSearchFilter from '@/components/CustomerSearchFilter'
 
-type SearchParams = { status?: string; page?: string; q?: string; callStatus?: string }
+type SearchParams = { status?: string; page?: string; q?: string; callStatus?: string; seminarPaid?: string; consultAvailDate?: string; consultAvailTime?: string }
 
 export default async function CustomersPage({
   searchParams,
@@ -17,9 +17,13 @@ export default async function CustomersPage({
   // async-parallel: session과 번역을 먼저 시작, searchParams 해석 후 쿼리와 병렬 실행
   const sessionPromise = getServerSession(authOptions)
   const tPromise = getTranslations('customers')
+  const tDPromise = getTranslations('customerDetail')
   const resolvedParams = await searchParams
   const status = resolvedParams.status
   const callStatus = resolvedParams.callStatus
+  const seminarPaid = resolvedParams.seminarPaid
+  const consultAvailDate = resolvedParams.consultAvailDate
+  const consultAvailTime = resolvedParams.consultAvailTime
   const q = resolvedParams.q?.trim()
   const page = parseInt(resolvedParams.page ?? '1', 10)
   const limit = 50
@@ -32,6 +36,9 @@ export default async function CustomersPage({
     ...(callStatus === '__none__'
       ? { callStatus: null }
       : callStatus ? { callStatus } : {}),
+    ...(seminarPaid === 'true' ? { seminarPaid: true } : seminarPaid === 'false' ? { seminarPaid: false } : {}),
+    ...(consultAvailDate ? { consultAvailDate: { contains: consultAvailDate, mode: 'insensitive' } } : {}),
+    ...(consultAvailTime ? { consultAvailTime: { contains: consultAvailTime, mode: 'insensitive' } } : {}),
   }
 
   if (q) {
@@ -57,8 +64,9 @@ export default async function CustomersPage({
     }
   }
 
-  const [t, customers, total] = await Promise.all([
+  const [t, tD, customers, total] = await Promise.all([
     tPromise,
+    tDPromise,
     prisma.customer.findMany({
       where,
       skip: (page - 1) * limit,
@@ -109,6 +117,41 @@ export default async function CustomersPage({
     paid: t('table.paid'),
     unpaid: t('table.unpaid'),
     confirmed: t('table.confirmed'),
+    badgeMissing: t('table.badgeMissing'),
+    badgeAd: t('table.badgeAd'),
+  }
+
+  const detailTranslations: Record<string, string> = {
+    save: tD('save'), saving: tD('saving'), saveSuccess: tD('saveSuccess'), saveFailed: tD('saveFailed'),
+    tabBasic: tD('tabs.basic'), tabConsultation: tD('tabs.consultation'), tabPreparation: tD('tabs.preparation'),
+    tabSpecial: tD('tabs.special'), tabNote: tD('tabs.note'), tabHistory: tD('tabs.history'),
+    fieldCustomerId: tD('fields.customerId'), fieldConsultant: tD('fields.consultant'), fieldVersion: tD('fields.version'),
+    fieldName: tD('fields.name'), fieldPhone: tD('fields.phone'),
+    fieldSeminarPaid: tD('fields.seminarPaid'), fieldPaid: tD('fields.paid'), fieldUnpaid: tD('fields.unpaid'),
+    fieldCallStatus: tD('fields.callStatus'), fieldSeminarDate: tD('fields.seminarDate'),
+    fieldTradingItem: tD('fields.tradingItem'), fieldFuturesExperience: tD('fields.futuresExperience'),
+    fieldSeed: tD('fields.seed'), fieldInvestmentStyle: tD('fields.investmentStyle'),
+    fieldCurrentConcern: tD('fields.currentConcern'), fieldInvestmentIndicator: tD('fields.investmentIndicator'),
+    fieldAge: tD('fields.age'), fieldConsultAvailDate: tD('fields.consultAvailDate'),
+    fieldConsultAvailTime: tD('fields.consultAvailTime'), fieldConsultAvailSlot: tD('fields.consultAvailSlot'),
+    fieldAcquisitionChannel: tD('fields.acquisitionChannel'), fieldConsultNote: tD('fields.consultNote'),
+    fieldConsultMemo: tD('fields.consultMemo'), fieldAttendanceConfirmed: tD('fields.attendanceConfirmed'),
+    fieldExchangeEmail: tD('fields.exchangeEmail'), fieldLinkcellId: tD('fields.linkcellId'),
+    fieldDiscordNickname: tD('fields.discordNickname'), fieldCafeNickname: tD('fields.cafeNickname'),
+    fieldAdminMemo: tD('fields.adminMemo'), fieldAdminMemoLabel: tD('fields.adminMemoLabel'),
+    fieldSuggestion: tD('fields.suggestion'), fieldExchangeJoined: tD('fields.exchangeJoined'),
+    fieldDepositStatus: tD('fields.depositStatus'), fieldLectureAccess: tD('fields.lectureAccess'),
+    fieldAlumniJoined: tD('fields.alumniJoined'), fieldClubAssigned: tD('fields.clubAssigned'),
+    fieldDiscordAuthorized: tD('fields.discordAuthorized'), fieldCafeUpgraded: tD('fields.cafeUpgraded'),
+    fieldMarketingConsent: tD('fields.marketingConsent'), fieldUtmSource: tD('fields.utmSource'),
+    fieldNote: tD('fields.note'), fieldRemarks: tD('fields.remarks'), fieldEmail: tD('fields.email'),
+    fieldMembershipStatus: tD('fields.membershipStatus'), fieldMembershipStartDate: tD('fields.membershipStartDate'),
+    fieldMembershipExpireDate: tD('fields.membershipExpireDate'), fieldOtherLabel: tD('fields.otherLabel'),
+    adminOnly: tD('adminOnly'), adminOnlyField: tD('adminOnlyField'), selectPlaceholder: tD('selectPlaceholder'),
+    logPlaceholder: tD('logPlaceholder'), logSaving: tD('logSaving'), logAdd: tD('logAdd'),
+    noHistory: tD('noHistory'), noHistoryHint: tD('noHistoryHint'),
+    noChanges: tD('noChanges'), confirmTitle: tD('confirmTitle'), confirmDesc: tD('confirmDesc'),
+    confirmSave: tD('confirmSave'), confirmCancel: tD('confirmCancel'),
   }
 
   const filterTranslations = {
@@ -119,6 +162,12 @@ export default async function CustomersPage({
     callStatusLabel: t('filter.callStatusLabel'),
     all: t('status.all'),
     noCall: t('filter.noCall'),
+    availDateLabel: t('filter.availDateLabel'),
+    availTimeLabel: t('filter.availTimeLabel'),
+    weekday: t('filter.weekday'),
+    weekend: t('filter.weekend'),
+    morning: t('filter.morning'),
+    afternoon: t('filter.afternoon'),
   }
 
   return (
@@ -156,6 +205,7 @@ export default async function CustomersPage({
         customers={customers as any}
         isAdmin={isAdmin}
         translations={tableTranslations}
+        detailTranslations={detailTranslations}
       />
 
       {totalPages > 1 && (

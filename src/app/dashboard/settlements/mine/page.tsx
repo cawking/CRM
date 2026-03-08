@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import IncentiveToggle from '@/components/IncentiveToggle'
 
 const STATUS_KEYS: Record<string, string> = {
   PENDING: 'statusPending',

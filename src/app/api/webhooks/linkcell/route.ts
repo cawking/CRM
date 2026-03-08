@@ -7,6 +7,40 @@ import { assignCustomer } from '@/lib/assignment'
 const WEBHOOK_SECRET = process.env.LINKCELL_WEBHOOK_SECRET
 const TIMESTAMP_WINDOW_MS = 5 * 60 * 1000 // 5분
 
+// ── 웹훅 데이터 파싱 유틸 ──────────────────────
+
+/**
+ * v1/v2 랜딩페이지 버전 자동 감지.
+ * v1: '투자고민'/'기타문의' 키가 존재 → 하나로 병합
+ * v2: 세분화된 설문 키(investmentPeriod, tradingItem 등) 존재
+ */
+export function detectVersion(data: Record<string, unknown>): 'v1' | 'v2' {
+  if ('투자고민' in data || '기타문의' in data) return 'v1'
+  if ('investmentPeriod' in data || 'tradingItem' in data || 'indicator' in data) return 'v2'
+  return 'v1'
+}
+
+/**
+ * "홍길동 (41세)" → { name: "홍길동", age: 41 }
+ * "홍길동"         → { name: "홍길동", age: null }
+ */
+export function parseNameAge(raw: string): { name: string; age: number | null } {
+  const match = raw.match(/^(.+?)\s*[(\uff08](\d+)\s*세?[)\uff09]$/)
+  if (match) return { name: match[1].trim(), age: parseInt(match[2], 10) }
+  return { name: raw.trim(), age: null }
+}
+
+/**
+ * "youtube / wave / 캠페인명" → { utmSource: "youtube", acquisitionChannel: "wave" }
+ */
+export function parseUtm(raw: string): { utmSource: string; acquisitionChannel: string } {
+  const parts = raw.split('/').map(s => s.trim())
+  return {
+    utmSource: parts[0] ?? '',
+    acquisitionChannel: parts[1] ?? '',
+  }
+}
+
 function verifySignature(rawBody: string, signature: string, secret: string): boolean {
   const expectedSig = 'sha256=' + createHmac('sha256', secret).update(rawBody).digest('hex')
   try {
@@ -76,6 +110,24 @@ export async function POST(req: NextRequest) {
   const data = (payload.data as Record<string, unknown>) ?? {}
   const externalCustomerId = (data.id as string) ?? resolvedEventId
 
+  // v1/v2 자동 감지
+  const version = detectVersion(data)
+
+  // 이름+나이 파싱
+  const rawName = (data.name as string) ?? 'Unknown'
+  const { name: parsedName, age: parsedAge } = parseNameAge(rawName)
+
+  // UTM 파싱
+  const rawUtm = (data.utm as string) ?? (data.utmSource as string) ?? ''
+  const { utmSource: parsedUtmSource, acquisitionChannel: parsedChannel } = rawUtm ? parseUtm(rawUtm) : { utmSource: null, acquisitionChannel: null }
+
+  // v1 로직: 투자고민+기타문의 → 참고사항(note)에 병합
+  let v1Note: string | null = null
+  if (version === 'v1') {
+    const parts = [data['투자고민'], data['기타문의']].filter(Boolean)
+    if (parts.length > 0) v1Note = parts.join(' / ')
+  }
+
   let customer = null
   try {
     customer = await prisma.customer.upsert({
@@ -84,10 +136,22 @@ export async function POST(req: NextRequest) {
       create: {
         externalCustomerId,
         provider,
-        name: (data.name as string) ?? 'Unknown',
+        name: parsedName,
         phone: (data.phone as string) ?? null,
         email: (data.email as string) ?? null,
         status: 'PENDING',
+        version,
+        age: parsedAge,
+        ...(parsedUtmSource ? { utmSource: parsedUtmSource } : {}),
+        ...(parsedChannel ? { acquisitionChannel: parsedChannel } : {}),
+        ...(v1Note ? { note: v1Note } : {}),
+        // v2 세분화 필드 매핑
+        ...(version === 'v2' ? {
+          tradingItem: (data.tradingItem as string) ?? null,
+          investmentIndicator: (data.indicator as string) ?? null,
+          consultAvailSlot: (data.timeSlot as string) ?? null,
+          investmentStyle: (data.investmentPeriod as string) ?? null,
+        } : {}),
       },
     })
   } catch (err) {

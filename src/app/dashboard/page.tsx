@@ -29,6 +29,7 @@ async function getAdminStats() {
     recentWebhooks,
     callStatusGroups,
     seminarPaidCount,
+    settlementSummary,
   ] = await Promise.all([
     prisma.customer.count({ where: { deletedAt: null } }),
     prisma.customer.count({ where: { status: 'PENDING', deletedAt: null } }),
@@ -65,6 +66,10 @@ async function getAdminStats() {
       _count: true,
     }),
     prisma.customer.count({ where: { deletedAt: null, seminarPaid: true } }),
+    prisma.settlement.groupBy({
+      by: ['status'],
+      _sum: { amount: true },
+    }),
   ])
 
   const consultants: ConsultantLoad[] = consultantLoads.map((u) => ({
@@ -87,10 +92,18 @@ async function getAdminStats() {
     }
   }
 
+  // 정산(인센티브) 총액 집계
+  const settlementTotalMap = Object.fromEntries(
+    settlementSummary.map((s: any) => [s.status, s._sum.amount ?? 0])
+  )
+  const totalIncentive = (settlementTotalMap['PENDING'] ?? 0) + (settlementTotalMap['CONFIRMED'] ?? 0) + (settlementTotalMap['PAID'] ?? 0)
+  const conversionRate = totalCustomers > 0 ? ((seminarPaidCount / totalCustomers) * 100).toFixed(1) : '0.0'
+
   return {
     totalCustomers, pendingCount, unassignedCount, activeCount, todayLogs,
     consultants, recentWebhooks,
     callStatusMap, noCallCount, seminarPaidCount,
+    totalIncentive, conversionRate,
   }
 }
 
@@ -163,6 +176,8 @@ export default async function DashboardPage() {
       callStatusMap,
       noCallCount,
       seminarPaidCount,
+      totalIncentive,
+      conversionRate,
     }] = await Promise.all([tPromise, getAdminStats()])
 
     // js-combine-iterations: max 계산을 map 루프 밖으로 호이스트 (O(n²) → O(n))
@@ -198,38 +213,97 @@ export default async function DashboardPage() {
           <StatCard label={t('todayLogs')} value={todayLogs} color="text-indigo-600" />
         </div>
 
-        {/* 통화상태 현황 */}
+        {/* 결제 전환율 + 인센티브 현황 */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 card-hover stat-accent">
+            <p className="text-sm text-slate-500 font-medium">{t('conversionRate')}</p>
+            <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight text-teal-600">
+              {conversionRate}<span className="text-lg">%</span>
+            </p>
+            <p className="text-xs text-slate-400 mt-1">{t('conversionRateDesc', { paid: seminarPaidCount, total: totalCustomers })}</p>
+          </div>
+          <Link href="/dashboard/customers?seminarPaid=true">
+            <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 card-hover stat-accent h-full">
+              <p className="text-sm text-slate-500 font-medium">{t('seminarPaid')}</p>
+              <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight text-emerald-600">
+                {seminarPaidCount.toLocaleString()}<span className="text-lg text-slate-400 ml-0.5">{t('personUnit')}</span>
+              </p>
+              <p className="text-xs text-slate-400 mt-1">
+                {totalCustomers > 0 ? `${((seminarPaidCount / totalCustomers) * 100).toFixed(1)}%` : '0%'} {t('ofTotal')}
+              </p>
+            </div>
+          </Link>
+          <Link href="/dashboard/settlements">
+            <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 card-hover stat-accent h-full">
+              <p className="text-sm text-slate-500 font-medium">{t('totalIncentive')}</p>
+              <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight text-violet-600">
+                {totalIncentive.toLocaleString()}<span className="text-lg ml-0.5">{t('currencyUnit')}</span>
+              </p>
+              <p className="text-xs text-slate-400 mt-1">{t('totalIncentiveDesc')}</p>
+            </div>
+          </Link>
+        </div>
+
+        {/* 통화상태 3그룹 */}
         <div className="bg-white rounded-xl shadow-[var(--crm-card-shadow)] p-5 mb-8">
           <h2 className="text-sm font-semibold text-slate-900 mb-4">{t('callStatusTitle')}</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-            {[
-              { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, color: 'text-emerald-600', bg: 'bg-emerald-50/80', href: '/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84%20%EC%9D%B4%EC%83%81)' },
-              { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, color: 'text-rose-500', bg: 'bg-rose-50/80', href: '/dashboard/customers?callStatus=%EB%B6%80%EC%9E%AC' },
-              { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, color: 'text-rose-700', bg: 'bg-rose-50/80', href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
-              { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, color: 'text-indigo-600', bg: 'bg-indigo-50/80', href: '/dashboard/customers?callStatus=%EC%9E%AC%ED%86%B5%ED%99%94' },
-              { label: t('callNoCall'), value: noCallCount, color: 'text-slate-500', bg: 'bg-slate-50/80', href: '/dashboard/customers?callStatus=__none__' },
-              {
-                label: t('seminarPaid'),
-                value: seminarPaidCount,
-                color: 'text-emerald-600',
-                bg: 'bg-emerald-50/80',
-                sub: totalCustomers > 0 ? `${((seminarPaidCount / totalCustomers) * 100).toFixed(1)}%` : '0%',
-                href: undefined as string | undefined,
-              },
-            ].map((item) => {
-              const content = (
-                <div className={`${item.bg} rounded-xl p-3 text-center transition-all ${item.href ? 'hover:scale-[1.02] hover:shadow-sm' : ''}`}>
-                  <p className="text-xs text-slate-500 mb-1">{item.label}</p>
-                  <p className={`text-xl font-bold tabular-nums ${item.color}`}>{item.value}</p>
-                  {'sub' in item && item.sub && (
-                    <p className="text-xs text-slate-400 mt-0.5">{item.sub}</p>
-                  )}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* 대기중 */}
+            <div className="bg-slate-50/80 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold text-slate-700">{t('callGroupWaiting')}</p>
+                <p className="text-2xl font-bold tabular-nums text-slate-600">{noCallCount}</p>
+              </div>
+              <Link href="/dashboard/customers?callStatus=__none__" className="block">
+                <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-slate-100 transition-colors">
+                  <span className="text-slate-500">{t('callNoCall')}</span>
+                  <span className="font-semibold text-slate-600 tabular-nums">{noCallCount}</span>
                 </div>
-              )
-              return item.href
-                ? <Link key={item.label} href={item.href}>{content}</Link>
-                : <div key={item.label}>{content}</div>
-            })}
+              </Link>
+            </div>
+
+            {/* 상담진행 */}
+            <div className="bg-emerald-50/80 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold text-emerald-700">{t('callGroupInProgress')}</p>
+                <p className="text-2xl font-bold tabular-nums text-emerald-600">
+                  {(callStatusMap['성공(3분 이상)'] ?? 0) + (callStatusMap['재통화'] ?? 0) + (callStatusMap['세미나결제'] ?? 0)}
+                </p>
+              </div>
+              {[
+                { label: t('callSuccess'), value: callStatusMap['성공(3분 이상)'] ?? 0, href: '/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84%20%EC%9D%B4%EC%83%81)' },
+                { label: t('callCallback'), value: callStatusMap['재통화'] ?? 0, href: '/dashboard/customers?callStatus=%EC%9E%AC%ED%86%B5%ED%99%94' },
+                { label: t('callSeminarPaid'), value: callStatusMap['세미나결제'] ?? 0, href: '/dashboard/customers?callStatus=%EC%84%B8%EB%AF%B8%EB%82%98%EA%B2%B0%EC%A0%9C' },
+              ].map((item) => (
+                <Link key={item.label} href={item.href} className="block">
+                  <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-emerald-100/60 transition-colors">
+                    <span className="text-emerald-600">{item.label}</span>
+                    <span className="font-semibold text-emerald-700 tabular-nums">{item.value}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* 종료/이탈 */}
+            <div className="bg-rose-50/80 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold text-rose-700">{t('callGroupEnded')}</p>
+                <p className="text-2xl font-bold tabular-nums text-rose-600">
+                  {(callStatusMap['부재'] ?? 0) + (callStatusMap['거절'] ?? 0)}
+                </p>
+              </div>
+              {[
+                { label: t('callAbsent'), value: callStatusMap['부재'] ?? 0, href: '/dashboard/customers?callStatus=%EB%B6%80%EC%9E%AC' },
+                { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
+              ].map((item) => (
+                <Link key={item.label} href={item.href} className="block">
+                  <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-rose-100/60 transition-colors">
+                    <span className="text-rose-600">{item.label}</span>
+                    <span className="font-semibold text-rose-700 tabular-nums">{item.value}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 

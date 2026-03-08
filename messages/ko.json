@@ -60,7 +60,18 @@
     "callRejected": "거절",
     "callCallback": "재통화",
     "callNoCall": "미통화",
-    "seminarPaid": "세미나 결제"
+    "callSeminarPaid": "세미나결제",
+    "seminarPaid": "세미나 결제",
+    "conversionRate": "결제 전환율",
+    "conversionRateDesc": "결제 {paid}명 / 전체 {total}명",
+    "totalIncentive": "인센티브 누계",
+    "totalIncentiveDesc": "누적 정산 합계",
+    "currencyUnit": "원",
+    "personUnit": "명",
+    "ofTotal": "전체 대비",
+    "callGroupWaiting": "대기중",
+    "callGroupInProgress": "상담진행",
+    "callGroupEnded": "종료/이탈"
   },
   "customers": {
     "title": "고객 관리",
@@ -99,7 +110,9 @@
       "noCall": "미통화",
       "noConsultant": "미배정",
       "today": "오늘!",
-      "adminMemo": "관리자 메모"
+      "adminMemo": "관리자 메모",
+      "badgeMissing": "누락",
+      "badgeAd": "광고"
     },
     "filter": {
       "searchPlaceholder": "이름, 연락처, 메모 등 검색...",
@@ -108,7 +121,13 @@
       "csvExport": "CSV ↓",
       "callStatusLabel": "통화상태:",
       "all": "전체",
-      "noCall": "미통화"
+      "noCall": "미통화",
+      "availDateLabel": "상담일정:",
+      "availTimeLabel": "시간대:",
+      "weekday": "평일",
+      "weekend": "주말",
+      "morning": "오전",
+      "afternoon": "오후"
     },
     "prevPage": "이전",
     "nextPage": "다음"
@@ -125,6 +144,7 @@
     "emailLabel": "이메일",
     "passwordLabel": "초기 비밀번호",
     "createButton": "생성",
+    "changeButton": "변경",
     "creating": "생성 중...",
     "cancelButton": "취소",
     "noConsultants": "등록된 조교가 없습니다.",
@@ -139,6 +159,17 @@
     "toggleActive": "활성 상태 토글",
     "toggleAssignable": "배정 가능 토글",
     "editName": "이름 편집",
+    "editEmail": "이메일 편집",
+    "pwResetButton": "비밀번호 초기화",
+    "pwChangeButton": "비밀번호 변경",
+    "pwResetTitle": "새 비밀번호를 입력하세요 (초기화)",
+    "pwChangeTitle": "새 비밀번호를 입력하세요",
+    "pwResetConfirm": "초기화",
+    "pwChangeConfirm": "변경",
+    "pwResetSuccess": "비밀번호가 초기화되었습니다.",
+    "pwChangeSuccess": "비밀번호가 변경되었습니다.",
+    "pwStatusInitial": "초기 비밀번호",
+    "pwStatusChanged": "비밀번호 변경됨",
     "prevPage": "← 이전",
     "nextPage": "다음 →",
     "pageInfo": "{page} / {totalPages} 페이지",
@@ -253,7 +284,11 @@
       "utmSource": "UTM 소스",
       "note": "참고사항",
       "remarks": "비고",
-      "email": "이메일"
+      "email": "이메일",
+      "membershipStatus": "멤버십 상태",
+      "membershipStartDate": "멤버십 시작일",
+      "membershipExpireDate": "멤버십 만료일",
+      "otherLabel": "기타"
     },
     "adminOnly": "관리자 전용 항목입니다.",
     "adminOnlyField": "(관리자 전용)",
@@ -379,6 +414,9 @@
     "actionCustomerAssigned": "고객 배정",
     "actionConsultantCreated": "조교 생성",
     "actionConsultantUpdated": "조교 정보 수정",
+    "actionConsultationLogAdded": "상담 이력 추가",
+    "actionConsultantPasswordReset": "비밀번호 초기화",
+    "actionConsultantEmailChanged": "이메일 변경",
     "totalItems": "총 {count}건",
     "prevPage": "← 이전",
     "nextPage": "다음 →"

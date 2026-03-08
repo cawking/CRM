@@ -1,6 +1,12 @@
 # CRM 시스템 — 작업 핸드오프 문서
 
-> 마지막 정리일: 2026-03-06 (DB 백업/복원 스크립트 + HTTPS + GitHub Secrets + CI/CD 완성)
+> **🔑 시스템 시스템 관리자(Admin) 접속 정보**
+> - **아이디 (이메일)**: `admin@crm.local` (개발 기본값)
+> - **비밀번호**: `Admin1234!` (개발 기본값)
+> - *운영 환경의 경우 `.env.prod` 파일의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 참조*
+> - *최초 로그인 시 보안을 위해 비밀번호 변경 페이지로 강제 리다이렉트됩니다.*
+
+> 마지막 정리일: 2026-03-08 (관리자 계정 상단 배치 및 가이드 최신화)
 > 프로젝트 경로: `/Users/MACPRO/chatbot/crm-system`
 > 스택: Next.js 16 (App Router) · PostgreSQL 16 · Prisma 7 · NextAuth v4 · Tailwind CSS 4 · Playwright
 
@@ -255,11 +261,6 @@ npx playwright test             # E2E 테스트 78/79 (1 skipped) (~2분)
 
 > ⚠️ **E2E 실행 전 주의**: 새 파일 추가 후 기존 dev 서버가 캐시를 갖고 있으면 404가 날 수 있음.
 > 서버 재시작 후 실행: `lsof -ti:3000 | xargs kill -9 && npx playwright test`
-
-### 관리자 로그인
-- **이메일**: `admin@crm.local`
-- **비밀번호**: `Admin1234!`
-- 최초 로그인 시 비밀번호 변경 페이지로 리다이렉트됨
 
 > ⚠️ **포트 충돌 주의**: 챗봇 서버(`/chatbot/server.py`)도 포트 3000 사용. 동시 실행 시: `PORT=3001 npm start`
 

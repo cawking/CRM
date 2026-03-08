@@ -48,6 +48,9 @@ enum AuditAction {
   CUSTOMER_ASSIGNED
   CONSULTANT_CREATED
   CONSULTANT_UPDATED
+  CONSULTATION_LOG_ADDED
+  CONSULTANT_PASSWORD_RESET
+  CONSULTANT_EMAIL_CHANGED
 }
 
 enum PaymentStatus {
@@ -62,6 +65,12 @@ enum SettlementStatus {
   CONFIRMED  // 정산 확정
   PAID       // 지급 완료
   CANCELLED  // 취소 (환불로 인한)
+}
+
+enum MembershipStatus {
+  FIRST_PAYMENT  // 첫 결제 완료
+  ACTIVE         // 유지 중
+  EXPIRED        // 만료
 }
 
 // ─────────────────────────────────────────────
@@ -182,6 +191,11 @@ model Customer {
   consultAvailSlot    String?
   consultNote         String?   @db.Text
   acquisitionChannel  String?
+
+  // ── 멤버십 필드 ──────────────────────────────
+  membershipStatus    MembershipStatus?
+  membershipStartDate DateTime?
+  membershipExpireDate DateTime?
 
   // ── Relations ──────────────────────────────
   assignments      Assignment[]

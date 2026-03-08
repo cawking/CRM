@@ -60,7 +60,18 @@
     "callRejected": "Rejected",
     "callCallback": "Callback",
     "callNoCall": "No Call",
-    "seminarPaid": "Seminar Paid"
+    "callSeminarPaid": "Seminar Paid",
+    "seminarPaid": "Seminar Paid",
+    "conversionRate": "Conversion Rate",
+    "conversionRateDesc": "{paid} paid / {total} total",
+    "totalIncentive": "Total Incentive",
+    "totalIncentiveDesc": "Cumulative settlement total",
+    "currencyUnit": " KRW",
+    "personUnit": "",
+    "ofTotal": "of total",
+    "callGroupWaiting": "Waiting",
+    "callGroupInProgress": "In Progress",
+    "callGroupEnded": "Ended / Lost"
   },
   "customers": {
     "title": "Customers",
@@ -99,7 +110,9 @@
       "noCall": "No Call",
       "noConsultant": "Unassigned",
       "today": "Today!",
-      "adminMemo": "Admin Memo"
+      "adminMemo": "Admin Memo",
+      "badgeMissing": "Missing",
+      "badgeAd": "Ad"
     },
     "filter": {
       "searchPlaceholder": "Search name, phone, memo...",
@@ -108,7 +121,13 @@
       "csvExport": "CSV ↓",
       "callStatusLabel": "Call Status:",
       "all": "All",
-      "noCall": "No Call"
+      "noCall": "No Call",
+      "availDateLabel": "Schedule:",
+      "availTimeLabel": "Time:",
+      "weekday": "Weekday",
+      "weekend": "Weekend",
+      "morning": "AM",
+      "afternoon": "PM"
     },
     "prevPage": "Prev",
     "nextPage": "Next"
@@ -125,6 +144,7 @@
     "emailLabel": "Email",
     "passwordLabel": "Initial Password",
     "createButton": "Create",
+    "changeButton": "Change",
     "creating": "Creating...",
     "cancelButton": "Cancel",
     "noConsultants": "No consultants registered.",
@@ -139,6 +159,17 @@
     "toggleActive": "Toggle active status",
     "toggleAssignable": "Toggle assignable status",
     "editName": "Edit name",
+    "editEmail": "Edit email",
+    "pwResetButton": "Reset Password",
+    "pwChangeButton": "Change Password",
+    "pwResetTitle": "Enter new password (reset)",
+    "pwChangeTitle": "Enter new password",
+    "pwResetConfirm": "Reset",
+    "pwChangeConfirm": "Change",
+    "pwResetSuccess": "Password has been reset.",
+    "pwChangeSuccess": "Password has been changed.",
+    "pwStatusInitial": "Initial password",
+    "pwStatusChanged": "Password changed",
     "prevPage": "← Prev",
     "nextPage": "Next →",
     "pageInfo": "Page {page} of {totalPages}",
@@ -253,7 +284,11 @@
       "utmSource": "UTM Source",
       "note": "Reference",
       "remarks": "Remarks",
-      "email": "Email"
+      "email": "Email",
+      "membershipStatus": "Membership Status",
+      "membershipStartDate": "Membership Start Date",
+      "membershipExpireDate": "Membership Expire Date",
+      "otherLabel": "Other"
     },
     "adminOnly": "Admin-only section.",
     "adminOnlyField": "(Admin only)",
@@ -379,6 +414,9 @@
     "actionCustomerAssigned": "Customer Assigned",
     "actionConsultantCreated": "Consultant Created",
     "actionConsultantUpdated": "Consultant Updated",
+    "actionConsultationLogAdded": "Consultation Log Added",
+    "actionConsultantPasswordReset": "Password Reset",
+    "actionConsultantEmailChanged": "Email Changed",
     "totalItems": "Total {count}",
     "prevPage": "← Prev",
     "nextPage": "Next →"

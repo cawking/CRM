@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import CheckboxGroup from '@/components/CheckboxGroup'
 
 type Props = {
   customer: Record<string, any>
@@ -11,8 +12,11 @@ type Props = {
   t: Record<string, string>
 }
 
-const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번']
+const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제']
 const TRADING_OPTIONS = ['', '해외선물', '암호화폐', '주식,현물']
+const TRADING_CHECKBOX = ['해외선물', '암호화폐', '주식/현물']
+const INDICATOR_CHECKBOX = ['MACD', '볼린저밴드', '이동평균선', 'RSI', '스토캐스틱']
+const MEMBERSHIP_OPTIONS = ['', 'FIRST_PAYMENT', 'ACTIVE', 'EXPIRED']
 const EXP_OPTIONS = ['', '있음', '없음']
 const SEED_OPTIONS = ['', 'A(3천 이상)', 'B(1천 이상)', 'C(1천 이하)']
 const STYLE_OPTIONS = ['', '데이트레이더', '스윙트레이더', '주식/장투']
@@ -94,12 +98,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
   }
 
   const tabs = [
-    { label: t.tabBasic ?? '기본 정보', icon: '📋' },
-    { label: t.tabConsultation ?? '고객 상담 정보', icon: '📞' },
-    { label: t.tabPreparation ?? '준비사항', icon: '✅' },
-    { label: t.tabSpecial ?? '특이사항', icon: '💬' },
-    { label: t.tabNote ?? '비고', icon: '⚙️' },
-    { label: t.tabHistory ?? '상담 이력', icon: '📋' },
+    { label: t.tabBasic ?? '기본 정보', icon: '📋', active: 'border-blue-500 text-blue-700 bg-blue-50/60', hover: 'hover:bg-blue-50/40' },
+    { label: t.tabConsultation ?? '고객 상담 정보', icon: '📞', active: 'border-emerald-500 text-emerald-700 bg-emerald-50/60', hover: 'hover:bg-emerald-50/40' },
+    { label: t.tabPreparation ?? '준비사항', icon: '✅', active: 'border-amber-500 text-amber-700 bg-amber-50/60', hover: 'hover:bg-amber-50/40' },
+    { label: t.tabSpecial ?? '특이사항', icon: '💬', active: 'border-rose-500 text-rose-700 bg-rose-50/60', hover: 'hover:bg-rose-50/40' },
+    { label: t.tabNote ?? '비고', icon: '⚙️', active: 'border-slate-500 text-slate-700 bg-slate-50/60', hover: 'hover:bg-slate-50/40' },
+    { label: t.tabHistory ?? '상담 이력', icon: '📋', active: 'border-violet-500 text-violet-700 bg-violet-50/60', hover: 'hover:bg-violet-50/40' },
   ]
 
   const inputCls = 'border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-blue-500'
@@ -133,8 +137,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             onClick={() => setActiveTab(i)}
             className={`px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${
               activeTab === i
-                ? 'border-b-2 border-blue-600 text-blue-600 bg-blue-50/50'
-                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                ? `border-b-2 ${tab.active}`
+                : `text-gray-500 hover:text-gray-900 ${tab.hover}`
             }`}
           >
             {tab.icon} {tab.label}
@@ -181,6 +185,46 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
                 </span>
               </label>
             </div>
+            {/* 멤버십 정보 (관리자 전용) */}
+            <div>
+              <label className={labelCls}>
+                {t.fieldMembershipStatus ?? '멤버십 상태'} {!isAdmin && (t.adminOnlyField ?? '(관리자 전용)')}
+              </label>
+              <select
+                className={isAdmin ? selectCls : readonlyCls}
+                value={form.membershipStatus ?? ''}
+                disabled={!isAdmin}
+                onChange={(e) => set('membershipStatus', e.target.value || null)}
+              >
+                {MEMBERSHIP_OPTIONS.map((o) => (
+                  <option key={o} value={o}>{o || selectPlaceholder}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>
+                {t.fieldMembershipStartDate ?? '멤버십 시작일'} {!isAdmin && (t.adminOnlyField ?? '(관리자 전용)')}
+              </label>
+              <input
+                type="date"
+                className={isAdmin ? inputCls : readonlyCls}
+                value={form.membershipStartDate ? new Date(form.membershipStartDate).toISOString().split('T')[0] : ''}
+                readOnly={!isAdmin}
+                onChange={(e) => set('membershipStartDate', e.target.value || null)}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>
+                {t.fieldMembershipExpireDate ?? '멤버십 만료일'} {!isAdmin && (t.adminOnlyField ?? '(관리자 전용)')}
+              </label>
+              <input
+                type="date"
+                className={isAdmin ? inputCls : readonlyCls}
+                value={form.membershipExpireDate ? new Date(form.membershipExpireDate).toISOString().split('T')[0] : ''}
+                readOnly={!isAdmin}
+                onChange={(e) => set('membershipExpireDate', e.target.value || null)}
+              />
+            </div>
           </div>
         )}
 
@@ -199,9 +243,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             </div>
             <div>
               <label className={labelCls}>{t.fieldTradingItem ?? '거래종목'}</label>
-              <select className={selectCls} value={form.tradingItem ?? ''} onChange={(e) => set('tradingItem', e.target.value || null)}>
-                {TRADING_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
-              </select>
+              <CheckboxGroup
+                options={TRADING_CHECKBOX}
+                value={form.tradingItem ?? ''}
+                onChange={(v) => set('tradingItem', v || null)}
+                hasOther
+                otherLabel={t.otherLabel ?? '기타'}
+              />
             </div>
             <div>
               <label className={labelCls}>{t.fieldFuturesExperience ?? '선물경험'}</label>
@@ -227,7 +275,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             </div>
             <div>
               <label className={labelCls}>{t.fieldInvestmentIndicator ?? '투자지표'}</label>
-              <input className={inputCls} value={form.investmentIndicator ?? ''} onChange={(e) => set('investmentIndicator', e.target.value)} />
+              <CheckboxGroup
+                options={INDICATOR_CHECKBOX}
+                value={form.investmentIndicator ?? ''}
+                onChange={(v) => set('investmentIndicator', v || null)}
+                hasOther
+                otherLabel={t.otherLabel ?? '기타'}
+              />
             </div>
             <div>
               <label className={labelCls}>{t.fieldAge ?? '나이'}</label>
@@ -264,14 +318,22 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         {activeTab === 2 && (
           <div className="space-y-4">
             <div className="bg-gray-50 border rounded-lg p-4 flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={form.attendanceConfirmed ?? false}
-                onChange={(e) => set('attendanceConfirmed', e.target.checked)}
-                className="w-6 h-6 rounded"
-                style={{ accentColor: form.attendanceConfirmed ? '#2563eb' : '#dc2626' }}
-              />
-              <span className={`text-base font-bold ${form.attendanceConfirmed ? 'text-blue-600' : 'text-red-600'}`}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={form.attendanceConfirmed ?? false}
+                onClick={() => set('attendanceConfirmed', !(form.attendanceConfirmed ?? false))}
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+                  form.attendanceConfirmed ? 'bg-indigo-600' : 'bg-rose-400'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                    form.attendanceConfirmed ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+              <span className={`text-base font-bold ${form.attendanceConfirmed ? 'text-indigo-600' : 'text-rose-600'}`}>
                 {t.fieldAttendanceConfirmed ?? '참석 재확인 (세미나 안내 완료)'}
               </span>
             </div>

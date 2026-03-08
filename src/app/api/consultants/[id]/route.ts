@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth-guard'
 import { logAudit } from '@/lib/audit'
+import bcrypt from 'bcryptjs'
 
 // PATCH /api/consultants/[id] — 조교 수정 (ADMIN only)
-// 수정 가능 필드: name, isActive, isAssignable
+// 수정 가능 필드: name, email, isActive, isAssignable, password (reset)
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -14,11 +15,11 @@ export async function PATCH(
 
   const { id } = await params
   const body = await req.json()
-  const { name, isActive, isAssignable } = body
+  const { name, email, isActive, isAssignable, password } = body
 
   const target = await prisma.user.findUnique({
     where: { id },
-    select: { id: true, role: true },
+    select: { id: true, role: true, name: true, email: true },
   })
   if (!target) {
     return NextResponse.json({ error: 'Consultant not found' }, { status: 404 })
@@ -31,6 +32,24 @@ export async function PATCH(
   if (typeof name === 'string' && name.trim()) updateData.name = name.trim()
   if (typeof isActive === 'boolean') updateData.isActive = isActive
   if (typeof isAssignable === 'boolean') updateData.isAssignable = isAssignable
+
+  // 이메일 변경
+  if (typeof email === 'string' && email.trim() && email.trim().toLowerCase() !== target.email) {
+    const newEmail = email.trim().toLowerCase()
+    const existing = await prisma.user.findUnique({ where: { email: newEmail } })
+    if (existing) {
+      return NextResponse.json({ error: 'email already exists' }, { status: 409 })
+    }
+    updateData.email = newEmail
+  }
+
+  // 비밀번호 변경/초기화
+  if (typeof password === 'string' && password.length >= 8) {
+    updateData.password = await bcrypt.hash(password, 12)
+    updateData.mustChangePassword = true
+  } else if (typeof password === 'string' && password.length > 0) {
+    return NextResponse.json({ error: 'password must be at least 8 characters' }, { status: 400 })
+  }
 
   if (Object.keys(updateData).length === 0) {
     return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
@@ -60,10 +79,30 @@ export async function PATCH(
     },
   })
 
-  await logAudit((session!.user as any).id, 'CONSULTANT_UPDATED', 'consultant', id, {
-    fields: Object.keys(updateData),
-    ...updateData,
-  })
+  // 감사 로그
+  const actorId = (session!.user as any).id
+  if (updateData.password) {
+    await logAudit(actorId, 'CONSULTANT_PASSWORD_RESET', 'consultant', id, {
+      consultantName: target.name,
+    })
+  }
+  if (updateData.email) {
+    await logAudit(actorId, 'CONSULTANT_EMAIL_CHANGED', 'consultant', id, {
+      consultantName: target.name,
+      oldEmail: target.email,
+      newEmail: updateData.email,
+    })
+  }
+  // 기타 필드 변경
+  const otherFields = Object.keys(updateData).filter(k => k !== 'password' && k !== 'mustChangePassword' && k !== 'email')
+  if (otherFields.length > 0) {
+    const otherData: Record<string, unknown> = {}
+    for (const k of otherFields) otherData[k] = updateData[k]
+    await logAudit(actorId, 'CONSULTANT_UPDATED', 'consultant', id, {
+      fields: otherFields,
+      ...otherData,
+    })
+  }
 
   return NextResponse.json(updated)
 }

@@ -58,13 +58,21 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const [isActive, setIsActive] = useState(consultant.isActive)
   const [isAssignable, setIsAssignable] = useState(consultant.isAssignable)
   const [name, setName] = useState(consultant.name)
+  const [email, setEmail] = useState(consultant.email)
   const [editingName, setEditingName] = useState(false)
   const [nameInput, setNameInput] = useState(consultant.name)
+  const [editingEmail, setEditingEmail] = useState(false)
+  const [emailInput, setEmailInput] = useState(consultant.email)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [showCustomers, setShowCustomers] = useState(false)
   const [customers, setCustomers] = useState<{ id: string; name: string; phone: string | null }[]>([])
   const [loadingCustomers, setLoadingCustomers] = useState(false)
+  const [showPwReset, setShowPwReset] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [showPwChange, setShowPwChange] = useState(false)
+  const [changePw, setChangePw] = useState('')
 
   async function loadCustomers() {
     if (showCustomers) { setShowCustomers(false); return }
@@ -77,9 +85,10 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     setLoadingCustomers(false)
   }
 
-  async function patch(fields: Partial<Pick<Consultant, 'isActive' | 'isAssignable'> & { name: string }>) {
+  async function patch(fields: Record<string, unknown>) {
     setSaving(true)
     setError(null)
+    setSuccessMsg(null)
     const res = await fetch(`/api/consultants/${consultant.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -92,9 +101,11 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       setIsActive(consultant.isActive)
       setIsAssignable(consultant.isAssignable)
       setName(name)
-      return
+      setEmail(email)
+      return false
     }
     router.refresh()
+    return true
   }
 
   function handleActiveToggle(v: boolean) {
@@ -129,6 +140,43 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     if (e.key === 'Escape') cancelNameEdit()
   }
 
+  async function saveEmailEdit() {
+    const trimmed = emailInput.trim().toLowerCase()
+    if (!trimmed || trimmed === email) {
+      setEmailInput(email)
+      setEditingEmail(false)
+      return
+    }
+    const ok = await patch({ email: trimmed })
+    if (ok) {
+      setEmail(trimmed)
+      setEditingEmail(false)
+    }
+  }
+
+  function cancelEmailEdit() {
+    setEmailInput(email)
+    setEditingEmail(false)
+  }
+
+  async function handlePwReset() {
+    const ok = await patch({ password: newPassword })
+    if (ok) {
+      setShowPwReset(false)
+      setNewPassword('')
+      setSuccessMsg(t('pwResetSuccess'))
+    }
+  }
+
+  async function handlePwChange() {
+    const ok = await patch({ password: changePw })
+    if (ok) {
+      setShowPwChange(false)
+      setChangePw('')
+      setSuccessMsg(t('pwChangeSuccess'))
+    }
+  }
+
   return (
     <div className={`bg-white rounded-xl border p-5 transition-opacity ${!isActive ? 'opacity-60 border-gray-200' : 'border-gray-200'}`}>
       <div className="flex items-start justify-between gap-4">
@@ -151,7 +199,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   disabled={saving}
                   className="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {t('createButton')}
+                  {t('changeButton')}
                 </button>
                 <button
                   type="button"
@@ -182,7 +230,49 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-400 mt-0.5 truncate">{consultant.email}</p>
+
+          {/* 이메일 (편집 가능) */}
+          {editingEmail ? (
+            <div className="flex items-center gap-1.5 mt-1">
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') cancelEmailEdit() }}
+                autoFocus
+                className="text-xs text-gray-700 border border-blue-400 rounded px-2 py-0.5 bg-white flex-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label={t('editEmail')}
+              />
+              <button
+                type="button"
+                onClick={saveEmailEdit}
+                disabled={saving}
+                className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded hover:bg-blue-700 disabled:opacity-50"
+              >
+                {t('changeButton')}
+              </button>
+              <button
+                type="button"
+                onClick={cancelEmailEdit}
+                className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded hover:bg-gray-200"
+              >
+                {t('cancelButton')}
+              </button>
+            </div>
+          ) : (
+            <p
+              role="button"
+              tabIndex={0}
+              className="text-xs text-gray-400 mt-0.5 truncate cursor-pointer hover:text-blue-500 transition-colors"
+              title={t('editEmail')}
+              onClick={() => { setEmailInput(email); setEditingEmail(true) }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') { setEmailInput(email); setEditingEmail(true) }
+              }}
+            >
+              {email}
+            </p>
+          )}
         </div>
 
         <button
@@ -223,9 +313,97 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         )}
       </div>
 
+      {/* 비밀번호 관리 버튼 */}
+      <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => { setShowPwReset(true); setShowPwChange(false) }}
+          className="text-xs bg-orange-50 text-orange-700 px-2.5 py-1 rounded-lg hover:bg-orange-100 transition-colors font-medium"
+        >
+          {t('pwResetButton')}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setShowPwChange(true); setShowPwReset(false) }}
+          className="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg hover:bg-indigo-100 transition-colors font-medium"
+        >
+          {t('pwChangeButton')}
+        </button>
+        <span className={`text-xs self-center ml-auto ${consultant.mustChangePassword ? 'text-yellow-600' : 'text-green-600'}`}>
+          {consultant.mustChangePassword ? t('pwStatusInitial') : t('pwStatusChanged')}
+        </span>
+      </div>
+
+      {/* 비밀번호 초기화 폼 */}
+      {showPwReset && (
+        <div className="mt-2 p-3 bg-orange-50 border border-orange-200 rounded-lg space-y-2">
+          <p className="text-xs font-medium text-orange-800">{t('pwResetTitle')}</p>
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder={t('passwordPlaceholder')}
+            minLength={8}
+            className="w-full border border-orange-300 rounded-lg px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-400"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handlePwReset}
+              disabled={saving || newPassword.length < 8}
+              className="text-xs bg-orange-600 text-white px-3 py-1.5 rounded-lg hover:bg-orange-700 disabled:opacity-50 font-medium"
+            >
+              {t('pwResetConfirm')}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowPwReset(false); setNewPassword('') }}
+              className="text-xs bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200"
+            >
+              {t('cancelButton')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 비밀번호 변경 폼 */}
+      {showPwChange && (
+        <div className="mt-2 p-3 bg-indigo-50 border border-indigo-200 rounded-lg space-y-2">
+          <p className="text-xs font-medium text-indigo-800">{t('pwChangeTitle')}</p>
+          <input
+            type="password"
+            value={changePw}
+            onChange={(e) => setChangePw(e.target.value)}
+            placeholder={t('passwordPlaceholder')}
+            minLength={8}
+            className="w-full border border-indigo-300 rounded-lg px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handlePwChange}
+              disabled={saving || changePw.length < 8}
+              className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 font-medium"
+            >
+              {t('pwChangeConfirm')}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowPwChange(false); setChangePw('') }}
+              className="text-xs bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200"
+            >
+              {t('cancelButton')}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div aria-live="polite">
         {error && (
           <p className="text-xs text-red-600 mt-2">{error}</p>
+        )}
+        {successMsg && (
+          <p className="text-xs text-green-600 mt-2">{successMsg}</p>
         )}
       </div>
 
