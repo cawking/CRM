@@ -271,11 +271,19 @@ npx playwright test             # E2E 테스트 78/79 (1 skipped) (~2분)
 ### 방법 1: Docker Compose (권장)
 
 ```bash
-# 대상 PC에 Docker만 설치하면 됨
+# 대상 서버에 Docker와 Git이 설치되어 있어야 합니다.
+
+# 1. 소스 코드 가져오기 (Git Clone)
+git clone <저장소_주소> crm-system
+cd crm-system
+
+# 2. 프로덕션 환경변수 생성 및 설정
 cp .env.example .env.prod
-# .env.prod 편집 후:
+# (필수) .env.prod 파일을 열어 DATABASE_URL, NEXTAUTH_SECRET 등 실운영 값을 설정하세요.
+
+# 3. Docker Compose 실행 (빌드 및 데몬 모드)
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-# → nginx(80) → app(3000) → db(5432) 자동 구성
+# → nginx(80) → app(3000) → db(5432) 자동 구성 완료
 ```
 
 ### 방법 2: 직접 설치

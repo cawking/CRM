@@ -119,9 +119,14 @@ docker compose up -d --build
 
 DB는 외부 포트를 바인딩하지 않으며 `internal` 네트워크로 격리됩니다.
 
-#### 1단계: 환경변수 파일 준비
+#### 1단계: 소스코드 내려받기 및 환경변수 파일 준비
 
 ```bash
+# 1. 서버에 소스 코드 가져오기
+git clone <저장소_주소> crm-system
+cd crm-system
+
+# 2. 프로덕션 환경설정 복사
 cp .env.example .env.prod
 ```
 
