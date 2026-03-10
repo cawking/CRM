@@ -8,6 +8,23 @@
 - **Styling**: Tailwind CSS
 - **Testing**: Playwright (E2E), Vitest (Unit)
 
+## 📁 프로젝트 구조 (Project Structure)
+```text
+crm-system/
+├── src/
+│   ├── app/                 # Next.js App Router (페이지, 라우트 API)
+│   ├── components/          # 공통 UI 컴포넌트
+│   ├── lib/                 # Prisma 인스턴스, 인증 설정 등 시스템 유틸리티
+│   ├── i18n/                # 다국어 미들웨어 및 세팅
+│   └── __tests__/           # Vitest 단위 테스트
+├── e2e/                     # Playwright E2E 테스트
+├── prisma/                  # 데이터베이스 스키마 및 마이그레이션 (`schema.prisma`)
+├── messages/                # 다국어 번역 json 파일 (`ko.json`, `en.json`)
+├── scripts/                 # DB 백업/복원 및 CI/CD 배치 스크립트
+├── nginx/                   # Nginx 리버스 프록시 설정
+└── docker*.yml              # Docker 배포(HTTP, HTTPS) 및 개발 환경 파일
+```
+
 ## 💡 활용해야 할 주요 스킬 (Claude Skills)
 이 프로젝트는 `claude-code-harness` 에이전트 및 스킬 세트를 통합하여 운영됩니다. 코드를 수정하거나 기획할 때 다음 스킬을 적극 반영하세요:
 
