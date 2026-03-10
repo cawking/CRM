@@ -55,24 +55,24 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-md mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('title')}</h1>
+      <h1 className="text-2xl font-bold tracking-tight gradient-text mb-2" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
 
       {mustChange && (
-        <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3">
-          <p className="text-sm text-yellow-800 font-medium">{t('mustChangeTitle')}</p>
-          <p className="text-xs text-yellow-700 mt-0.5">{t('mustChangeDetail')}</p>
+        <div className="mb-6 rounded-xl px-4 py-3" style={{ background: 'rgba(234, 179, 8, 0.15)', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
+          <p className="text-sm font-medium" style={{ color: 'var(--aurora-text)' }}>{t('mustChangeTitle')}</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--aurora-text-secondary)' }}>{t('mustChangeDetail')}</p>
         </div>
       )}
 
       {success ? (
-        <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-6 text-center">
-          <p className="text-green-700 font-medium">{t('successMessage')}</p>
-          <p className="text-sm text-green-600 mt-1">{t('successRedirect')}</p>
+        <div className="rounded-xl px-4 py-6 text-center" style={{ background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)' }}>
+          <p className="font-medium" style={{ color: 'var(--aurora-emerald)' }}>{t('successMessage')}</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--aurora-emerald)' }}>{t('successRedirect')}</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="glass-card rounded-xl p-6 space-y-4" style={{ border: '1px solid var(--aurora-border)' }}>
           <div>
-            <label htmlFor="settings-current-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('currentPassword')}</label>
+            <label htmlFor="settings-current-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('currentPassword')}</label>
             <input
               id="settings-current-pw"
               type="password"
@@ -81,12 +81,13 @@ export default function SettingsPage() {
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
 
           <div>
-            <label htmlFor="settings-new-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('newPassword')}</label>
+            <label htmlFor="settings-new-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newPassword')}</label>
             <input
               id="settings-new-pw"
               type="password"
@@ -97,12 +98,13 @@ export default function SettingsPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t('newPasswordPlaceholder')}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
 
           <div>
-            <label htmlFor="settings-confirm-pw" className="block text-sm font-medium text-gray-700 mb-1">{t('confirmPassword')}</label>
+            <label htmlFor="settings-confirm-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('confirmPassword')}</label>
             <input
               id="settings-confirm-pw"
               type="password"
@@ -111,12 +113,13 @@ export default function SettingsPage() {
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm rounded-lg px-3 py-2" style={{ color: 'var(--aurora-rose)', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
               {error}
             </p>
           )}
@@ -124,7 +127,8 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium py-2.5 rounded-lg transition-colors text-sm"
+            className="w-full disabled:opacity-50 font-medium py-2.5 rounded-lg transition-colors text-sm"
+            style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
           >
             {loading ? t('changing') : t('changeButton')}
           </button>

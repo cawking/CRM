@@ -368,7 +368,10 @@
     "prevPage": "← 이전",
     "nextPage": "다음 →",
     "won": "원",
-    "monthSuffix": "회차"
+    "monthSuffix": "회차",
+    "amountToggle": "금액",
+    "amountShow": "표시",
+    "amountHide": "숨김"
   },
   "referral": {
     "title": "내 레퍼럴 링크",

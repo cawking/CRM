@@ -68,8 +68,8 @@ export default async function ConsultantsPage({
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>
             {t('subtitle', { total: totalCount, active: activeCount, assignable: assignableCount })}
           </p>
         </div>
@@ -82,19 +82,22 @@ export default async function ConsultantsPage({
           type="text"
           defaultValue={q ?? ''}
           aria-label={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색'}
-          placeholder={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색…'}
-          className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder={t('searchPlaceholder' as any) ?? '조교명 또는 이메일 검색...'}
+          className="flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+          style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
+          className="text-sm px-4 py-2 rounded-lg font-medium"
+          style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {t('searchButton' as any) ?? '검색'}
         </button>
         {q && (
           <a
             href="/dashboard/consultants"
-            className="border border-gray-300 text-gray-600 text-sm px-3 py-2 rounded-lg hover:bg-gray-50"
+            className="text-sm px-3 py-2 rounded-lg transition-colors"
+            style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
           >
             {t('resetButton' as any) ?? '초기화'}
           </a>

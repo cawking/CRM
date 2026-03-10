@@ -65,6 +65,8 @@ export async function GET(req: NextRequest) {
       : callStatus ? { callStatus } : {}),
   }
 
+  const isAdmin = user.role === 'ADMIN'
+
   // 전체 필드 검색
   if (q) {
     where.OR = [
@@ -72,7 +74,7 @@ export async function GET(req: NextRequest) {
       { phone: { contains: q, mode: 'insensitive' } },
       { email: { contains: q, mode: 'insensitive' } },
       { consultMemo: { contains: q, mode: 'insensitive' } },
-      { adminMemo: { contains: q, mode: 'insensitive' } },
+      ...(isAdmin ? [{ adminMemo: { contains: q, mode: 'insensitive' } }] : []),
       { discordNickname: { contains: q, mode: 'insensitive' } },
       { cafeNickname: { contains: q, mode: 'insensitive' } },
       { linkcellId: { contains: q, mode: 'insensitive' } },
@@ -113,8 +115,11 @@ export async function GET(req: NextRequest) {
     prisma.customer.count({ where }),
   ])
 
+  // 조교에게 adminMemo 숨김
+  const data = isAdmin ? customers : customers.map((c) => ({ ...c, adminMemo: null }))
+
   return NextResponse.json({
-    data: customers,
+    data,
     pagination: {
       page,
       limit,

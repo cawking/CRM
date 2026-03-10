@@ -1,21 +1,29 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Sans_KR } from 'next/font/google'
-import { Geist_Mono } from 'next/font/google'
+import { Gothic_A1, Outfit, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import SessionProvider from '@/components/SessionProvider'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 
-const ibmPlexSansKR = IBM_Plex_Sans_KR({
-  variable: '--font-ibm-plex-sans-kr',
+const gothicA1 = Gothic_A1({
+  variable: '--font-gothic-a1',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const outfit = Outfit({
+  variable: '--font-outfit',
   subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -24,7 +32,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport = {
-  themeColor: '#4f46e5',
+  themeColor: '#06060A',
 }
 
 export default async function RootLayout({
@@ -37,7 +45,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${ibmPlexSansKR.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${gothicA1.variable} ${outfit.variable} ${jetbrainsMono.variable} antialiased`}>
         <NextIntlClientProvider messages={messages}>
           <SessionProvider>{children}</SessionProvider>
         </NextIntlClientProvider>

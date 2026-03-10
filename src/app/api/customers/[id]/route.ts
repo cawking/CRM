@@ -132,6 +132,7 @@ export async function GET(
   const { session, error } = await requireConsultantOwnership(customerId)
   if (error) return error
 
+  const user = session!.user as any
   const customer = await prisma.customer.findUnique({
     where: { id: customerId },
     include: {
@@ -148,7 +149,9 @@ export async function GET(
     return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
   }
 
-  return NextResponse.json(customer)
+  // 조교에게 adminMemo 숨김
+  const data = user.role === 'ADMIN' ? customer : { ...customer, adminMemo: null }
+  return NextResponse.json(data)
 }
 
 export async function DELETE(

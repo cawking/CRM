@@ -10,10 +10,10 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-700',
-  ACTIVE: 'bg-green-100 text-green-700',
-  UNASSIGNED: 'bg-red-100 text-red-700',
-  CLOSED: 'bg-gray-100 text-gray-600',
+  PENDING: 'bg-yellow-100/10 text-yellow-400',
+  ACTIVE: 'bg-green-100/10 text-green-400',
+  UNASSIGNED: 'bg-red-100/10 text-red-400',
+  CLOSED: 'bg-gray-100/10 text-gray-400',
 }
 
 export default async function CustomerDetailPage({
@@ -58,7 +58,7 @@ export default async function CustomerDetailPage({
   if (!customer || customer.deletedAt) notFound()
 
   const activeAssignment = customer.assignments[0]
-  const statusColor = STATUS_COLORS[customer.status] ?? 'bg-gray-100 text-gray-600'
+  const statusColor = STATUS_COLORS[customer.status] ?? 'bg-gray-100/10 text-gray-400'
   const statusLabel = t(`status.${customer.status}` as any) ?? customer.status
 
   // Serialize customer for client component
@@ -164,18 +164,19 @@ export default async function CustomerDetailPage({
     <div className="max-w-5xl mx-auto">
       <Link
         href="/dashboard/customers"
-        className="text-sm text-gray-500 hover:text-gray-900 mb-4 inline-block"
+        className="text-sm mb-4 inline-block transition-colors"
+        style={{ color: 'var(--aurora-text-secondary)' }}
       >
         {t('backToList')}
       </Link>
 
       {/* 헤더 카드 */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="glass-card rounded-xl p-6 mb-6" style={{ border: '1px solid var(--aurora-border)' }}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">{customer.name}</h1>
-            <p className="text-gray-500 text-sm mt-1">{customer.phone ?? '-'}</p>
-            <p className="text-gray-400 text-sm">{customer.email ?? '-'}</p>
+            <h1 className="text-xl font-bold" style={{ color: 'var(--aurora-text)' }}>{customer.name}</h1>
+            <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{customer.phone ?? '-'}</p>
+            <p className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{customer.email ?? '-'}</p>
           </div>
           <div className="flex items-center gap-3">
             {isAdmin ? (
@@ -190,9 +191,9 @@ export default async function CustomerDetailPage({
         </div>
 
         {activeAssignment && (
-          <div className="mt-4 pt-4 border-t border-gray-100">
-            <p className="text-xs text-gray-500">
-              {t('assignedTo')}: <span className="font-medium text-gray-700">{activeAssignment.consultant?.name}</span>
+          <div className="mt-4 pt-4" style={{ borderTop: '1px solid var(--aurora-border)' }}>
+            <p className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>
+              {t('assignedTo')}: <span className="font-medium" style={{ color: 'var(--aurora-text)' }}>{activeAssignment.consultant?.name}</span>
             </p>
           </div>
         )}
@@ -209,37 +210,37 @@ export default async function CustomerDetailPage({
 
       {/* 상담 기록 섹션 */}
       <div className="mt-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('consultationLogs')}</h2>
+        <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--aurora-text)' }}>{t('consultationLogs')}</h2>
         <ConsultationForm customerId={customerId} />
         <div className="mt-4 space-y-3">
           {logs.length === 0 ? (
-            <p className="text-center py-8 text-gray-400 text-sm">{t('noLogs')}</p>
+            <p className="text-center py-8 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('noLogs')}</p>
           ) : (
             logs.map((log) => (
-              <div key={log.id} className="timeline-entry border border-gray-200 rounded-xl p-4 bg-white">
+              <div key={log.id} className="timeline-entry glass-card rounded-xl p-4" style={{ border: '1px solid var(--aurora-border)' }}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     {(log as any).logType && (
-                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-text-secondary)' }}>
                         {(log as any).logType}
                       </span>
                     )}
                     {log.source === 'SYSTEM' && (
-                      <span className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">
+                      <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(99, 102, 241, 0.15)', color: 'var(--aurora-primary-light)' }}>
                         {t('systemBadge')}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
                     {log.author && (
-                      <span className="text-xs text-gray-500 font-medium">{log.author.name}</span>
+                      <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.author.name}</span>
                     )}
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
                       {new Date(log.createdAt).toLocaleString('ko-KR')}
                     </span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap">{log.content}</p>
+                <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--aurora-text)' }}>{log.content}</p>
               </div>
             ))
           )}

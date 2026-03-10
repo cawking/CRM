@@ -23,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('dashboard'),
       adminOnly: false,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
       ),
@@ -33,7 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('customers'),
       adminOnly: false,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       ),
@@ -43,7 +43,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('consultants'),
       adminOnly: true,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       ),
@@ -53,7 +53,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('settings'),
       adminOnly: false,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
       ),
@@ -63,7 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('audit'),
       adminOnly: true,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
         </svg>
       ),
@@ -73,7 +73,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('referral'),
       adminOnly: false,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
         </svg>
       ),
@@ -83,7 +83,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       label: t('settlements'),
       adminOnly: true,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
         </svg>
       ),
@@ -94,7 +94,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       adminOnly: false,
       consultantOnly: true,
       icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ),
@@ -102,51 +102,72 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]
 
   return (
-    <div className="min-h-screen bg-[var(--crm-content-bg)] flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--aurora-bg)' }}>
       {/* Skip link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-indigo-700 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2"
+        style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-primary-light)' }}
       >
         본문으로 건너뛰기
       </a>
 
-      {/* 상단 헤더 */}
-      <header className="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-6 h-14 flex items-center justify-between shrink-0 z-10 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      {/* Header */}
+      <header
+        className="px-6 h-16 flex items-center justify-between shrink-0 z-10"
+        style={{
+          background: 'rgba(6, 6, 10, 0.8)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid var(--aurora-border)',
+        }}
+      >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-indigo-600 to-indigo-500 rounded-xl flex items-center justify-center shadow-sm shadow-indigo-200" aria-hidden="true">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          {/* Logo mark */}
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }}>
+            <svg className="w-4.5 h-4.5" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
-          <span className="font-semibold text-slate-800 text-sm tracking-tight">CRM</span>
-          <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${isAdmin ? 'bg-violet-50 text-violet-600 ring-1 ring-violet-200/60' : 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/60'}`}>
+          <span className="font-bold text-sm tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}>CRM</span>
+          <span
+            className="text-xs px-2.5 py-1 rounded-full font-medium"
+            style={{
+              background: isAdmin ? 'rgba(129, 140, 248, 0.15)' : 'rgba(45, 212, 191, 0.15)',
+              color: isAdmin ? 'var(--aurora-primary-light)' : 'var(--aurora-teal)',
+              border: `1px solid ${isAdmin ? 'rgba(129, 140, 248, 0.2)' : 'rgba(45, 212, 191, 0.2)'}`,
+            }}
+          >
             {isAdmin ? r('admin') : r('consultant')}
           </span>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <LocaleSwitcher locale={locale} />
-          <span className="text-sm text-slate-500 hidden sm:block font-medium">{user.name ?? user.email}</span>
+          <span className="text-sm hidden sm:block font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{user.name ?? user.email}</span>
           <LogoutButton />
         </div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* 사이드바 — Dark Navy */}
-        <aside className="w-56 bg-gradient-to-b from-[var(--crm-sidebar-from)] to-[var(--crm-sidebar-to)] shrink-0 hidden md:flex md:flex-col md:justify-between overflow-y-auto">
-          {/* 브랜드 마크 */}
+        {/* Sidebar */}
+        <aside
+          className="w-60 shrink-0 hidden md:flex md:flex-col md:justify-between overflow-y-auto"
+          style={{
+            background: 'linear-gradient(180deg, var(--crm-sidebar-from), var(--crm-sidebar-to))',
+            borderRight: '1px solid var(--aurora-border)',
+          }}
+        >
           <div>
-            <div className="px-5 pt-5 pb-4">
+            {/* Brand */}
+            <div className="px-5 pt-6 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center" aria-hidden="true">
-                  <div className="w-2.5 h-2.5 rounded-sm bg-indigo-400" />
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'rgba(129, 140, 248, 0.15)' }} aria-hidden="true">
+                  <div className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--aurora-primary)' }} />
                 </div>
-                <span className="text-sm font-semibold text-white/90 tracking-tight">CRM System</span>
+                <span className="text-sm font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'rgba(255,255,255,0.9)' }}>CRM System</span>
               </div>
             </div>
 
-            {/* 구분선 */}
-            <div className="mx-4 border-t border-white/[0.06] mb-2" />
+            <div className="mx-4 mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
 
             <nav className="px-3 space-y-0.5" aria-label="메인 메뉴">
               {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && (!item.consultantOnly || !isAdmin)).map((item) => (
@@ -155,17 +176,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </nav>
           </div>
 
-          {/* 사용자 정보 (하단) */}
+          {/* User panel */}
           <div className="px-3 pb-4">
-            <div className="mx-1 border-t border-white/[0.06] mb-3" />
-            <div className="px-3 py-2.5 bg-white/[0.05] rounded-lg">
-              <p className="text-xs font-medium text-slate-300 truncate">{user.name}</p>
-              <p className="text-xs text-slate-500 truncate">{user.email}</p>
+            <div className="mx-1 mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+            <div className="px-3 py-3 rounded-xl" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.04)' }}>
+              <p className="text-xs font-medium truncate" style={{ color: 'var(--aurora-text-secondary)' }}>{user.name}</p>
+              <p className="text-xs truncate" style={{ color: 'var(--aurora-text-muted)' }}>{user.email}</p>
             </div>
           </div>
         </aside>
 
-        {/* 메인 컨텐츠 */}
+        {/* Main */}
         <main id="main-content" className="flex-1 overflow-y-auto p-6">
           {children}
         </main>

@@ -368,7 +368,10 @@
     "prevPage": "← Prev",
     "nextPage": "Next →",
     "won": "KRW",
-    "monthSuffix": ""
+    "monthSuffix": "",
+    "amountToggle": "Amounts",
+    "amountShow": "Show",
+    "amountHide": "Hidden"
   },
   "referral": {
     "title": "My Referral Link",

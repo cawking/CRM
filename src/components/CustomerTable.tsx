@@ -17,6 +17,7 @@ type Customer = {
   createdAt: string
   adminMemo: string | null
   utmSource: string | null
+  membershipStatus: string | null
   exchangeEmail: string | null
   discordNickname: string | null
   cafeNickname: string | null
@@ -44,19 +45,25 @@ function getDdayBadge(dateStr: string | null) {
   if (isNaN(d.getTime())) return null
   const diff = Math.round((d.getTime() - today.getTime()) / 86400000)
   if (diff < 0) return null
-  if (diff === 0) return <span className="ml-1 text-[10px] bg-red-500 text-white px-1.5 py-0.5 rounded-full font-bold">오늘!</span>
-  if (diff === 1) return <span className="ml-1 text-[10px] bg-yellow-400 text-gray-900 px-1.5 py-0.5 rounded-full font-bold">D-1</span>
-  if (diff <= 7) return <span className="ml-1 text-[10px] bg-sky-400 text-white px-1.5 py-0.5 rounded-full font-bold">D-{diff}</span>
+  if (diff === 0) return <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'var(--aurora-rose)', color: '#fff' }}>오늘!</span>
+  if (diff === 1) return <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'var(--aurora-amber)', color: '#000' }}>D-1</span>
+  if (diff <= 7) return <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'var(--aurora-sky)', color: '#fff' }}>D-{diff}</span>
   return null
 }
 
-const CALL_STATUS_COLORS: Record<string, string> = {
-  '성공(3분 이상)': 'bg-green-100 text-green-700',
-  '부재': 'bg-red-100 text-red-600',
-  '거절': 'bg-red-200 text-red-800',
-  '재통화': 'bg-blue-100 text-blue-700',
-  'DCA/결번': 'bg-purple-100 text-purple-700',
-  '세미나결제': 'bg-emerald-100 text-emerald-700',
+const MEMBERSHIP_BADGE: Record<string, { bg: string; color: string; label: string }> = {
+  FIRST_PAYMENT: { bg: 'rgba(56, 189, 248, 0.15)', color: 'var(--aurora-sky)', label: '첫결제' },
+  ACTIVE: { bg: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)', label: '활성' },
+  EXPIRED: { bg: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)', label: '만료' },
+}
+
+const CALL_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
+  '성공(3분 이상)': { bg: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' },
+  '부재': { bg: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' },
+  '거절': { bg: 'rgba(251, 113, 133, 0.2)', color: 'var(--aurora-rose)' },
+  '재통화': { bg: 'rgba(56, 189, 248, 0.15)', color: 'var(--aurora-sky)' },
+  'DCA/결번': { bg: 'rgba(129, 140, 248, 0.15)', color: 'var(--aurora-primary-light)' },
+  '세미나결제': { bg: 'rgba(52, 211, 153, 0.15)', color: 'var(--aurora-emerald)' },
 }
 
 export default function CustomerTable({
@@ -106,7 +113,6 @@ export default function CustomerTable({
           if (!validB) return -1
           return dateA.getTime() - dateB.getTime()
         }
-        // asc_empty
         const futA = validA && dateA >= today
         const futB = validB && dateB >= today
         const gA = futA ? 1 : !validA ? 2 : 3
@@ -158,19 +164,19 @@ export default function CustomerTable({
     { key: 'seminarDate', label: t.colSeminarDate ?? '세미나 희망일' },
     { key: 'attendanceConfirmed', label: t.colConfirmed ?? '참석재확인' },
     ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
-    { key: 'adminMemo', label: t.colAdminMemo ?? '관리자 메모' },
+    ...(isAdmin ? [{ key: 'adminMemo', label: t.colAdminMemo ?? '관리자 메모' }] : []),
   ]
 
   if (sorted.length === 0) {
-    return <div className="text-center py-16 text-gray-400 text-lg">{t.noCustomers ?? '데이터가 없습니다.'}</div>
+    return <div className="text-center py-16 text-lg" style={{ color: 'var(--aurora-text-muted)' }}>{t.noCustomers ?? '데이터가 없습니다.'}</div>
   }
 
   return (
     <>
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="glass-card overflow-hidden">
       <div className="overflow-x-auto" style={{ maxHeight: '65vh' }}>
         <table className="w-full text-sm text-center">
-          <thead className="bg-gray-900 text-white sticky top-0 z-10">
+          <thead className="sticky top-0 z-10" style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border-strong)' }}>
             <tr>
               {columns.map((col) => (
                 <th
@@ -178,20 +184,23 @@ export default function CustomerTable({
                   onClick={() => toggleSort(col.key)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSort(col.key) } }}
                   tabIndex={0}
-                  className="px-3 py-3 font-medium whitespace-nowrap cursor-pointer hover:bg-gray-700 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
-                  title={`${col.label} 정렬 (현재: ${sort.column === col.key ? (sort.order === 'asc' ? '오름차순' : sort.order === 'desc' ? '내림차순' : '초기화') : '미정렬'})`}
+                  className="px-3 py-3 font-medium whitespace-nowrap cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset transition-colors"
+                  style={{ color: 'var(--aurora-text-secondary)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+                  title={`${col.label} 정렬`}
                 >
                   {col.label}{sortIcon(col.key)}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {sorted.map((c) => {
+          <tbody>
+            {sorted.map((c, idx) => {
               const rawPhone = c.phone?.replace(/[^0-9]/g, '') ?? ''
               const date = new Date(c.createdAt)
               const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-              const callColor = c.callStatus ? (CALL_STATUS_COLORS[c.callStatus] ?? 'bg-gray-100 text-gray-600') : ''
+              const callStyle = c.callStatus ? (CALL_STATUS_COLORS[c.callStatus] ?? { bg: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }) : null
               const semDateStr = c.seminarDate ? new Date(c.seminarDate).toISOString().split('T')[0] : ''
               const memo = c.adminMemo ?? ''
               const memoShort = memo.length > 10 ? memo.substring(0, 10) + '…' : memo
@@ -210,70 +219,74 @@ export default function CustomerTable({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                      if (detailTranslations) {
-                        setSelectedCustomerId(c.id)
-                      } else {
-                        router.push(`/dashboard/customers/${c.id}`)
-                      }
+                      if (detailTranslations) setSelectedCustomerId(c.id)
+                      else router.push(`/dashboard/customers/${c.id}`)
                     }
                   }}
                   tabIndex={0}
                   role="link"
-                  className="customer-card hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+                  className="customer-card cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                  style={{
+                    borderBottom: idx < sorted.length - 1 ? '1px solid var(--aurora-border)' : 'none',
+                    '--tw-ring-color': 'var(--aurora-primary)',
+                  } as any}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-3)' }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
                 >
                   <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
-                    <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded">{dateStr}</span>
+                    <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{dateStr}</span>
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
-                    <span className="font-semibold text-blue-700">{c.name}</span>
+                  <td className="px-3 py-2.5 whitespace-nowrap max-w-[180px]">
+                    <span className="font-semibold truncate inline-block max-w-[100px] align-middle" style={{ color: 'var(--aurora-primary-light)' }} title={c.name}>{c.name}</span>
+                    {c.membershipStatus && MEMBERSHIP_BADGE[c.membershipStatus] && (
+                      <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: MEMBERSHIP_BADGE[c.membershipStatus].bg, color: MEMBERSHIP_BADGE[c.membershipStatus].color }}>{MEMBERSHIP_BADGE[c.membershipStatus].label}</span>
+                    )}
                     {c.seminarPaid && (!c.exchangeEmail || !c.discordNickname || !c.cafeNickname) && (
-                      <span className="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold" title={t.badgeMissing ?? '필수정보 누락'}>{t.badgeMissing ?? '누락'}</span>
+                      <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }} title={t.badgeMissing ?? '필수정보 누락'}>{t.badgeMissing ?? '누락'}</span>
                     )}
                     {c.utmSource && (
-                      <span className="ml-1 text-[10px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-full font-bold" title={`UTM: ${c.utmSource}`}>{t.badgeAd ?? '광고'}</span>
+                      <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' }} title={`UTM: ${c.utmSource}`}>{t.badgeAd ?? '광고'}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     {rawPhone ? (
-                      <a
-                        href={`tel:${rawPhone}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-gray-700 hover:text-blue-600 font-medium"
-                      >
+                      <a href={`tel:${rawPhone}`} onClick={(e) => e.stopPropagation()} className="font-medium transition-colors" style={{ color: 'var(--aurora-text-secondary)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-secondary)' }}>
                         {formatPhone(c.phone)}
                       </a>
-                    ) : '-'}
+                    ) : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>}
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     {c.seminarPaid
-                      ? <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">{t.paid ?? '결제완료'}</span>
-                      : <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">{t.unpaid ?? '미결제'}</span>
+                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{t.paid ?? '결제완료'}</span>
+                      : <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{t.unpaid ?? '미결제'}</span>
                     }
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    {c.callStatus
-                      ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${callColor}`}>{c.callStatus}</span>
-                      : <span className="text-gray-400">-</span>
+                    {c.callStatus && callStyle
+                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: callStyle.bg, color: callStyle.color }}>{c.callStatus}</span>
+                      : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     }
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-red-600 font-bold">
-                    {semDateStr || '-'}
+                  <td className="px-3 py-2.5 whitespace-nowrap font-bold" style={{ color: 'var(--aurora-rose)' }}>
+                    {semDateStr || <span style={{ color: 'var(--aurora-text-muted)', fontWeight: 'normal' }}>-</span>}
                     {getDdayBadge(c.seminarDate)}
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     {c.attendanceConfirmed
-                      ? <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{t.confirmed ?? '확인됨'}</span>
+                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'rgba(56,189,248,0.15)', color: 'var(--aurora-sky)' }}>{t.confirmed ?? '확인됨'}</span>
                       : null
                     }
                   </td>
                   {isAdmin && (
-                    <td className="px-3 py-2.5 whitespace-nowrap text-gray-500 text-xs">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
                       {c.assignments[0]?.consultant?.name ?? '-'}
                     </td>
                   )}
-                  <td className="px-3 py-2.5 text-gray-500 text-xs text-left max-w-[120px] truncate" title={memo}>
-                    {memoShort || '-'}
-                  </td>
+                  {isAdmin && (
+                    <td className="px-3 py-2.5 text-xs text-left max-w-[120px] truncate" style={{ color: 'var(--aurora-text-muted)' }} title={memo}>
+                      {memoShort || '-'}
+                    </td>
+                  )}
                 </tr>
               )
             })}

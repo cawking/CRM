@@ -137,7 +137,7 @@ test.describe('조교 관리 UI', () => {
     const nameEl = page.locator('p').filter({ hasText: name }).first()
     await expect(nameEl).toBeVisible({ timeout: 8_000 })
     // 카드 컨테이너 (이름을 포함하는 bg-white 카드)
-    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"bg-white")]').first()
+    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"glass-card")]').first()
     const activeSwitch = card.getByRole('switch', { name: '활성 상태 토글' })
     const assignableSwitch = card.getByRole('switch', { name: '배정 가능 토글' })
 
@@ -163,7 +163,7 @@ test.describe('조교 관리 UI', () => {
 
     const nameEl = page.locator('p').filter({ hasText: name }).first()
     await expect(nameEl).toBeVisible({ timeout: 8_000 })
-    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"bg-white")]').first()
+    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"glass-card")]').first()
     const activeSwitch = card.getByRole('switch', { name: '활성 상태 토글' })
     const assignableSwitch = card.getByRole('switch', { name: '배정 가능 토글' })
 
@@ -186,7 +186,7 @@ test.describe('조교 관리 UI', () => {
 
     const nameEl = page.locator('p').filter({ hasText: name }).first()
     await expect(nameEl).toBeVisible({ timeout: 8_000 })
-    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"bg-white")]').first()
+    const card = nameEl.locator('xpath=ancestor::div[contains(@class,"glass-card")]').first()
     const activeSwitch = card.getByRole('switch', { name: '활성 상태 토글' })
     const assignableSwitch = card.getByRole('switch', { name: '배정 가능 토글' })
 

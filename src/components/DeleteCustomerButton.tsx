@@ -30,28 +30,35 @@ export default function DeleteCustomerButton({ customerId }: { customerId: strin
       <div>
         <button
           onClick={() => setConfirming(true)}
-          className="text-sm text-red-600 hover:text-red-700 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50 transition-colors"
+          className="text-sm rounded-lg px-3 py-1.5 transition-colors"
+          style={{ color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-rose-glow)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
         >
           {t('button')}
         </button>
-        {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+        {error && <p className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>{error}</p>}
       </div>
     )
   }
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-gray-600">{t('confirm')}</span>
+      <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>{t('confirm')}</span>
       <button
         onClick={handleDelete}
         disabled={loading}
-        className="text-sm text-white bg-red-600 hover:bg-red-700 disabled:bg-red-400 rounded-lg px-3 py-1.5 transition-colors"
+        className="text-sm text-white rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+        style={{ background: 'var(--aurora-rose)' }}
       >
         {loading ? t('deleting') : t('confirmButton')}
       </button>
       <button
         onClick={() => setConfirming(false)}
-        className="text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50 transition-colors"
+        className="text-sm rounded-lg px-3 py-1.5 transition-colors"
+        style={{ color: 'var(--aurora-text-secondary)', border: '1px solid var(--aurora-border)' }}
+        onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
       >
         {t('cancelButton')}
       </button>

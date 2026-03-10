@@ -4,11 +4,11 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'text-yellow-700 bg-yellow-50 border-yellow-300',
-  ACTIVE: 'text-green-700 bg-green-50 border-green-300',
-  UNASSIGNED: 'text-red-700 bg-red-50 border-red-300',
-  CLOSED: 'text-gray-600 bg-gray-50 border-gray-300',
+const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
+  PENDING: { bg: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' },
+  ACTIVE: { bg: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' },
+  UNASSIGNED: { bg: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' },
+  CLOSED: { bg: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' },
 }
 
 const STATUS_KEYS = ['PENDING', 'ACTIVE', 'UNASSIGNED', 'CLOSED'] as const
@@ -48,7 +48,7 @@ export default function CustomerStatusSelect({
     }
   }
 
-  const colorClass = STATUS_COLORS[status] ?? 'text-gray-600 bg-gray-50 border-gray-300'
+  const statusStyle = STATUS_COLORS[status] ?? STATUS_COLORS.CLOSED
 
   return (
     <select
@@ -56,7 +56,13 @@ export default function CustomerStatusSelect({
       onChange={handleChange}
       disabled={loading}
       aria-label={t('statusAriaLabel')}
-      className={`text-xs font-medium px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 transition-colors ${colorClass}`}
+      className="text-xs font-medium px-2.5 py-1 rounded-full cursor-pointer focus:outline-none focus:ring-2 disabled:opacity-60 transition-colors"
+      style={{
+        background: statusStyle.bg,
+        color: statusStyle.color,
+        border: '1px solid transparent',
+        '--tw-ring-color': 'var(--aurora-primary)',
+      } as any}
     >
       {STATUS_KEYS.map((key) => (
         <option key={key} value={key}>

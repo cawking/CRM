@@ -46,27 +46,27 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t('totalItems', { count: total })}</p>
+        <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
+        <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalItems', { count: total })}</p>
       </div>
 
       {serializedLogs.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <p className="text-lg">—</p>
+        <div className="text-center py-16" style={{ color: 'var(--aurora-text-muted)' }}>
+          <p className="text-lg">&mdash;</p>
         </div>
       ) : (
         <AuditLogList logs={serializedLogs} />
       )}
 
       {totalPages > 1 && (
-        <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl mt-4 flex items-center justify-between">
-          <span className="text-xs text-gray-500">{page} / {totalPages}</span>
+        <div className="glass-card px-4 py-3 rounded-xl mt-4 flex items-center justify-between" style={{ border: '1px solid var(--aurora-border)' }}>
+          <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{page} / {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
-              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">{t('prevPage')}</a>
+              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('prevPage')}</a>
             )}
             {page < totalPages && (
-              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition-colors">{t('nextPage')}</a>
+              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('nextPage')}</a>
             )}
           </div>
         </div>

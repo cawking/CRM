@@ -63,17 +63,23 @@ export default function SettlementFilter({
     setShowDropdown(false)
   }
 
-  const inputCls = 'text-sm text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+  const inputStyle = {
+    background: 'var(--aurora-surface-3)',
+    border: '1px solid var(--aurora-border-strong)',
+    color: 'var(--aurora-text)',
+    '--tw-ring-color': 'var(--aurora-primary)',
+  } as any
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-end">
+    <div className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end">
       <div>
-        <label htmlFor="sf-status" className="block text-xs font-medium text-gray-500 mb-1">{t('filterStatus')}</label>
+        <label htmlFor="sf-status" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
         <select
           id="sf-status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className={inputCls}
+          className="text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2"
+          style={inputStyle}
         >
           <option value="">{t('filterAll')}</option>
           <option value="PENDING">{t('statusPending')}</option>
@@ -83,17 +89,18 @@ export default function SettlementFilter({
         </select>
       </div>
       <div>
-        <label htmlFor="sf-month" className="block text-xs font-medium text-gray-500 mb-1">{t('filterSettleMonth')}</label>
+        <label htmlFor="sf-month" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterSettleMonth')}</label>
         <input
           id="sf-month"
           type="month"
           value={settleMonth}
           onChange={(e) => setSettleMonth(e.target.value)}
-          className={inputCls}
+          className="text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2"
+          style={inputStyle}
         />
       </div>
       <div className="relative" ref={dropdownRef}>
-        <label htmlFor="sf-consultant" className="block text-xs font-medium text-gray-500 mb-1">{t('filterConsultant')}</label>
+        <label htmlFor="sf-consultant" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterConsultant')}</label>
         <input
           id="sf-consultant"
           type="text"
@@ -105,28 +112,38 @@ export default function SettlementFilter({
           }}
           onFocus={() => setShowDropdown(true)}
           placeholder={t('filterConsultantSearch')}
-          className={`${inputCls} w-40`}
+          className="text-sm rounded-lg px-3 py-1.5 w-40 focus:outline-none focus:ring-2"
+          style={inputStyle}
         />
         {showDropdown && (
-          <div className="absolute z-50 top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+          <div className="absolute z-50 top-full left-0 mt-1 w-56 rounded-lg max-h-48 overflow-y-auto"
+            style={{ background: 'var(--aurora-surface-2)', border: '1px solid var(--aurora-border-strong)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             <button
               type="button"
               onClick={() => selectConsultant(null)}
-              className="w-full text-left px-3 py-2 text-sm text-gray-500 hover:bg-gray-50"
+              className="w-full text-left px-3 py-2 text-sm transition-colors"
+              style={{ color: 'var(--aurora-text-muted)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
             >
               {t('filterAll')}
             </button>
             {filtered.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-gray-400">—</div>
+              <div className="px-3 py-2 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>—</div>
             ) : (
               filtered.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => selectConsultant(c)}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-blue-50 ${
-                    consultantId === c.id ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-900'
-                  }`}
+                  className="w-full text-left px-3 py-2 text-sm transition-colors"
+                  style={{
+                    color: consultantId === c.id ? 'var(--aurora-primary-light)' : 'var(--aurora-text)',
+                    background: consultantId === c.id ? 'rgba(129,140,248,0.1)' : 'transparent',
+                    fontWeight: consultantId === c.id ? 500 : 400,
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = consultantId === c.id ? 'rgba(129,140,248,0.1)' : 'transparent' }}
                 >
                   {c.name}
                 </button>
@@ -138,7 +155,8 @@ export default function SettlementFilter({
       <button
         type="button"
         onClick={handleSubmit}
-        className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg font-medium transition-colors"
+        className="text-sm px-4 py-1.5 rounded-lg font-medium transition-all"
+        style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
       >
         {t('filterSearch')}
       </button>

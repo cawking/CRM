@@ -35,8 +35,8 @@ export default function ConsultationForm({ customerId }: { customerId: string })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-5">
-      <p className="text-sm font-medium text-gray-700 mb-3">{t('newMemo')}</p>
+    <form onSubmit={handleSubmit} className="glass-card p-5">
+      <p className="text-sm font-medium mb-3" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newMemo')}</p>
       <textarea
         name="content"
         aria-label={t('newMemo')}
@@ -44,18 +44,25 @@ export default function ConsultationForm({ customerId }: { customerId: string })
         onChange={(e) => setContent(e.target.value)}
         rows={3}
         placeholder={t('placeholder')}
-        className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+        className="w-full rounded-lg px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2"
+        style={{
+          background: 'var(--aurora-surface-3)',
+          border: '1px solid var(--aurora-border-strong)',
+          color: 'var(--aurora-text)',
+          '--tw-ring-color': 'var(--aurora-primary)',
+        } as any}
       />
       <div aria-live="polite">
         {error && (
-          <p className="text-sm text-red-600 mt-2">{error}</p>
+          <p className="text-sm mt-2" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
         )}
       </div>
       <div className="flex justify-end mt-3">
         <button
           type="submit"
           disabled={loading || !content.trim()}
-          className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="text-sm font-medium px-4 py-2 rounded-lg transition-all disabled:opacity-50"
+          style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {loading ? t('adding') : t('addButton')}
         </button>

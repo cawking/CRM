@@ -13,17 +13,17 @@ type AuditLog = {
   actor: { id: string; name: string; email: string }
 }
 
-const ACTION_COLORS: Record<string, string> = {
-  CUSTOMER_CREATED: 'bg-green-100 text-green-700',
-  CUSTOMER_STATUS_CHANGED: 'bg-blue-100 text-blue-700',
-  CUSTOMER_UPDATED: 'bg-yellow-100 text-yellow-700',
-  CUSTOMER_DELETED: 'bg-red-100 text-red-700',
-  CUSTOMER_ASSIGNED: 'bg-purple-100 text-purple-700',
-  CONSULTANT_CREATED: 'bg-green-100 text-green-700',
-  CONSULTANT_UPDATED: 'bg-yellow-100 text-yellow-700',
-  CONSULTATION_LOG_ADDED: 'bg-indigo-100 text-indigo-700',
-  CONSULTANT_PASSWORD_RESET: 'bg-orange-100 text-orange-700',
-  CONSULTANT_EMAIL_CHANGED: 'bg-cyan-100 text-cyan-700',
+const ACTION_COLORS: Record<string, { bg: string; color: string }> = {
+  CUSTOMER_CREATED: { bg: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' },
+  CUSTOMER_STATUS_CHANGED: { bg: 'rgba(56,189,248,0.15)', color: 'var(--aurora-sky)' },
+  CUSTOMER_UPDATED: { bg: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' },
+  CUSTOMER_DELETED: { bg: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' },
+  CUSTOMER_ASSIGNED: { bg: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' },
+  CONSULTANT_CREATED: { bg: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' },
+  CONSULTANT_UPDATED: { bg: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' },
+  CONSULTATION_LOG_ADDED: { bg: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' },
+  CONSULTANT_PASSWORD_RESET: { bg: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' },
+  CONSULTANT_EMAIL_CHANGED: { bg: 'var(--aurora-teal-glow)', color: 'var(--aurora-teal)' },
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -110,21 +110,21 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="glass-card overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-100 bg-gray-50">
-            <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">{t('colTime')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">{t('colType')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">{t('colActor')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">{t('colContent')}</th>
+          <tr style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border-strong)' }}>
+            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colTime')}</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colType')}</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colActor')}</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colContent')}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody>
           {logs.map((log) => {
             const isExpanded = expandedId === log.id
             const description = describeMeta(log.action, log.meta)
-            const actionColor = ACTION_COLORS[log.action] ?? 'bg-gray-100 text-gray-600'
+            const actionColor = ACTION_COLORS[log.action] ?? { bg: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }
             const changes = log.action === 'CUSTOMER_UPDATED' && log.meta?.changes
               ? (log.meta.changes as Record<string, { from: any; to: any }>)
               : null
@@ -137,53 +137,58 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
                   if (e.key === 'Enter' || e.key === ' ') setExpandedId(isExpanded ? null : log.id)
                 }}
                 tabIndex={0}
-                className="hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+                className="cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                style={{
+                  borderBottom: '1px solid var(--aurora-border)',
+                  '--tw-ring-color': 'var(--aurora-primary)',
+                } as any}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-3)' }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
               >
-                <td className="px-4 py-3 text-xs text-gray-400 tabular-nums whitespace-nowrap align-top">
+                <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap align-top" style={{ color: 'var(--aurora-text-muted)' }}>
                   {new Date(log.createdAt).toLocaleString('ko-KR', {
                     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
                   })}
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${actionColor}`}>
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full"
+                    style={{ background: actionColor.bg, color: actionColor.color }}>
                     {ACTION_LABELS[log.action] ?? log.action}
                   </span>
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <span className="text-xs text-gray-700 font-medium">{log.actor.name}</span>
+                  <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.actor.name}</span>
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <div className="text-xs text-gray-700">{description || '—'}</div>
+                  <div className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{description || '—'}</div>
 
-                  {/* 변경 전/후 값 항상 표시 */}
                   {changes && (
                     <div className="mt-2 space-y-1">
                       {Object.entries(changes).map(([field, { from, to }]) => (
                         <div key={field} className="flex items-center gap-2 text-xs">
-                          <span className="text-gray-500 font-medium min-w-[80px]">{FIELD_LABELS[field] ?? field}</span>
-                          <span className="text-red-500 line-through">{formatValue(field, from)}</span>
-                          <span className="text-gray-400">→</span>
-                          <span className="text-green-600 font-medium">{formatValue(field, to)}</span>
+                          <span className="font-medium min-w-[80px]" style={{ color: 'var(--aurora-text-muted)' }}>{FIELD_LABELS[field] ?? field}</span>
+                          <span className="line-through" style={{ color: 'var(--aurora-rose)' }}>{formatValue(field, from)}</span>
+                          <span style={{ color: 'var(--aurora-text-muted)' }}>→</span>
+                          <span className="font-medium" style={{ color: 'var(--aurora-emerald)' }}>{formatValue(field, to)}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {/* 확장 시 기타 메타 표시 */}
                   {isExpanded && log.meta && !changes && (
-                    <div className="mt-2 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                    <div className="mt-2 p-3 rounded-lg" style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)' }}>
                       <div className="space-y-1">
                         {Object.entries(log.meta).map(([key, value]) => (
                           <div key={key} className="flex gap-2 text-xs">
-                            <span className="text-gray-500 font-medium min-w-[80px]">{FIELD_LABELS[key] ?? key}</span>
-                            <span className="text-gray-700">{formatValue(key, value)}</span>
+                            <span className="font-medium min-w-[80px]" style={{ color: 'var(--aurora-text-muted)' }}>{FIELD_LABELS[key] ?? key}</span>
+                            <span style={{ color: 'var(--aurora-text-secondary)' }}>{formatValue(key, value)}</span>
                           </div>
                         ))}
                       </div>
                     </div>
                   )}
                   {isExpanded && !log.meta && (
-                    <p className="mt-2 text-xs text-gray-400">{t('noDetail')}</p>
+                    <p className="mt-2 text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t('noDetail')}</p>
                   )}
                 </td>
               </tr>

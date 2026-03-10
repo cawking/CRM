@@ -61,7 +61,7 @@ test.describe('고객 관리', () => {
     await expect(page.getByText(/총 \d+명/)).toBeVisible({ timeout: 5_000 })
   })
 
-  test('고객 카드 존재 시 상세 페이지 이동 가능', async ({ page }) => {
+  test('고객 카드 존재 시 클릭 → 상세 모달 또는 패널 열림', async ({ page }) => {
     const firstCard = page.locator('.customer-card').first()
     const hasCards = await firstCard.isVisible().catch(() => false)
 
@@ -72,20 +72,22 @@ test.describe('고객 관리', () => {
     }
 
     await firstCard.click()
-    // 상세 페이지로 이동
-    await expect(page).toHaveURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 8_000 })
+    // 슬라이드 모달 or 상세 페이지가 열려야 함
+    const modal = page.locator('[role="dialog"]')
+    const navigated = await page.waitForURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 3_000 }).then(() => true).catch(() => false)
+    if (!navigated) {
+      await expect(modal).toBeVisible({ timeout: 5_000 })
+    }
   })
 
   test('고객 상세 페이지 — 필수 섹션 렌더링', async ({ page }) => {
-    const firstCard = page.locator('.customer-card').first()
-    const hasCards = await firstCard.isVisible().catch(() => false)
+    // API로 고객 ID를 가져와 직접 상세 페이지로 이동
+    const res = await page.request.get('/api/customers')
+    const data = await res.json()
+    const customers = data.data ?? data.customers ?? data
+    if (!Array.isArray(customers) || customers.length === 0) { test.skip(); return }
 
-    if (!hasCards) {
-      test.skip() // 고객 없으면 스킵
-      return
-    }
-
-    await firstCard.click()
+    await page.goto(`/dashboard/customers/${customers[0].id}`)
     await expect(page).toHaveURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 8_000 })
 
     // 뒤로가기 링크
@@ -98,11 +100,13 @@ test.describe('고객 관리', () => {
   })
 
   test('고객 상세 → 뒤로 가기 → 목록 복귀', async ({ page }) => {
-    const firstCard = page.locator('.customer-card').first()
-    const hasCards = await firstCard.isVisible().catch(() => false)
-    if (!hasCards) { test.skip(); return }
+    // API로 고객 ID를 가져와 직접 상세 페이지로 이동
+    const res = await page.request.get('/api/customers')
+    const data = await res.json()
+    const customers = data.data ?? data.customers ?? data
+    if (!Array.isArray(customers) || customers.length === 0) { test.skip(); return }
 
-    await firstCard.click()
+    await page.goto(`/dashboard/customers/${customers[0].id}`)
     await expect(page).toHaveURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 8_000 })
 
     await page.getByRole('link', { name: /← 고객 목록/ }).click()
@@ -110,11 +114,13 @@ test.describe('고객 관리', () => {
   })
 
   test('ADMIN — 상태 드롭다운으로 고객 상태 변경', async ({ page }) => {
-    const firstCard = page.locator('.customer-card').first()
-    const hasCards = await firstCard.isVisible().catch(() => false)
-    if (!hasCards) { test.skip(); return }
+    // API로 고객 ID를 가져와 직접 상세 페이지로 이동
+    const res = await page.request.get('/api/customers')
+    const data = await res.json()
+    const customers = data.data ?? data.customers ?? data
+    if (!Array.isArray(customers) || customers.length === 0) { test.skip(); return }
 
-    await firstCard.click()
+    await page.goto(`/dashboard/customers/${customers[0].id}`)
     await expect(page).toHaveURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 8_000 })
 
     // ADMIN에게 상태 드롭다운이 보여야 함

@@ -57,34 +57,38 @@ export default function CheckboxGroup({
         <label
           key={opt}
           className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors ${
-            disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-slate-50'
+            disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
           }`}
+          onMouseEnter={(e) => { if (!disabled) e.currentTarget.style.background = 'rgba(129,140,248,0.08)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
         >
           <input
             type="checkbox"
             checked={knownParts.includes(opt)}
             onChange={() => toggleOption(opt)}
             disabled={disabled}
-            className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            className="w-4 h-4 rounded accent-[var(--aurora-primary)]"
           />
-          <span className="text-sm text-slate-700">{opt}</span>
+          <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>{opt}</span>
         </label>
       ))}
       {hasOther && (
         <div>
           <label
             className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors ${
-              disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-slate-50'
+              disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
             }`}
+            onMouseEnter={(e) => { if (!disabled) e.currentTarget.style.background = 'rgba(129,140,248,0.08)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
           >
             <input
               type="checkbox"
               checked={otherActive}
               onChange={toggleOther}
               disabled={disabled}
-              className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="w-4 h-4 rounded accent-[var(--aurora-primary)]"
             />
-            <span className="text-sm text-slate-700">{otherLabel}</span>
+            <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>{otherLabel}</span>
           </label>
           {otherActive && (
             <input
@@ -93,7 +97,13 @@ export default function CheckboxGroup({
               onChange={(e) => setOtherValue(e.target.value)}
               disabled={disabled}
               placeholder="직접 입력..."
-              className="ml-8 mt-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900 w-[calc(100%-2rem)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="ml-8 mt-1 rounded-lg px-3 py-1.5 text-sm w-[calc(100%-2rem)] focus:outline-none focus:ring-2"
+              style={{
+                background: 'var(--aurora-surface-3)',
+                border: '1px solid var(--aurora-border-strong)',
+                color: 'var(--aurora-text)',
+                '--tw-ring-color': 'var(--aurora-primary)',
+              } as any}
             />
           )}
         </div>

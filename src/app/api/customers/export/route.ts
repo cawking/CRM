@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth-guard'
 
-const CSV_HEADERS = [
+const CSV_HEADERS_BASE = [
   '고객명', '연락처', '이메일', '상태', '통화상태', '세미나결제',
   '세미나 희망일', '참석재확인', '거래종목', '선물경험', '시드', '투자성향',
-  '상담 메모', '관리자 메모', '담당조교', '등록일',
+  '상담 메모',
 ]
+const CSV_HEADERS_ADMIN_ONLY = ['관리자 메모']
+const CSV_HEADERS_TAIL = ['담당조교', '등록일']
 
 function escapeCsv(val: string | null | undefined): string {
   if (val == null) return ''
@@ -41,7 +43,7 @@ export async function GET(req: NextRequest) {
       { phone: { contains: q, mode: 'insensitive' } },
       { email: { contains: q, mode: 'insensitive' } },
       { consultMemo: { contains: q, mode: 'insensitive' } },
-      { adminMemo: { contains: q, mode: 'insensitive' } },
+      ...(user.role === 'ADMIN' ? [{ adminMemo: { contains: q, mode: 'insensitive' } }] : []),
       { discordNickname: { contains: q, mode: 'insensitive' } },
       { cafeNickname: { contains: q, mode: 'insensitive' } },
       { linkcellId: { contains: q, mode: 'insensitive' } },
@@ -71,12 +73,14 @@ export async function GET(req: NextRequest) {
     },
   })
 
+  const isAdmin = user.role === 'ADMIN'
+  const headers = [...CSV_HEADERS_BASE, ...(isAdmin ? CSV_HEADERS_ADMIN_ONLY : []), ...CSV_HEADERS_TAIL]
   const BOM = '\uFEFF'
-  const rows = [CSV_HEADERS.join(',')]
+  const rows = [headers.join(',')]
 
   for (const c of customers) {
     const consultant = c.assignments[0]?.consultant?.name ?? ''
-    rows.push([
+    const row = [
       escapeCsv(c.name),
       escapeCsv(c.phone),
       escapeCsv(c.email),
@@ -90,10 +94,11 @@ export async function GET(req: NextRequest) {
       escapeCsv(c.seed),
       escapeCsv(c.investmentStyle),
       escapeCsv(c.consultMemo),
-      escapeCsv(c.adminMemo),
+      ...(isAdmin ? [escapeCsv(c.adminMemo)] : []),
       escapeCsv(consultant),
       c.createdAt.toISOString().split('T')[0],
-    ].join(','))
+    ]
+    rows.push(row.join(','))
   }
 
   const csv = BOM + rows.join('\n')

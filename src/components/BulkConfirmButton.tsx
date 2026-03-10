@@ -36,37 +36,40 @@ export default function BulkConfirmButton({ eligibleCount }: { eligibleCount: nu
       <button
         onClick={() => setShowConfirm(true)}
         disabled={loading}
-        className="text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+        className="text-sm px-4 py-2 rounded-lg font-medium transition-all disabled:opacity-50"
+        style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
       >
         {loading ? t('bulkProcessing') : t('bulkConfirm', { count: eligibleCount })}
       </button>
 
       {showConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-          style={{ overscrollBehavior: 'contain' }}
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', overscrollBehavior: 'contain' } as any}
           onClick={(e) => { if (e.target === e.currentTarget) setShowConfirm(false) }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="bulk-confirm-title"
         >
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
-            <h3 id="bulk-confirm-title" className="text-base font-bold text-gray-900 mb-2">
+          <div className="glass-card w-full max-w-sm mx-4 p-6">
+            <h3 id="bulk-confirm-title" className="text-base font-bold mb-2" style={{ color: 'var(--aurora-text)' }}>
               {t('bulkConfirmTitle', { count: eligibleCount })}
             </h3>
-            <p className="text-sm text-gray-500 mb-5">
+            <p className="text-sm mb-5" style={{ color: 'var(--aurora-text-secondary)' }}>
               {t('bulkConfirmDesc', { count: eligibleCount })}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={handleConfirm}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg transition-colors"
+                className="flex-1 text-sm font-medium py-2 rounded-lg transition-all"
+                style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
               >
                 {t('bulkConfirmOk')}
               </button>
               <button
                 onClick={() => setShowConfirm(false)}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium py-2 rounded-lg transition-colors"
+                className="flex-1 text-sm font-medium py-2 rounded-lg transition-colors"
+                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
               >
                 {t('bulkConfirmCancel')}
               </button>

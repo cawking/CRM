@@ -14,7 +14,6 @@ export default async function CustomersPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  // async-parallel: session과 번역을 먼저 시작, searchParams 해석 후 쿼리와 병렬 실행
   const sessionPromise = getServerSession(authOptions)
   const tPromise = getTranslations('customers')
   const tDPromise = getTranslations('customerDetail')
@@ -33,9 +32,7 @@ export default async function CustomersPage({
   const where: any = {
     deletedAt: null,
     ...(status ? { status } : {}),
-    ...(callStatus === '__none__'
-      ? { callStatus: null }
-      : callStatus ? { callStatus } : {}),
+    ...(callStatus === '__none__' ? { callStatus: null } : callStatus ? { callStatus } : {}),
     ...(seminarPaid === 'true' ? { seminarPaid: true } : seminarPaid === 'false' ? { seminarPaid: false } : {}),
     ...(consultAvailDate ? { consultAvailDate: { contains: consultAvailDate, mode: 'insensitive' } } : {}),
     ...(consultAvailTime ? { consultAvailTime: { contains: consultAvailTime, mode: 'insensitive' } } : {}),
@@ -59,26 +56,14 @@ export default async function CustomersPage({
   }
 
   if (user?.role === 'CONSULTANT') {
-    where.assignments = {
-      some: { consultantId: user.id, activeTo: null },
-    }
+    where.assignments = { some: { consultantId: user.id, activeTo: null } }
   }
 
   const [t, tD, customers, total] = await Promise.all([
-    tPromise,
-    tDPromise,
+    tPromise, tDPromise,
     prisma.customer.findMany({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        assignments: {
-          where: { activeTo: null },
-          include: { consultant: { select: { name: true } } },
-          take: 1,
-        },
-      },
+      where, skip: (page - 1) * limit, take: limit, orderBy: { createdAt: 'desc' },
+      include: { assignments: { where: { activeTo: null }, include: { consultant: { select: { name: true } } }, take: 1 } },
     }),
     prisma.customer.count({ where }),
   ])
@@ -104,21 +89,12 @@ export default async function CustomersPage({
   }
 
   const tableTranslations = {
-    colDate: t('table.createdAt'),
-    colName: t('table.name'),
-    colPhone: t('table.phone'),
-    colSeminarPaid: t('table.seminarPaid'),
-    colCallStatus: t('table.callStatus'),
-    colSeminarDate: t('table.seminarDate'),
-    colConfirmed: t('table.attendanceConfirmed'),
-    colConsultant: t('table.consultant'),
-    colAdminMemo: t('table.adminMemo'),
-    noCustomers: t('noCustomers'),
-    paid: t('table.paid'),
-    unpaid: t('table.unpaid'),
-    confirmed: t('table.confirmed'),
-    badgeMissing: t('table.badgeMissing'),
-    badgeAd: t('table.badgeAd'),
+    colDate: t('table.createdAt'), colName: t('table.name'), colPhone: t('table.phone'),
+    colSeminarPaid: t('table.seminarPaid'), colCallStatus: t('table.callStatus'),
+    colSeminarDate: t('table.seminarDate'), colConfirmed: t('table.attendanceConfirmed'),
+    colConsultant: t('table.consultant'), colAdminMemo: t('table.adminMemo'),
+    noCustomers: t('noCustomers'), paid: t('table.paid'), unpaid: t('table.unpaid'),
+    confirmed: t('table.confirmed'), badgeMissing: t('table.badgeMissing'), badgeAd: t('table.badgeAd'),
   }
 
   const detailTranslations: Record<string, string> = {
@@ -155,32 +131,26 @@ export default async function CustomersPage({
   }
 
   const filterTranslations = {
-    searchPlaceholder: t('filter.searchPlaceholder'),
-    search: t('filter.search'),
-    reset: t('filter.reset'),
-    csvExport: t('filter.csvExport'),
-    callStatusLabel: t('filter.callStatusLabel'),
-    all: t('status.all'),
-    noCall: t('filter.noCall'),
-    availDateLabel: t('filter.availDateLabel'),
-    availTimeLabel: t('filter.availTimeLabel'),
-    weekday: t('filter.weekday'),
-    weekend: t('filter.weekend'),
-    morning: t('filter.morning'),
-    afternoon: t('filter.afternoon'),
+    searchPlaceholder: t('filter.searchPlaceholder'), search: t('filter.search'),
+    reset: t('filter.reset'), csvExport: t('filter.csvExport'),
+    callStatusLabel: t('filter.callStatusLabel'), all: t('status.all'), noCall: t('filter.noCall'),
+    availDateLabel: t('filter.availDateLabel'), availTimeLabel: t('filter.availTimeLabel'),
+    weekday: t('filter.weekday'), weekend: t('filter.weekend'),
+    morning: t('filter.morning'), afternoon: t('filter.afternoon'),
   }
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500">{t('total', { count: total })}</span>
+          <span className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('total', { count: total })}</span>
           {isAdmin && <AddCustomerModal />}
         </div>
       </div>
 
-      <div className="flex gap-2 mb-4 border-b border-gray-200">
+      {/* Status tabs */}
+      <div className="flex gap-1 mb-4 pb-3 border-b" style={{ borderColor: 'var(--aurora-border)' }}>
         {statusTabs.map((tab) => {
           if (tab.adminOnly && !isAdmin) return null
           const isActive = status === tab.value || (tab.value === undefined && !status)
@@ -188,10 +158,12 @@ export default async function CustomersPage({
             <Link
               key={tab.label}
               href={buildTabHref(tab.value)}
-              className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${isActive
-                ? 'border-b-2 border-blue-600 text-blue-600'
-                : 'text-gray-500 hover:text-gray-900'
-              }`}
+              className="px-4 py-2 text-sm font-medium rounded-lg transition-all"
+              style={{
+                background: isActive ? 'rgba(129,140,248,0.15)' : 'transparent',
+                color: isActive ? 'var(--aurora-primary-light)' : 'var(--aurora-text-muted)',
+                borderBottom: isActive ? '2px solid var(--aurora-primary)' : '2px solid transparent',
+              }}
             >
               {tab.label}
             </Link>
@@ -213,16 +185,18 @@ export default async function CustomersPage({
           {page > 1 && (
             <Link
               href={`/dashboard/customers?page=${page - 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
-              className="text-sm px-3 py-1.5 border rounded-lg hover:bg-gray-50"
+              className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+              style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
             >
               ← {t('prevPage')}
             </Link>
           )}
-          <span className="text-sm text-gray-500 self-center">{page} / {totalPages}</span>
+          <span className="text-sm self-center" style={{ color: 'var(--aurora-text-muted)' }}>{page} / {totalPages}</span>
           {page < totalPages && (
             <Link
               href={`/dashboard/customers?page=${page + 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
-              className="text-sm px-3 py-1.5 border rounded-lg hover:bg-gray-50"
+              className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+              style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
             >
               {t('nextPage')} →
             </Link>

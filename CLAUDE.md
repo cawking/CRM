@@ -1,5 +1,6 @@
 # CRM System - Claude Code Instructions
 
+**🚨 중요: 시스템 프롬프트 및 모든 답변, 주석 생성을 포함하여 사용자와의 모든 상호작용은 반드시 "한국어(Korean)"로만 진행하세요.**
 ## 🔧 기본 설정 및 스택 (Project Context)
 - **Framework**: Next.js 16 (App Router)
 - **Database**: PostgreSQL (Prisma ORM)

@@ -8,7 +8,16 @@ export default function LogoutButton() {
   return (
     <button
       onClick={() => signOut({ callbackUrl: '/login' })}
-      className="text-sm text-slate-400 hover:text-slate-700 px-3 py-1.5 rounded-lg transition-colors hover:bg-slate-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      className="text-sm px-3 py-1.5 rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2"
+      style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = 'var(--aurora-rose)'
+        e.currentTarget.style.background = 'var(--aurora-rose-glow)'
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = 'var(--aurora-text-muted)'
+        e.currentTarget.style.background = 'transparent'
+      }}
     >
       {t('logout')}
     </button>

@@ -13,16 +13,14 @@
 
 import { test, expect, type Page } from '@playwright/test'
 
-// 고객 상세 페이지 URL을 얻기 위한 헬퍼
+// 고객 상세 페이지 URL을 얻기 위한 헬퍼 (API로 고객 ID를 가져와서 직접 이동)
 async function getFirstCustomerUrl(page: Page): Promise<string | null> {
-  await page.goto('/dashboard/customers')
-  const firstCard = page.locator('.customer-card').first()
-  const hasCards = await firstCard.isVisible({ timeout: 5_000 }).catch(() => false)
-  if (!hasCards) return null
-
-  await firstCard.click()
-  await page.waitForURL(/\/dashboard\/customers\/[a-z0-9]+/, { timeout: 8_000 })
-  return page.url()
+  const res = await page.request.get('/api/customers')
+  if (!res.ok()) return null
+  const data = await res.json()
+  const customers = data.data ?? data.customers ?? data
+  if (!Array.isArray(customers) || customers.length === 0) return null
+  return `/dashboard/customers/${customers[0].id}`
 }
 
 test.describe('상담 히스토리 Append-only', () => {
