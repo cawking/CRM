@@ -36,6 +36,9 @@ export async function PATCH(
   // 이메일 변경
   if (typeof email === 'string' && email.trim() && email.trim().toLowerCase() !== target.email) {
     const newEmail = email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      return NextResponse.json({ error: 'invalid email format' }, { status: 400 })
+    }
     const existing = await prisma.user.findUnique({ where: { email: newEmail } })
     if (existing) {
       return NextResponse.json({ error: 'email already exists' }, { status: 409 })
@@ -46,7 +49,8 @@ export async function PATCH(
   // 비밀번호 변경/초기화
   if (typeof password === 'string' && password.length >= 8) {
     updateData.password = await bcrypt.hash(password, 12)
-    updateData.mustChangePassword = true
+    // mustChangePassword: caller can explicitly set false for "change" (not reset)
+    updateData.mustChangePassword = typeof body.mustChangePassword === 'boolean' ? body.mustChangePassword : true
   } else if (typeof password === 'string' && password.length > 0) {
     return NextResponse.json({ error: 'password must be at least 8 characters' }, { status: 400 })
   }

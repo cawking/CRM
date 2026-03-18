@@ -42,8 +42,11 @@ const FIELD_LABELS: Record<string, string> = {
   discordAuthorized: '디스코드 권한', cafeUpgraded: '카페 등업',
   marketingConsent: '마케팅동의', utmSource: 'UTM 소스',
   note: '참고사항', remarks: '비고', version: '버전',
+  membershipStatus: '멤버십 상태', membershipStartDate: '멤버십 시작일', membershipExpireDate: '멤버십 만료일',
   oldStatus: '이전 상태', newStatus: '변경 상태', customerName: '고객명',
   source: '등록 경로', isActive: '활성 상태', isAssignable: '배정 가능',
+  consultantName: '조교명', logType: '이력 유형', contentPreview: '내용 미리보기',
+  mustChangePassword: '초기 비밀번호 여부',
 }
 
 const STATUS_LABELS: Record<string, string> = {

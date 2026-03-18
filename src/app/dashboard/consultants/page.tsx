@@ -15,13 +15,15 @@ export default async function ConsultantsPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const session = await getServerSession(authOptions)
+  const [session, resolvedParams, t] = await Promise.all([
+    getServerSession(authOptions),
+    searchParams,
+    getTranslations('consultants'),
+  ])
   const user = session?.user as any
 
   if (user?.role !== 'ADMIN') notFound()
 
-  const t = await getTranslations('consultants')
-  const resolvedParams = await searchParams
   const q = resolvedParams.q?.trim() || undefined
   const rawPage = parseInt(resolvedParams.page ?? '1', 10)
 

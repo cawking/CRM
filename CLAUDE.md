@@ -12,17 +12,75 @@
 ```text
 crm-system/
 ├── src/
-│   ├── app/                 # Next.js App Router (페이지, 라우트 API)
-│   ├── components/          # 공통 UI 컴포넌트
-│   ├── lib/                 # Prisma 인스턴스, 인증 설정 등 시스템 유틸리티
-│   ├── i18n/                # 다국어 미들웨어 및 세팅
-│   └── __tests__/           # Vitest 단위 테스트
-├── e2e/                     # Playwright E2E 테스트
-├── prisma/                  # 데이터베이스 스키마 및 마이그레이션 (`schema.prisma`)
-├── messages/                # 다국어 번역 json 파일 (`ko.json`, `en.json`)
-├── scripts/                 # DB 백업/복원 및 CI/CD 배치 스크립트
-├── nginx/                   # Nginx 리버스 프록시 설정
-└── docker*.yml              # Docker 배포(HTTP, HTTPS) 및 개발 환경 파일
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── auth/[...nextauth]/    # NextAuth 엔드포인트
+│   │   │   ├── consultants/
+│   │   │   │   ├── route.ts           # GET(목록) / POST(생성)
+│   │   │   │   └── [id]/
+│   │   │   │       ├── route.ts       # PATCH(수정) / DELETE
+│   │   │   │       └── customers/route.ts  # 조교별 고객 목록
+│   │   │   ├── customers/
+│   │   │   │   ├── route.ts           # GET(목록) / POST(생성)
+│   │   │   │   ├── export/route.ts    # CSV 내보내기
+│   │   │   │   └── [id]/
+│   │   │   │       ├── route.ts       # GET / PATCH / DELETE
+│   │   │   │       └── logs/route.ts  # 상담이력 GET/POST
+│   │   │   ├── audit/route.ts         # 감사로그 조회
+│   │   │   ├── settlements/
+│   │   │   │   ├── route.ts
+│   │   │   │   ├── mine/route.ts
+│   │   │   │   └── [id]/confirm/route.ts
+│   │   │   ├── webhooks/
+│   │   │   │   ├── stripe/route.ts    # Stripe 웹훅
+│   │   │   │   └── linkcell/route.ts  # Linkcell 웹훅
+│   │   │   └── referral/route.ts
+│   │   ├── dashboard/
+│   │   │   ├── layout.tsx             # 사이드바 + 공통 레이아웃
+│   │   │   ├── page.tsx               # 대시보드 홈
+│   │   │   ├── customers/
+│   │   │   │   ├── page.tsx           # 고객 목록 (검색·필터·페이징)
+│   │   │   │   └── [id]/page.tsx      # 고객 상세(직접 URL 접근 시)
+│   │   │   ├── consultants/page.tsx   # 조교 목록 (관리자 전용)
+│   │   │   ├── audit/page.tsx         # 감사로그 (관리자 전용)
+│   │   │   ├── settlements/
+│   │   │   │   ├── page.tsx           # 정산 목록 (관리자)
+│   │   │   │   └── mine/page.tsx      # 내 정산 (조교)
+│   │   │   ├── referral/page.tsx      # 레퍼럴 현황
+│   │   │   └── settings/page.tsx      # 계정 설정
+│   │   ├── login/page.tsx
+│   │   ├── ref/[code]/page.tsx        # 레퍼럴 랜딩
+│   │   └── payment/success/page.tsx
+│   ├── components/
+│   │   ├── CustomerDetailModal.tsx    # 고객 상세 슬라이드 패널
+│   │   ├── CustomerDetailTabs.tsx     # 6개 탭 (기본/상담/준비/특이/비고/이력)
+│   │   ├── CustomerTable.tsx          # 고객 목록 테이블
+│   │   ├── CustomerSearchFilter.tsx   # 검색·필터 바
+│   │   ├── ConsultantList.tsx         # 조교 카드 목록 (비밀번호·이메일 관리)
+│   │   ├── ConsultantPagination.tsx
+│   │   ├── AddCustomerModal.tsx       # 고객 수동 등록 모달
+│   │   ├── ConsultationForm.tsx       # 상담이력 입력 폼
+│   │   ├── CheckboxGroup.tsx          # 다중선택 체크박스
+│   │   ├── AuditLogList.tsx           # 감사로그 테이블 (변경내용 인라인)
+│   │   ├── SettlementFilter.tsx       # 정산 필터 (조교·월·상태)
+│   │   ├── SettlementActions.tsx      # 정산 상태 변경 버튼
+│   │   ├── BulkConfirmButton.tsx      # 정산 일괄확정
+│   │   └── ...
+│   ├── lib/
+│   │   ├── prisma.ts                  # Prisma 클라이언트 싱글톤
+│   │   ├── auth.ts                    # NextAuth authOptions
+│   │   ├── audit.ts                   # logAudit() 헬퍼
+│   │   └── settlement.ts              # calcSettleAt, calcIncentiveAmount
+│   ├── i18n/                          # next-intl 설정
+│   └── __tests__/                     # Vitest 단위 테스트
+├── e2e/                               # Playwright E2E 테스트
+├── prisma/
+│   ├── schema.prisma                  # 모델: User, Customer, Assignment, ConsultationLog, AuditLog, Referral, Payment, Settlement
+│   └── migrations/
+├── messages/                          # 다국어 번역 (ko.json, en.json)
+├── scripts/                           # DB 백업/복원 배치 스크립트
+├── nginx/                             # Nginx 리버스 프록시 설정
+└── docker*.yml                        # Docker 배포(HTTP, HTTPS) 및 개발 환경
 ```
 
 ## 💡 활용해야 할 주요 스킬 (Claude Skills)

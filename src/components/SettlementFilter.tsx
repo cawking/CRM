@@ -53,14 +53,18 @@ export default function SettlementFilter({
   }
 
   function selectConsultant(c: Consultant | null) {
-    if (c) {
-      setConsultantId(c.id)
-      setConsultantQuery(c.name)
-    } else {
-      setConsultantId('')
-      setConsultantQuery('')
-    }
+    const newId = c?.id ?? ''
+    const newName = c?.name ?? ''
+    setConsultantId(newId)
+    setConsultantQuery(newName)
     setShowDropdown(false)
+
+    // 선택 즉시 필터 적용
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    if (settleMonth) params.set('settleMonth', settleMonth)
+    if (newId) params.set('consultantId', newId)
+    router.push(`/dashboard/settlements?${params.toString()}`)
   }
 
   const inputStyle = {

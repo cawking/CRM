@@ -14,10 +14,13 @@ export default async function CustomersPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const sessionPromise = getServerSession(authOptions)
+  const [session, resolvedParams] = await Promise.all([
+    getServerSession(authOptions),
+    searchParams,
+  ])
   const tPromise = getTranslations('customers')
   const tDPromise = getTranslations('customerDetail')
-  const resolvedParams = await searchParams
+  const user = session?.user as any
   const status = resolvedParams.status
   const callStatus = resolvedParams.callStatus
   const seminarPaid = resolvedParams.seminarPaid
@@ -26,8 +29,6 @@ export default async function CustomersPage({
   const q = resolvedParams.q?.trim()
   const page = parseInt(resolvedParams.page ?? '1', 10)
   const limit = 50
-  const session = await sessionPromise
-  const user = session?.user as any
 
   const where: any = {
     deletedAt: null,

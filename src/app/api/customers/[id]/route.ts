@@ -65,6 +65,13 @@ export async function PATCH(
 
     let value = body[field]
 
+    // 이메일 형식 검증
+    if ((field === 'email' || field === 'exchangeEmail') && value && typeof value === 'string') {
+      const trimmed = value.trim()
+      if (!trimmed) { value = null }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) continue
+    }
+
     // 타입 변환
     if (field === 'status') {
       if (!VALID_STATUSES.includes(value)) continue
@@ -72,6 +79,7 @@ export async function PATCH(
       value = value === true || value === 'true' || value === 'TRUE'
     } else if (field === 'age') {
       value = value != null ? parseInt(value, 10) || null : null
+      if (value != null && (value < 1 || value > 99)) value = null
     } else if (field === 'seminarDate' || field === 'membershipStartDate' || field === 'membershipExpireDate') {
       value = value ? new Date(value) : null
     } else if (field === 'membershipStatus') {

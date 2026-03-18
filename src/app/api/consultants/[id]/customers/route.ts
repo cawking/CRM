@@ -7,13 +7,14 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions)
+  const [session, { id: consultantId }] = await Promise.all([
+    getServerSession(authOptions),
+    params,
+  ])
   const user = session?.user as any
   if (!user || user.role !== 'ADMIN') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
-
-  const { id: consultantId } = await params
 
   const assignments = await prisma.assignment.findMany({
     where: { consultantId, activeTo: null },

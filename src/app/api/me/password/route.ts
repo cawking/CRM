@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth-guard'
+import { validatePassword } from '@/lib/password'
 
 export async function PATCH(req: NextRequest) {
   const { session, error } = await requireAuth()
@@ -17,11 +18,9 @@ export async function PATCH(req: NextRequest) {
     )
   }
 
-  if (body.newPassword.length < 8) {
-    return NextResponse.json(
-      { error: 'newPassword must be at least 8 characters' },
-      { status: 400 }
-    )
+  const pwResult = validatePassword(body.newPassword)
+  if (!pwResult.valid) {
+    return NextResponse.json({ error: pwResult.error }, { status: 400 })
   }
 
   const user = await prisma.user.findUnique({

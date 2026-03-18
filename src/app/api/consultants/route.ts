@@ -45,6 +45,9 @@ export async function POST(req: NextRequest) {
   if (!email?.trim()) {
     return NextResponse.json({ error: 'email is required' }, { status: 400 })
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return NextResponse.json({ error: 'invalid email format' }, { status: 400 })
+  }
   if (!password || password.length < 8) {
     return NextResponse.json(
       { error: 'password must be at least 8 characters' },

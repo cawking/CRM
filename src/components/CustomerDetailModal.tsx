@@ -65,11 +65,14 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
     }
   }, [customerId, onClose])
 
+  const widthRef = useRef(width)
+  widthRef.current = width
+
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
     resizing.current = true
     startX.current = e.clientX
-    startW.current = width
+    startW.current = widthRef.current
 
     function handleMouseMove(ev: MouseEvent) {
       if (!resizing.current) return
@@ -86,7 +89,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
 
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [width])
+  }, [])
 
   if (!customerId) return null
 
@@ -110,6 +113,8 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
       >
         {/* 리사이즈 핸들 */}
         <div
+          role="separator"
+          aria-label="Resize panel"
           className="absolute left-0 top-0 bottom-0 w-1.5 cursor-ew-resize transition-colors z-10"
           style={{ background: 'transparent' }}
           onMouseDown={handleMouseDown}
@@ -133,7 +138,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg transition-colors"
+            className="p-1 rounded-lg transition-colors focus:outline-none focus:ring-2"
             style={{ color: 'var(--aurora-text-muted)' }}
             onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-text)'; e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
             onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-muted)'; e.currentTarget.style.background = 'transparent' }}
@@ -153,7 +158,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              Loading...
+              Loading…
             </div>
           )}
           {error && (
@@ -166,6 +171,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
               isAdmin={isAdmin}
               logs={logs}
               t={t}
+              onLogAdded={() => fetchCustomer(customerId)}
             />
           )}
         </div>

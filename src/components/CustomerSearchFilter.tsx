@@ -56,13 +56,31 @@ export default function CustomerSearchFilter({
           className="flex-1 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2"
           style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
         />
-        <button onClick={handleSearch} className="text-sm px-4 py-2 rounded-xl transition-colors font-medium" style={{ background: 'var(--aurora-primary)', color: '#fff' }}>
+        <button
+          onClick={handleSearch}
+          className="text-sm px-4 py-2 rounded-xl font-medium cursor-pointer transition-colors"
+          style={{ background: 'var(--aurora-primary)', color: '#fff' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-primary-dark)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--aurora-primary)' }}
+        >
           {t.search ?? '검색'}
         </button>
-        <button onClick={handleReset} className="text-sm px-3 py-2 rounded-xl transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>
+        <button
+          onClick={handleReset}
+          className="text-sm px-3 py-2 rounded-xl cursor-pointer transition-colors"
+          style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)'; e.currentTarget.style.color = 'var(--aurora-text)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--aurora-text-secondary)' }}
+        >
           {t.reset ?? '초기화'}
         </button>
-        <button onClick={handleExportCSV} className="text-sm px-3 py-2 rounded-xl transition-colors" style={{ border: '1px solid rgba(52,211,153,0.2)', color: 'var(--aurora-emerald)' }}>
+        <button
+          onClick={handleExportCSV}
+          className="text-sm px-3 py-2 rounded-xl cursor-pointer transition-colors"
+          style={{ border: '1px solid rgba(52,211,153,0.2)', color: 'var(--aurora-emerald)', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-emerald-glow)'; e.currentTarget.style.borderColor = 'var(--aurora-emerald)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(52,211,153,0.2)' }}
+        >
           {t.csvExport ?? 'CSV ↓'}
         </button>
       </div>

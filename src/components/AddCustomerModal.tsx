@@ -28,6 +28,13 @@ export default function AddCustomerModal() {
     }
   }, [open, consultants.length])
 
+  function formatPhone(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 12)
+    if (digits.length <= 4) return digits
+    if (digits.length <= 8) return `${digits.slice(0, 4)}-${digits.slice(4)}`
+    return `${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8)}`
+  }
+
   function reset() { setName(''); setPhone(''); setEmail(''); setConsultantId(''); setSeminarPaid(false); setError(null) }
   function handleClose() { reset(); setOpen(false) }
 
@@ -86,7 +93,7 @@ export default function AddCustomerModal() {
               </div>
               <div>
                 <label htmlFor="add-cust-phone" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('phoneLabel')}</label>
-                <input id="add-cust-phone" type="tel" name="phone" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} className={inputCls} style={inputStyle} />
+                <input id="add-cust-phone" type="tel" name="phone" autoComplete="tel" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="0000-0000-0000" className={inputCls} style={inputStyle} />
               </div>
               <div>
                 <label htmlFor="add-cust-email" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('emailLabel')}</label>

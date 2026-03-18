@@ -10,6 +10,7 @@ type Props = {
   isAdmin: boolean
   logs: any[]
   t: Record<string, string>
+  onLogAdded?: () => void
 }
 
 const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제']
@@ -24,7 +25,7 @@ const YES_NO = ['NO', 'YES']
 const LECTURE_OPTIONS = ['NO', 'YES', '1주차', '2주차 완료']
 const LOG_TYPES = ['통화성공', '부재', '거절', '재통화', '메모', '기타']
 
-export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs, t }: Props) {
+export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs, t, onLogAdded }: Props) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState(0)
   const [form, setForm] = useState(() => ({ ...customer }))
@@ -37,6 +38,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
 
   function set(field: string, value: any) {
     setForm((prev: any) => ({ ...prev, [field]: value }))
+  }
+
+  function formatPhone(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 12)
+    if (digits.length <= 4) return digits
+    if (digits.length <= 8) return `${digits.slice(0, 4)}-${digits.slice(4)}`
+    return `${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8)}`
   }
 
   function getChangedFields(): { field: string; from: any; to: any }[] {
@@ -85,14 +93,16 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
   async function handleAddLog() {
     if (!logContent.trim()) return
     setLogSaving(true)
-    await fetch(`/api/customers/${customerId}/logs`, {
+    const res = await fetch(`/api/customers/${customerId}/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content: logContent.trim(), logType }),
     })
     setLogSaving(false)
-    setLogContent('')
-    router.refresh()
+    if (res.ok) {
+      setLogContent('')
+      onLogAdded ? onLogAdded() : router.refresh()
+    }
   }
 
   const tabs = [
@@ -104,7 +114,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
     { label: t.tabHistory ?? '상담 이력', icon: '📋', color: 'var(--aurora-sky)' },
   ]
 
-  const inputCls = 'rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 transition-all'
+  const inputCls = 'rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 transition-colors'
   const inputStyle = {
     background: 'var(--aurora-surface-3)',
     border: '1px solid var(--aurora-border-strong)',
@@ -161,24 +171,24 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         {activeTab === 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldCustomerId ?? '고객ID'}</label>
-              <input className={inputCls} style={readonlyStyle} value={customer.id?.slice(-8) ?? ''} readOnly />
+              <label htmlFor="cd-customerId" className={labelCls} style={labelStyle}>{t.fieldCustomerId ?? '고객ID'}</label>
+              <input id="cd-customerId" className={inputCls} style={readonlyStyle} value={customer.id?.slice(-8) ?? ''} readOnly />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldConsultant ?? '담당조교'}</label>
-              <input className={inputCls} style={readonlyStyle} value={customer._consultantName ?? '-'} readOnly />
+              <label htmlFor="cd-consultant" className={labelCls} style={labelStyle}>{t.fieldConsultant ?? '담당조교'}</label>
+              <input id="cd-consultant" className={inputCls} style={readonlyStyle} value={customer._consultantName ?? '-'} readOnly />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldVersion ?? '버전'}</label>
-              <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.version ?? ''} readOnly={!isAdmin} onChange={(e) => set('version', e.target.value)} />
+              <label htmlFor="cd-version" className={labelCls} style={labelStyle}>{t.fieldVersion ?? '버전'}</label>
+              <input id="cd-version" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.version ?? ''} readOnly={!isAdmin} onChange={(e) => set('version', e.target.value)} />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldName ?? '고객명'}</label>
-              <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.name ?? ''} readOnly={!isAdmin} onChange={(e) => set('name', e.target.value)} />
+              <label htmlFor="cd-name" className={labelCls} style={labelStyle}>{t.fieldName ?? '고객명'}</label>
+              <input id="cd-name" name="name" autoComplete="name" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.name ?? ''} readOnly={!isAdmin} onChange={(e) => set('name', e.target.value)} />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldPhone ?? '연락처'}</label>
-              <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.phone ?? ''} readOnly={!isAdmin} onChange={(e) => set('phone', e.target.value)} />
+              <label htmlFor="cd-phone" className={labelCls} style={labelStyle}>{t.fieldPhone ?? '연락처'}</label>
+              <input id="cd-phone" type="tel" name="phone" autoComplete="tel" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.phone ?? ''} readOnly={!isAdmin} onChange={(e) => set('phone', formatPhone(e.target.value))} />
             </div>
             <div>
               <label className={labelCls} style={labelStyle}>{t.fieldSeminarPaid ?? '세미나결제'}</label>
@@ -196,10 +206,11 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               </label>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>
+              <label htmlFor="cd-membershipStatus" className={labelCls} style={labelStyle}>
                 {t.fieldMembershipStatus ?? '멤버십 상태'} {!isAdmin && <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t.adminOnlyField ?? '(관리자 전용)'}</span>}
               </label>
               <select
+                id="cd-membershipStatus"
                 className={inputCls}
                 style={isAdmin ? inputStyle : readonlyStyle}
                 value={form.membershipStatus ?? ''}
@@ -212,10 +223,11 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               </select>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>
+              <label htmlFor="cd-membershipStartDate" className={labelCls} style={labelStyle}>
                 {t.fieldMembershipStartDate ?? '멤버십 시작일'} {!isAdmin && <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t.adminOnlyField ?? '(관리자 전용)'}</span>}
               </label>
               <input
+                id="cd-membershipStartDate"
                 type="date"
                 className={inputCls}
                 style={isAdmin ? inputStyle : readonlyStyle}
@@ -225,10 +237,11 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>
+              <label htmlFor="cd-membershipExpireDate" className={labelCls} style={labelStyle}>
                 {t.fieldMembershipExpireDate ?? '멤버십 만료일'} {!isAdmin && <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t.adminOnlyField ?? '(관리자 전용)'}</span>}
               </label>
               <input
+                id="cd-membershipExpireDate"
                 type="date"
                 className={inputCls}
                 style={isAdmin ? inputStyle : readonlyStyle}
@@ -244,14 +257,14 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         {activeTab === 1 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldCallStatus ?? '통화상태'}</label>
-              <select className={inputCls} style={inputStyle} value={form.callStatus ?? ''} onChange={(e) => set('callStatus', e.target.value || null)}>
+              <label htmlFor="cd-callStatus" className={labelCls} style={labelStyle}>{t.fieldCallStatus ?? '통화상태'}</label>
+              <select id="cd-callStatus" className={inputCls} style={inputStyle} value={form.callStatus ?? ''} onChange={(e) => set('callStatus', e.target.value || null)}>
                 {CALL_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldSeminarDate ?? '세미나 희망일'}</label>
-              <input type="date" className={inputCls} style={inputStyle} value={form.seminarDate ? new Date(form.seminarDate).toISOString().split('T')[0] : ''} onChange={(e) => set('seminarDate', e.target.value || null)} />
+              <label htmlFor="cd-seminarDate" className={labelCls} style={labelStyle}>{t.fieldSeminarDate ?? '세미나 희망일'}</label>
+              <input id="cd-seminarDate" type="date" className={inputCls} style={inputStyle} value={form.seminarDate ? new Date(form.seminarDate).toISOString().split('T')[0] : ''} onChange={(e) => set('seminarDate', e.target.value || null)} />
             </div>
             <div>
               <label className={labelCls} style={labelStyle}>{t.fieldTradingItem ?? '거래종목'}</label>
@@ -264,26 +277,26 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldFuturesExperience ?? '선물경험'}</label>
-              <select className={inputCls} style={inputStyle} value={form.futuresExperience ?? ''} onChange={(e) => set('futuresExperience', e.target.value || null)}>
+              <label htmlFor="cd-futuresExperience" className={labelCls} style={labelStyle}>{t.fieldFuturesExperience ?? '선물경험'}</label>
+              <select id="cd-futuresExperience" className={inputCls} style={inputStyle} value={form.futuresExperience ?? ''} onChange={(e) => set('futuresExperience', e.target.value || null)}>
                 {EXP_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldSeed ?? '시드'}</label>
-              <select className={inputCls} style={inputStyle} value={form.seed ?? ''} onChange={(e) => set('seed', e.target.value || null)}>
+              <label htmlFor="cd-seed" className={labelCls} style={labelStyle}>{t.fieldSeed ?? '시드'}</label>
+              <select id="cd-seed" className={inputCls} style={inputStyle} value={form.seed ?? ''} onChange={(e) => set('seed', e.target.value || null)}>
                 {SEED_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldInvestmentStyle ?? '투자성향'}</label>
-              <select className={inputCls} style={inputStyle} value={form.investmentStyle ?? ''} onChange={(e) => set('investmentStyle', e.target.value || null)}>
+              <label htmlFor="cd-investmentStyle" className={labelCls} style={labelStyle}>{t.fieldInvestmentStyle ?? '투자성향'}</label>
+              <select id="cd-investmentStyle" className={inputCls} style={inputStyle} value={form.investmentStyle ?? ''} onChange={(e) => set('investmentStyle', e.target.value || null)}>
                 {STYLE_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldCurrentConcern ?? '현재 고민'}</label>
-              <textarea className={`${inputCls} min-h-[80px]`} style={inputStyle} value={form.currentConcern ?? ''} onChange={(e) => set('currentConcern', e.target.value)} rows={2} />
+              <label htmlFor="cd-currentConcern" className={labelCls} style={labelStyle}>{t.fieldCurrentConcern ?? '현재 고민'}</label>
+              <textarea id="cd-currentConcern" className={`${inputCls} min-h-[80px]`} style={inputStyle} value={form.currentConcern ?? ''} onChange={(e) => set('currentConcern', e.target.value)} rows={2} />
             </div>
             <div>
               <label className={labelCls} style={labelStyle}>{t.fieldInvestmentIndicator ?? '투자지표'}</label>
@@ -296,32 +309,38 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldAge ?? '나이'}</label>
-              <input type="number" className={inputCls} style={inputStyle} value={form.age ?? ''} onChange={(e) => set('age', e.target.value ? parseInt(e.target.value) : null)} />
+              <label htmlFor="cd-age" className={labelCls} style={labelStyle}>{t.fieldAge ?? '나이'}</label>
+              <input id="cd-age" type="number" className={inputCls} style={inputStyle} value={form.age ?? ''} min={1} max={99}
+                onChange={(e) => {
+                  const v = e.target.value.slice(0, 2)
+                  set('age', v ? parseInt(v) : null)
+                }}
+                onKeyDown={(e) => { if (form.age != null && String(form.age).length >= 2 && /^\d$/.test(e.key)) e.preventDefault() }}
+              />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailDate ?? '상담가능일정'}</label>
-              <input className={inputCls} style={inputStyle} value={form.consultAvailDate ?? ''} onChange={(e) => set('consultAvailDate', e.target.value)} />
+              <label htmlFor="cd-consultAvailDate" className={labelCls} style={labelStyle}>{t.fieldConsultAvailDate ?? '상담가능일정'}</label>
+              <input id="cd-consultAvailDate" className={inputCls} style={inputStyle} value={form.consultAvailDate ?? ''} onChange={(e) => set('consultAvailDate', e.target.value)} />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailTime ?? '상담가능시간'}</label>
-              <input className={inputCls} style={inputStyle} value={form.consultAvailTime ?? ''} onChange={(e) => set('consultAvailTime', e.target.value)} />
+              <label htmlFor="cd-consultAvailTime" className={labelCls} style={labelStyle}>{t.fieldConsultAvailTime ?? '상담가능시간'}</label>
+              <input id="cd-consultAvailTime" className={inputCls} style={inputStyle} value={form.consultAvailTime ?? ''} onChange={(e) => set('consultAvailTime', e.target.value)} />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailSlot ?? '상담가능 시간대'}</label>
-              <input className={inputCls} style={inputStyle} value={form.consultAvailSlot ?? ''} onChange={(e) => set('consultAvailSlot', e.target.value)} />
+              <label htmlFor="cd-consultAvailSlot" className={labelCls} style={labelStyle}>{t.fieldConsultAvailSlot ?? '상담가능 시간대'}</label>
+              <input id="cd-consultAvailSlot" className={inputCls} style={inputStyle} value={form.consultAvailSlot ?? ''} onChange={(e) => set('consultAvailSlot', e.target.value)} />
             </div>
             <div>
-              <label className={labelCls} style={labelStyle}>{t.fieldAcquisitionChannel ?? '유입경로'}</label>
-              <input className={inputCls} style={inputStyle} value={form.acquisitionChannel ?? ''} onChange={(e) => set('acquisitionChannel', e.target.value)} />
+              <label htmlFor="cd-acquisitionChannel" className={labelCls} style={labelStyle}>{t.fieldAcquisitionChannel ?? '유입경로'}</label>
+              <input id="cd-acquisitionChannel" className={inputCls} style={inputStyle} value={form.acquisitionChannel ?? ''} onChange={(e) => set('acquisitionChannel', e.target.value)} />
             </div>
             <div className="md:col-span-2">
-              <label className={labelCls} style={labelStyle}>{t.fieldConsultNote ?? '상담 관련 비고'}</label>
-              <textarea className={`${inputCls} min-h-[80px]`} style={inputStyle} value={form.consultNote ?? ''} onChange={(e) => set('consultNote', e.target.value)} rows={2} />
+              <label htmlFor="cd-consultNote" className={labelCls} style={labelStyle}>{t.fieldConsultNote ?? '상담 관련 비고'}</label>
+              <textarea id="cd-consultNote" className={`${inputCls} min-h-[80px]`} style={inputStyle} value={form.consultNote ?? ''} onChange={(e) => set('consultNote', e.target.value)} rows={2} />
             </div>
             <div className="md:col-span-2">
-              <label className={labelCls} style={{ color: 'var(--aurora-amber)' }}>{t.fieldConsultMemo ?? '상담 메모'}</label>
-              <textarea className={`${inputCls} min-h-[80px]`} style={{ ...inputStyle, background: 'rgba(251,191,36,0.06)', borderColor: 'rgba(251,191,36,0.15)' }} value={form.consultMemo ?? ''} onChange={(e) => set('consultMemo', e.target.value)} rows={4} />
+              <label htmlFor="cd-consultMemo" className={labelCls} style={{ color: 'var(--aurora-amber)' }}>{t.fieldConsultMemo ?? '상담 메모'}</label>
+              <textarea id="cd-consultMemo" className={`${inputCls} min-h-[80px]`} style={{ ...inputStyle, background: 'rgba(251,191,36,0.06)', borderColor: 'rgba(251,191,36,0.15)' }} value={form.consultMemo ?? ''} onChange={(e) => set('consultMemo', e.target.value)} rows={4} />
             </div>
           </div>
         )}
@@ -335,6 +354,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
                 type="button"
                 role="switch"
                 aria-checked={form.attendanceConfirmed ?? false}
+                aria-label={t.fieldAttendanceConfirmed ?? '참석 재확인'}
                 onClick={() => set('attendanceConfirmed', !(form.attendanceConfirmed ?? false))}
                 className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2"
                 style={{
@@ -343,7 +363,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
                 } as any}
               >
                 <span
-                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out ${
                     form.attendanceConfirmed ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -354,20 +374,20 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldExchangeEmail ?? '거래소 이메일'}</label>
-                <input className={inputCls} style={inputStyle} value={form.exchangeEmail ?? ''} onChange={(e) => set('exchangeEmail', e.target.value)} />
+                <label htmlFor="cd-exchangeEmail" className={labelCls} style={labelStyle}>{t.fieldExchangeEmail ?? '거래소 이메일'}</label>
+                <input id="cd-exchangeEmail" type="email" className={inputCls} style={inputStyle} value={form.exchangeEmail ?? ''} onChange={(e) => set('exchangeEmail', e.target.value)} />
               </div>
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldLinkcellId ?? '링크셀 아이디'}</label>
-                <input className={inputCls} style={inputStyle} value={form.linkcellId ?? ''} onChange={(e) => set('linkcellId', e.target.value)} />
+                <label htmlFor="cd-linkcellId" className={labelCls} style={labelStyle}>{t.fieldLinkcellId ?? '링크셀 아이디'}</label>
+                <input id="cd-linkcellId" className={inputCls} style={inputStyle} value={form.linkcellId ?? ''} onChange={(e) => set('linkcellId', e.target.value)} />
               </div>
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldDiscordNickname ?? '디스코드 닉네임'}</label>
-                <input className={inputCls} style={inputStyle} value={form.discordNickname ?? ''} onChange={(e) => set('discordNickname', e.target.value)} />
+                <label htmlFor="cd-discordNickname" className={labelCls} style={labelStyle}>{t.fieldDiscordNickname ?? '디스코드 닉네임'}</label>
+                <input id="cd-discordNickname" className={inputCls} style={inputStyle} value={form.discordNickname ?? ''} onChange={(e) => set('discordNickname', e.target.value)} />
               </div>
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldCafeNickname ?? '카페 닉네임'}</label>
-                <input className={inputCls} style={inputStyle} value={form.cafeNickname ?? ''} onChange={(e) => set('cafeNickname', e.target.value)} />
+                <label htmlFor="cd-cafeNickname" className={labelCls} style={labelStyle}>{t.fieldCafeNickname ?? '카페 닉네임'}</label>
+                <input id="cd-cafeNickname" className={inputCls} style={inputStyle} value={form.cafeNickname ?? ''} onChange={(e) => set('cafeNickname', e.target.value)} />
               </div>
             </div>
           </div>
@@ -378,10 +398,11 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
           <div className="space-y-4">
             {isAdmin && (
               <div>
-                <label className={labelCls} style={{ color: 'var(--aurora-sky)' }}>
+                <label htmlFor="cd-adminMemo" className={labelCls} style={{ color: 'var(--aurora-sky)' }}>
                   📢 {t.fieldAdminMemoLabel ?? '관리자 메모'}
                 </label>
                 <textarea
+                  id="cd-adminMemo"
                   className={`${inputCls} min-h-[80px]`}
                   style={{ ...inputStyle, background: 'rgba(56,189,248,0.06)', borderColor: 'rgba(56,189,248,0.15)' }}
                   value={form.adminMemo ?? ''}
@@ -391,8 +412,9 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
               </div>
             )}
             <div>
-              <label className={labelCls} style={{ color: 'var(--aurora-emerald)' }}>🙋‍♂️ {t.fieldSuggestion ?? '조교단 건의'}</label>
+              <label htmlFor="cd-suggestion" className={labelCls} style={{ color: 'var(--aurora-emerald)' }}>🙋‍♂️ {t.fieldSuggestion ?? '조교단 건의'}</label>
               <textarea
+                id="cd-suggestion"
                 className={`${inputCls} min-h-[80px]`}
                 style={{ ...inputStyle, background: 'rgba(52,211,153,0.06)', borderColor: 'rgba(52,211,153,0.15)' }}
                 value={form.suggestion ?? ''}
@@ -418,8 +440,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
                 { label: t.fieldCafeUpgraded ?? '카페 등업', field: 'cafeUpgraded', options: YES_NO },
               ].map(({ label, field, options }) => (
                 <div key={field}>
-                  <label className={labelCls} style={labelStyle}>{label}</label>
-                  <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={(form as any)[field] ?? 'NO'} disabled={!isAdmin} onChange={(e) => set(field, e.target.value)}>
+                  <label htmlFor={`cd-${field}`} className={labelCls} style={labelStyle}>{label}</label>
+                  <select id={`cd-${field}`} className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={(form as any)[field] ?? 'NO'} disabled={!isAdmin} onChange={(e) => set(field, e.target.value)}>
                     {options.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </div>
@@ -427,24 +449,24 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldMarketingConsent ?? '마케팅동의'}</label>
-                <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.marketingConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('marketingConsent', e.target.value)} />
+                <label htmlFor="cd-marketingConsent" className={labelCls} style={labelStyle}>{t.fieldMarketingConsent ?? '마케팅동의'}</label>
+                <input id="cd-marketingConsent" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.marketingConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('marketingConsent', e.target.value)} />
               </div>
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldUtmSource ?? 'UTM 소스'}</label>
-                <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.utmSource ?? ''} readOnly={!isAdmin} onChange={(e) => set('utmSource', e.target.value)} />
+                <label htmlFor="cd-utmSource" className={labelCls} style={labelStyle}>{t.fieldUtmSource ?? 'UTM 소스'}</label>
+                <input id="cd-utmSource" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.utmSource ?? ''} readOnly={!isAdmin} onChange={(e) => set('utmSource', e.target.value)} />
               </div>
               <div className="md:col-span-2">
-                <label className={labelCls} style={labelStyle}>{t.fieldNote ?? '참고사항'}</label>
-                <input className={inputCls} style={inputStyle} value={form.note ?? ''} onChange={(e) => set('note', e.target.value)} />
+                <label htmlFor="cd-note" className={labelCls} style={labelStyle}>{t.fieldNote ?? '참고사항'}</label>
+                <input id="cd-note" className={inputCls} style={inputStyle} value={form.note ?? ''} onChange={(e) => set('note', e.target.value)} />
               </div>
               <div className="md:col-span-2">
-                <label className={labelCls} style={labelStyle}>{t.fieldRemarks ?? '비고'}</label>
-                <input className={inputCls} style={inputStyle} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
+                <label htmlFor="cd-remarks" className={labelCls} style={labelStyle}>{t.fieldRemarks ?? '비고'}</label>
+                <input id="cd-remarks" className={inputCls} style={inputStyle} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
               </div>
               <div>
-                <label className={labelCls} style={labelStyle}>{t.fieldEmail ?? '이메일'}</label>
-                <input className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.email ?? ''} readOnly={!isAdmin} onChange={(e) => set('email', e.target.value)} />
+                <label htmlFor="cd-email" className={labelCls} style={labelStyle}>{t.fieldEmail ?? '이메일'}</label>
+                <input id="cd-email" type="email" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.email ?? ''} readOnly={!isAdmin} onChange={(e) => set('email', e.target.value)} />
               </div>
             </div>
           </div>
@@ -453,27 +475,32 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
         {/* 탭 5: 상담 이력 */}
         {activeTab === 5 && (
           <div>
-            <div className="flex gap-2 mb-4">
+            <div className="mb-4 space-y-2">
               <select className={`${inputCls} w-auto`} style={inputStyle} value={logType} onChange={(e) => setLogType(e.target.value)} aria-label={t.logTypeLabel ?? '이력 유형'}>
                 {LOG_TYPES.map((lt) => <option key={lt} value={lt}>{lt}</option>)}
               </select>
-              <input
-                className={`${inputCls} flex-1`}
-                style={inputStyle}
-                aria-label={t.logPlaceholder ?? '이력 내용 입력'}
-                placeholder={t.logPlaceholder ?? '이력 내용을 입력하세요…'}
-                value={logContent}
-                onChange={(e) => setLogContent(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddLog()}
-              />
-              <button
-                onClick={handleAddLog}
-                disabled={logSaving}
-                className="text-sm px-4 py-2 rounded-lg disabled:opacity-50 whitespace-nowrap font-medium transition-colors"
-                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-              >
-                {logSaving ? (t.logSaving ?? '저장…') : (t.logAdd ?? '+ 추가')}
-              </button>
+              <div className="flex gap-2 items-stretch">
+                <textarea
+                  name="logContent"
+                  className={`${inputCls} flex-1 resize-none`}
+                  style={{ ...inputStyle, minHeight: '80px', color: 'var(--aurora-text)' }}
+                  aria-label={t.logPlaceholder ?? '이력 내용 입력'}
+                  placeholder={t.logPlaceholder ?? '이력 내용을 입력하세요…'}
+                  value={logContent}
+                  rows={3}
+                  onChange={(e) => setLogContent(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && e.ctrlKey) handleAddLog() }}
+                />
+                <button
+                  onClick={handleAddLog}
+                  disabled={logSaving}
+                  className="text-sm px-4 rounded-lg disabled:opacity-50 whitespace-nowrap font-medium transition-colors self-stretch"
+                  style={{ background: 'var(--aurora-primary)', color: '#fff', minWidth: '64px' }}
+                >
+                  {logSaving ? (t.logSaving ?? '저장…') : (t.logAdd ?? '+ 추가')}
+                </button>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>Ctrl+Enter로 빠르게 추가</p>
             </div>
 
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
@@ -515,7 +542,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             <button
               onClick={handleSaveClick}
               disabled={saving}
-              className="text-sm px-6 py-2.5 rounded-lg disabled:opacity-50 font-bold transition-all"
+              className="text-sm px-6 py-2.5 rounded-lg disabled:opacity-50 font-bold transition-colors"
               style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff', boxShadow: '0 2px 12px rgba(99,102,241,0.3)' }}
             >
               {saving ? (t.saving ?? '저장 중…') : (t.save ?? '💾 변경내용 저장')}
@@ -564,7 +591,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, logs
             <div className="flex gap-2">
               <button
                 onClick={handleSave}
-                className="flex-1 text-sm font-medium py-2.5 rounded-lg transition-all"
+                className="flex-1 text-sm font-medium py-2.5 rounded-lg transition-colors"
                 style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
               >
                 {t.confirmSave ?? '저장'}

@@ -72,6 +72,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const [showCustomers, setShowCustomers] = useState(false)
   const [customers, setCustomers] = useState<{ id: string; name: string; phone: string | null }[]>([])
   const [loadingCustomers, setLoadingCustomers] = useState(false)
+  const [mustChangePw, setMustChangePw] = useState(consultant.mustChangePassword)
   const [showPwReset, setShowPwReset] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [showPwChange, setShowPwChange] = useState(false)
@@ -150,6 +151,10 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       setEditingEmail(false)
       return
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError(t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.')
+      return
+    }
     const ok = await patch({ email: trimmed })
     if (ok) {
       setEmail(trimmed)
@@ -163,8 +168,9 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   }
 
   async function handlePwReset() {
-    const ok = await patch({ password: newPassword })
+    const ok = await patch({ password: newPassword, mustChangePassword: true })
     if (ok) {
+      setMustChangePw(true)
       setShowPwReset(false)
       setNewPassword('')
       setSuccessMsg(t('pwResetSuccess'))
@@ -172,8 +178,9 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   }
 
   async function handlePwChange() {
-    const ok = await patch({ password: changePw })
+    const ok = await patch({ password: changePw, mustChangePassword: false })
     if (ok) {
+      setMustChangePw(false)
       setShowPwChange(false)
       setChangePw('')
       setSuccessMsg(t('pwChangeSuccess'))
@@ -195,9 +202,14 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             {editingName ? (
-              <div className="flex items-center gap-1.5 w-full">
+              <div
+                className="flex items-center gap-1.5 w-full"
+                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) cancelNameEdit() }}
+              >
                 <input
                   type="text"
+                  name="consultant-name"
+                  autoComplete="name"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   onKeyDown={handleNameKeyDown}
@@ -242,7 +254,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 {name}
               </p>
             )}
-            {consultant.mustChangePassword && (
+            {mustChangePw && (
               <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
                 style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
                 {t('initialPwBadge')}
@@ -252,9 +264,15 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
           {/* 이메일 (편집 가능) */}
           {editingEmail ? (
-            <div className="flex items-center gap-1.5 mt-1">
+            <div
+              className="flex items-center gap-1.5 mt-1"
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) cancelEmailEdit() }}
+            >
               <input
                 type="email"
+                name="consultant-email"
+                autoComplete="email"
+                spellCheck={false}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Escape') cancelEmailEdit() }}
@@ -285,8 +303,9 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <p
               role="button"
               tabIndex={0}
-              className="text-xs mt-0.5 truncate cursor-pointer transition-colors"
-              style={{ color: 'var(--aurora-text-muted)' }}
+              aria-label={t('editEmail')}
+              className="text-xs mt-0.5 truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded"
+              style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
               title={t('editEmail')}
               onClick={() => { setEmailInput(email); setEditingEmail(true) }}
               onKeyDown={(e) => {
@@ -303,6 +322,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <button
           type="button"
           onClick={loadCustomers}
+          aria-label={t('managedCustomers')}
           className="shrink-0 text-right rounded-lg px-2 py-1 transition-colors"
           style={{ color: 'var(--aurora-primary-light)' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(129,140,248,0.1)' }}
@@ -360,8 +380,8 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           {t('pwChangeButton')}
         </button>
         <span className="text-xs self-center ml-auto font-medium"
-          style={{ color: consultant.mustChangePassword ? 'var(--aurora-amber)' : 'var(--aurora-emerald)' }}>
-          {consultant.mustChangePassword ? t('pwStatusInitial') : t('pwStatusChanged')}
+          style={{ color: mustChangePw ? 'var(--aurora-amber)' : 'var(--aurora-emerald)' }}>
+          {mustChangePw ? t('pwStatusInitial') : t('pwStatusChanged')}
         </span>
       </div>
 
@@ -372,6 +392,10 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <p className="text-xs font-medium" style={{ color: 'var(--aurora-amber)' }}>{t('pwResetTitle')}</p>
           <input
             type="password"
+            name="reset-password"
+            autoComplete="new-password"
+            spellCheck={false}
+            aria-label={t('pwResetTitle')}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder={t('passwordPlaceholder')}
@@ -408,6 +432,10 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <p className="text-xs font-medium" style={{ color: 'var(--aurora-primary-light)' }}>{t('pwChangeTitle')}</p>
           <input
             type="password"
+            name="change-password"
+            autoComplete="new-password"
+            spellCheck={false}
+            aria-label={t('pwChangeTitle')}
             value={changePw}
             onChange={(e) => setChangePw(e.target.value)}
             placeholder={t('passwordPlaceholder')}
@@ -490,6 +518,10 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.')
+      return
+    }
     setLoading(true)
     setError(null)
 
@@ -524,7 +556,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-2.5 rounded-xl transition-all"
+        className="w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
         style={{
           background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
           color: '#fff',
@@ -609,7 +641,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
         <button
           type="submit"
           disabled={loading}
-          className="flex-1 text-sm font-medium py-2 rounded-lg transition-all disabled:opacity-50"
+          className="flex-1 text-sm font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
           style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {loading ? t('creating') : t('createButton')}

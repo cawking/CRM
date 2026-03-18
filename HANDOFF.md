@@ -6,7 +6,7 @@
 > - *운영 환경의 경우 `.env.prod` 파일의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 참조*
 > - *최초 로그인 시 보안을 위해 비밀번호 변경 페이지로 강제 리다이렉트됩니다.*
 
-> 마지막 정리일: 2026-03-08 (관리자 계정 상단 배치 및 가이드 최신화)
+> 마지막 정리일: 2026-03-13 (Vitest 139/139, E2E 72/72 전체 통과 확인)
 > 프로젝트 경로: `/Users/MACPRO/chatbot/crm-system`
 > 스택: Next.js 16 (App Router) · PostgreSQL 16 · Prisma 7 · NextAuth v4 · Tailwind CSS 4 · Playwright
 
@@ -256,8 +256,16 @@ npm run dev   # → http://localhost:3000 (첫 페이지 로드 시 30초+ 소�
 
 ```bash
 npx vitest run                  # 단위 테스트 (24/24)
-npx playwright test             # E2E 테스트 78/79 (1 skipped) (~2분)
+npx playwright test             # E2E 테스트 72/72 전체 통과 (~3분)
 ```
+
+> ✅ **2026-03-12 확인**: E2E 72개 전체 통과
+> - `auth.spec.ts` → 15/15
+> - `customers.spec.ts` → 17/17
+> - `consultation-logs.spec.ts` → 8/8
+> - `webhook.spec.ts` → 7/7
+> - `consultants.spec.ts` → 14/14
+> - `consultants-api.spec.ts` → 11/11
 
 > ⚠️ **E2E 실행 전 주의**: 새 파일 추가 후 기존 dev 서버가 캐시를 갖고 있으면 404가 날 수 있음.
 > 서버 재시작 후 실행: `lsof -ti:3000 | xargs kill -9 && npx playwright test`
@@ -393,4 +401,11 @@ crontab -e
 
 ## 추후 작업 (TODO)
 
-> 현재 알려진 TODO 없음. 모든 주요 기능 완성.
+### 🔐 보안 하드닝 (2026-03-13 보안 검토 결과)
+
+| # | 항목 | 우선순위 | 설명 |
+|---|------|---------|------|
+| 1 | **레이트 리미팅** | 🟡 중 | 로그인(5회/15분), 웹훅(100회/시간), `/api/ref/[code]/checkout`(공개 엔드포인트) 대상. DB 기반(`rate_limit` 테이블) 또는 Redis 기반. 멀티 인스턴스 배포 시 인메모리 방식은 무력화되므로 인프라에 맞게 선택. |
+| 2 | **비밀번호 복잡도 강화** | 🟢 낮 | 현재 최소 8자만 검증. 대소문자+숫자+특수문자 규칙 추가 고려. 정책 확정 후 `src/app/api/me/password/route.ts`, `src/app/api/consultants/route.ts`, `src/app/api/consultants/[id]/route.ts` 3곳 동시 적용 필요. |
+| 3 | **계정 잠금 (Account Lockout)** | 🟢 낮 | 로그인 실패 횟수 추적 + 지연(backoff) 또는 일정 횟수 초과 시 임시 잠금. 레이트 리미팅과 함께 구현 권장. |
+| 4 | ~~공백 이메일 sanitize~~ | ✅ 완료 | `PATCH /api/customers/[id]`에서 공백만 있는 이메일을 `null`로 치환하도록 수정 완료. (2026-03-13) |
