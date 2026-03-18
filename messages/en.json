@@ -17,6 +17,7 @@
     "logout": "Sign Out",
     "audit": "Audit Log",
     "referral": "My Referral",
+    "analytics": "Analytics",
     "settlements": "Settlements",
     "mySettlements": "My Earnings"
   },
@@ -127,7 +128,12 @@
       "weekday": "Weekday",
       "weekend": "Weekend",
       "morning": "AM",
-      "afternoon": "PM"
+      "afternoon": "PM",
+      "timeAll": "All Times",
+      "timeMorning1": "10AM~12PM",
+      "timeMorning2": "12PM~3PM",
+      "timeAfternoon": "3PM~7PM",
+      "timeOther": "Other"
     },
     "prevPage": "Prev",
     "nextPage": "Next"

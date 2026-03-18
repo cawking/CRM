@@ -3,13 +3,14 @@ import Link from 'next/link'
 import DynamicAddCustomerModal from '@/components/DynamicAddCustomerModal'
 import CustomerTable from '@/components/CustomerTable'
 import CustomerSearchFilter from '@/components/CustomerSearchFilter'
+import CustomerStatCards from '@/components/CustomerStatCards'
 import {
   getCachedSession,
   getCachedTranslations,
   getCachedCustomerCount,
 } from '@/lib/cache'
 
-type SearchParams = { status?: string; page?: string; q?: string; callStatus?: string; seminarPaid?: string; consultAvailDate?: string; consultAvailTime?: string }
+type SearchParams = { status?: string; page?: string; q?: string; callStatus?: string; callStatusGroup?: string; seminarPaid?: string; consultAvailDate?: string; consultAvailTime?: string }
 
 export default async function CustomersPage({
   searchParams,
@@ -26,6 +27,7 @@ export default async function CustomersPage({
   const resolvedParams = await paramsPromise
   const status = resolvedParams.status
   const callStatus = resolvedParams.callStatus
+  const callStatusGroup = resolvedParams.callStatusGroup
   const seminarPaid = resolvedParams.seminarPaid
   const consultAvailDate = resolvedParams.consultAvailDate
   const consultAvailTime = resolvedParams.consultAvailTime
@@ -33,11 +35,19 @@ export default async function CustomersPage({
   const page = parseInt(resolvedParams.page ?? '1', 10)
   const limit = 50
 
+  // callStatus 필터 조건 (단일 값 또는 그룹)
+  const callStatusFilter =
+    callStatus === '__none__' ? { callStatus: null }
+    : callStatus ? { callStatus }
+    : callStatusGroup === 'recall_absent' ? { callStatus: { in: ['재통화', '부재'] } }
+    : callStatusGroup === 'reject_dca' ? { callStatus: { in: ['거절', 'DCA/결번'] } }
+    : {}
+
   // where 조건 구성
   const where: any = {
     deletedAt: null,
     ...(status ? { status } : {}),
-    ...(callStatus === '__none__' ? { callStatus: null } : callStatus ? { callStatus } : {}),
+    ...callStatusFilter,
     ...(seminarPaid === 'true' ? { seminarPaid: true } : seminarPaid === 'false' ? { seminarPaid: false } : {}),
     ...(consultAvailDate ? { consultAvailDate: { contains: consultAvailDate, mode: 'insensitive' } } : {}),
     ...(consultAvailTime ? { consultAvailTime: { contains: consultAvailTime, mode: 'insensitive' } } : {}),
@@ -68,6 +78,12 @@ export default async function CustomersPage({
     where.assignments = { some: { consultantId: user.id, activeTo: null } }
   }
 
+  // 통계용 기본 조건 (필터 미적용, role만 적용)
+  const baseWhere: any = { deletedAt: null }
+  if (user?.role === 'CONSULTANT') {
+    baseWhere.assignments = { some: { consultantId: user.id, activeTo: null } }
+  }
+
   // 데이터베이스 쿼리 병렬 실행
   const customersPromise = prisma.customer.findMany({
     where,
@@ -85,16 +101,31 @@ export default async function CustomersPage({
   // React.cache()를 사용하여 중복 카운트 쿼리 방지
   const totalPromise = getCachedCustomerCount(where)
 
-  // 모든 Promise를 병렬로 기다림
-  const [t, tD, customers, total] = await Promise.all([
+  // 모든 Promise를 병렬로 기다림 (통계 쿼리 포함)
+  const [t, tD, customers, total,
+    statTotal, statSeminarPaid, statPending, statRecallAbsent, statSuccess, statRejectDca, statIncentive
+  ] = await Promise.all([
     tPromise,
     tDPromise,
     customersPromise,
     totalPromise,
+    prisma.customer.count({ where: baseWhere }),
+    prisma.customer.count({ where: { ...baseWhere, seminarPaid: true } }),
+    prisma.customer.count({ where: { ...baseWhere, callStatus: null } }),
+    prisma.customer.count({ where: { ...baseWhere, callStatus: { in: ['재통화', '부재'] } } }),
+    prisma.customer.count({ where: { ...baseWhere, callStatus: '성공(3분 이상)' } }),
+    prisma.customer.count({ where: { ...baseWhere, callStatus: { in: ['거절', 'DCA/결번'] } } }),
+    prisma.settlement.aggregate({
+      where: user?.role === 'ADMIN'
+        ? { status: 'PENDING' }
+        : { consultantId: user?.id, status: 'PENDING' },
+      _sum: { amount: true },
+    }),
   ])
 
   const totalPages = Math.ceil(total / limit)
   const isAdmin = user?.role === 'ADMIN'
+  const incentiveAmount = statIncentive._sum.amount ?? 0
 
   const statusTabs = [
     { label: t('status.all'), value: undefined },
@@ -161,42 +192,57 @@ export default async function CustomersPage({
     callStatusLabel: t('filter.callStatusLabel'), all: t('status.all'), noCall: t('filter.noCall'),
     availDateLabel: t('filter.availDateLabel'), availTimeLabel: t('filter.availTimeLabel'),
     weekday: t('filter.weekday'), weekend: t('filter.weekend'),
-    morning: t('filter.morning'), afternoon: t('filter.afternoon'),
+    timeAll: t('filter.timeAll'), timeMorning1: t('filter.timeMorning1'),
+    timeMorning2: t('filter.timeMorning2'), timeAfternoon: t('filter.timeAfternoon'),
+    timeOther: t('filter.timeOther'),
   }
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
-        <div className="flex items-center gap-3">
-          <span className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('total', { count: total })}</span>
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b pb-4" style={{ borderColor: 'var(--aurora-border)' }}>
+        <div className="flex items-center gap-6">
+          <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)', minWidth: 'fit-content' }}>{t('title')}</h1>
+          {/* Status tabs */}
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {statusTabs.map((tab) => {
+              if (tab.adminOnly && !isAdmin) return null
+              const isActive = status === tab.value || (tab.value === undefined && !status)
+              return (
+                <Link
+                  key={tab.label}
+                  href={buildTabHref(tab.value)}
+                  className="px-4 py-1.5 text-sm font-bold rounded-lg transition-all whitespace-nowrap"
+                  style={{
+                    background: isActive ? 'var(--aurora-primary-light)' : 'var(--aurora-surface-3)',
+                    color: isActive ? '#fff' : 'var(--aurora-text-secondary)',
+                    border: '1px solid var(--aurora-border)',
+                    boxShadow: isActive ? '0 4px 10px rgba(99,102,241,0.3)' : 'none',
+                  }}
+                >
+                  {tab.label}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-3 mt-4 md:mt-0">
           {isAdmin && <DynamicAddCustomerModal />}
         </div>
       </div>
 
-      {/* Status tabs */}
-      <div className="flex gap-1 mb-4 pb-3 border-b" style={{ borderColor: 'var(--aurora-border)' }}>
-        {statusTabs.map((tab) => {
-          if (tab.adminOnly && !isAdmin) return null
-          const isActive = status === tab.value || (tab.value === undefined && !status)
-          return (
-            <Link
-              key={tab.label}
-              href={buildTabHref(tab.value)}
-              className="px-4 py-2 text-sm font-medium rounded-lg transition-all"
-              style={{
-                background: isActive ? 'rgba(129,140,248,0.15)' : 'transparent',
-                color: isActive ? 'var(--aurora-primary-light)' : 'var(--aurora-text-muted)',
-                borderBottom: isActive ? '2px solid var(--aurora-primary)' : '2px solid transparent',
-              }}
-            >
-              {tab.label}
-            </Link>
-          )
-        })}
-      </div>
+      <CustomerStatCards
+        statTotal={statTotal}
+        statSeminarPaid={statSeminarPaid}
+        statPending={statPending}
+        statRecallAbsent={statRecallAbsent}
+        statSuccess={statSuccess}
+        statRejectDca={statRejectDca}
+        incentiveAmount={incentiveAmount}
+        isAdmin={isAdmin}
+      />
 
-      <CustomerSearchFilter translations={filterTranslations} />
+      <CustomerSearchFilter translations={filterTranslations} total={total} />
 
       <CustomerTable
         customers={customers as any}

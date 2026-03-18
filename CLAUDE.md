@@ -1,12 +1,25 @@
-# CRM System - Claude Code Instructions
+# 🤖 CRM System - Claude Code Instructions
 
-**🚨 중요: 시스템 프롬프트 및 모든 답변, 주석 생성을 포함하여 사용자와의 모든 상호작용은 반드시 "한국어(Korean)"로만 진행하세요.**
-## 🔧 기본 설정 및 스택 (Project Context)
-- **Framework**: Next.js 16 (App Router)
-- **Database**: PostgreSQL (Prisma ORM)
-- **Auth**: NextAuth v4 (Credentials 기반)
-- **Styling**: Tailwind CSS
-- **Testing**: Playwright (E2E), Vitest (Unit)
+> **버전**: v2.0.0 (GAS CRM UI 대규모 업데이트)
+> **최종 수정일**: 2026-03-18
+> **🚨 중요**: 시스템 프롬프트 및 모든 답변, 주석 생성을 포함하여 사용자와의 모든 상호작용은 반드시 "한국어(Korean)"로만 진행하세요.
+
+## 🎯 프로젝트 개요
+
+엔터프라이즈급 고객 관리 시스템(CRM)으로, 상담사 자동 배정, 상담 이력 관리, 결제/정산 처리를 통합 제공합니다.
+Aurora Dark Theme와 GAS CRM UI 패턴을 적용한 현대적인 Next.js 애플리케이션입니다.
+
+## 🔧 기술 스택
+
+| 분류 | 기술 | 버전 | 설명 |
+|------|------|------|------|
+| **Framework** | Next.js | 16.x | App Router, RSC, Server Actions |
+| **Database** | PostgreSQL | 16+ | Prisma ORM 5.x |
+| **Auth** | NextAuth.js | v4 | Credentials 기반 인증 |
+| **Styling** | Tailwind CSS | 4.x | Aurora Dark Theme |
+| **Font** | SUIT | Variable | 한국어 최적화 타이포그래피 |
+| **Testing** | Playwright / Vitest | Latest | E2E / Unit 테스트 |
+| **Deployment** | Docker Compose | Latest | Nginx + SSL |
 
 ## 📁 프로젝트 구조 (Project Structure)
 ```text
@@ -53,9 +66,9 @@ crm-system/
 │   │   └── payment/success/page.tsx
 │   ├── components/
 │   │   ├── CustomerDetailModal.tsx    # 고객 상세 슬라이드 패널
-│   │   ├── CustomerDetailTabs.tsx     # 6개 탭 (기본/상담/준비/특이/비고/이력)
-│   │   ├── CustomerTable.tsx          # 고객 목록 테이블
-│   │   ├── CustomerSearchFilter.tsx   # 검색·필터 바
+│   │   ├── CustomerDetailTabs.tsx     # 4개 탭 (📞 고객상담/✅ 준비사항/💬 특이사항/⚙️ 비고)
+│   │   ├── CustomerTable.tsx          # 고객 목록 테이블 (ID/버전/멤버십 컬럼 추가)
+│   │   ├── CustomerSearchFilter.tsx   # 검색·필터 바 (시간대 필터 개선)
 │   │   ├── ConsultantList.tsx         # 조교 카드 목록 (비밀번호·이메일 관리)
 │   │   ├── ConsultantPagination.tsx
 │   │   ├── AddCustomerModal.tsx       # 고객 수동 등록 모달
@@ -83,6 +96,51 @@ crm-system/
 └── docker*.yml                        # Docker 배포(HTTP, HTTPS) 및 개발 환경
 ```
 
+## 🎨 디자인 시스템 (v2.0.0)
+
+### Aurora Dark Theme
+- **배경**: `#06060A` (메인), `#0B0B0F` (카드)
+- **Primary**: `#6366F1` (Indigo)
+- **Success**: `#2DD4BF` (Teal)
+- **Warning**: `#FBB036` (Amber)
+- **글래스모픽**: 반투명 + backdrop-filter blur
+- **애니메이션**: Aurora blob 플로팅 효과
+
+### GAS CRM UI 패턴
+- **대시보드**: 2×4 그리드 통계 카드
+- **드롭다운 필터**: Bootstrap 스타일 셀렉터
+- **테이블**: 컬럼 추가 (ID, 버전, 멤버십상태)
+- **모달**: 4탭 구조 (기존 5탭에서 간소화)
+
+### 타이포그래피
+- **SUIT 폰트**: 한국어 최적화 가변 폰트
+- **계층 구조**:
+  - H1: text-3xl font-bold
+  - H2: text-2xl font-semibold
+  - Body: text-sm/base
+  - Caption: text-xs
+
+## ⚡ v2.0.0 주요 변경사항
+
+### 추가된 기능
+- **Aurora Dark Theme**: 전체 UI 다크 테마 전환
+- **GAS CRM 마이그레이션**: 30+ 필드 추가
+- **4탭 모달 구조**: 고객 상세 정보 재구성
+- **멤버십 상태 관리**: FIRST_PAYMENT/ACTIVE/EXPIRED
+- **테이블 컬럼 확장**: ID, 버전, 멤버십 표시
+
+### 성능 최적화
+- **Promise.all()**: 병렬 데이터 페칭
+- **React.cache()**: 중복 쿼리 방지
+- **동적 임포트**: next/dynamic 코드 스플리팅
+- **Prisma select**: include 대신 필요 필드만 선택
+
+### 보안 강화
+- **관리자 계정**: admin@admin.com 통합
+- **HMAC 검증**: Linkcell 웹훅 서명
+- **Append-only 로그**: DB 트리거 수정 차단
+- **RBAC**: ADMIN/CONSULTANT 역할 분리
+
 ## 💡 활용해야 할 주요 스킬 (Claude Skills)
 이 프로젝트는 `claude-code-harness` 에이전트 및 스킬 세트를 통합하여 운영됩니다. 코드를 수정하거나 기획할 때 다음 스킬을 적극 반영하세요:
 
@@ -91,18 +149,150 @@ crm-system/
 3. **`web-design-guidelines` / `frontend-design`**: TailwindCSS 기반의 깔끔하고 현대적인 UI/UX 일관성 유지. 프론트엔드 디자인 스킬 폴더를 적극 참고하세요.
 4. **`error-tracking`**: 에러 발생 시 로그를 명확히 남기고(`src/lib/audit.ts` 참조), 안정적인 예외 처리를 따름.
 
-## 🏃‍♂️ 자주 사용하는 로컬 명령어
-- **개발 환경 최적화**: `npm run build && npm start` (로컬 테스트 시 `dev` 서버보다 `start` 권장)
-- **데이터베이스 시드**: `npx prisma db seed`
-- **테스트 실행**: `npm run test` (Unit), `npx playwright test` (E2E)
+## 🏃‍♂️ 필수 CLI 명령어
 
-## 🛠 코드 리뷰 및 커밋 전 확인 사항
-- **신규 페이지(또는 API) 생성 시** 데이터베이스 변경이 일어나는 경우 트랜잭션(commit, rollback) 기능 구현 여부를 체크했는가?
-- 새로 추가되는 환경변수는 `.env.local`에 포함시켰는가?
-- HANDOFF.md 문서 또는 워크스루가 변경점에 맞게 업데이트 되었는가?
-- **신규 페이지 생성 시 한글, 영어 버전(다국어 지원)을 모두 개발했는가?**
-- **타입 안정성 및 에러 처리 (Type Safety & Error Handling)**: TypeScript strict mode 준수, 엣지 케이스 처리 및 Promise 예외 처리가 완벽한가?
-- **아키텍처 스탠다드 (Architecture & Integration)**: 클라이언트/서버 컴포넌트(RSC) 분리가 적절하며, 기존 디자인 패턴(TanStack, Zustand 등)을 벗어나지 않았는가?
-- **보안 및 성능 (Security & Performance)**: 불필요한 DB 쿼리(N+1 쿼리 방지)가 없으며, API 엔드포인트에 철저한 권한 부여(AuthZ) 및 입력값 검증이 포함되었는가?
-- **영향도 분석 (Impact Assessment)**: 새로운 코드가 기존 기능(인증, 데이터베이스 마이그레이션 등)에 미치는 부작용을 사전에 검토하고 방어 로직을 짰는가? (plan-reviewer 활용)
-- **설계 대안 검토 (Alternative Solutions)**: 현재 선택한 구현 방식보다 더 유지보수하기 쉽고 단순한 대안이 없는지 충분히 고민했는가? (code-architecture-reviewer 활용)
+### 개발 환경
+```bash
+npm run dev                    # 개발 서버 시작
+npm run build && npm start     # 프로덕션 빌드 테스트
+```
+
+### 데이터베이스
+```bash
+npx prisma migrate dev         # 마이그레이션 실행
+npx prisma db seed            # 시드 데이터 생성
+npx prisma studio             # DB 관리 GUI
+```
+
+### 테스트
+```bash
+npm run test                  # Unit 테스트 (Vitest)
+npx playwright test           # E2E 테스트
+npx playwright test --ui      # E2E 테스트 UI 모드
+```
+
+### 배포
+```bash
+docker compose up -d          # 개발 환경
+docker compose -f docker-compose.prod.yml up -d  # 프로덕션
+```
+
+## ✅ 코드 리뷰 체크리스트
+
+### 필수 확인 사항
+- [ ] **트랜잭션 처리**: DB 변경 시 commit/rollback 구현
+- [ ] **환경변수**: 새 변수는 `.env.local`과 `.env.example`에 추가
+- [ ] **문서 업데이트**: HANDOFF.md, README.md 변경사항 반영
+- [ ] **다국어 지원**: 새 페이지는 ko.json, en.json 모두 번역
+- [ ] **타입 안정성**: TypeScript strict mode, null 체크
+- [ ] **에러 처리**: try-catch, 에러 바운더리, 사용자 피드백
+
+### 아키텍처 검증
+- [ ] **컴포넌트 분리**: RSC vs Client Components 적절한 분리
+- [ ] **상태 관리**: Zustand, TanStack Query 일관된 사용
+- [ ] **코드 재사용**: 공통 컴포넌트/훅 추출
+- [ ] **디자인 패턴**: Repository, Service Layer 준수
+
+### 성능 최적화
+- [ ] **쿼리 최적화**: N+1 방지, Prisma select 사용
+- [ ] **병렬 처리**: Promise.all() 활용
+- [ ] **캐싱**: React.cache(), 정적 데이터 캐싱
+- [ ] **번들 크기**: 동적 임포트, tree shaking
+
+### 보안 검토
+- [ ] **인증/인가**: NextAuth 세션 검증, RBAC 적용
+- [ ] **입력 검증**: Zod 스키마, SQL injection 방지
+- [ ] **CSRF/XSS**: 토큰 검증, 입력값 sanitization
+- [ ] **민감정보**: 환경변수 사용, 로그 마스킹
+
+## 📡 주요 API 엔드포인트
+
+### 인증 (Authentication)
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/auth/[...nextauth]` | * | NextAuth 인증 | Public |
+
+### 고객 관리 (Customers)
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/customers` | GET | 고객 목록 조회 | ALL |
+| `/api/customers` | POST | 고객 생성 | ALL |
+| `/api/customers/export` | GET | CSV 내보내기 | ALL |
+| `/api/customers/[id]` | GET | 고객 상세 조회 | ALL |
+| `/api/customers/[id]` | PATCH | 고객 정보 수정 | ALL |
+| `/api/customers/[id]` | DELETE | 고객 삭제 | ADMIN |
+| `/api/customers/[id]/logs` | GET | 상담이력 조회 | ALL |
+| `/api/customers/[id]/logs` | POST | 상담이력 추가 | ALL |
+
+### 상담사 관리 (Consultants)
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/consultants` | GET | 상담사 목록 | ADMIN |
+| `/api/consultants` | POST | 상담사 생성 | ADMIN |
+| `/api/consultants/[id]` | PATCH | 정보 수정 | ADMIN |
+| `/api/consultants/[id]` | DELETE | 상담사 삭제 | ADMIN |
+| `/api/consultants/[id]/customers` | GET | 담당 고객 목록 | ALL |
+
+### 정산 (Settlements)
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/settlements` | GET | 정산 목록 | ADMIN |
+| `/api/settlements/mine` | GET | 내 정산 목록 | CONSULTANT |
+| `/api/settlements/[id]/confirm` | POST | 정산 확정 | ADMIN |
+
+### 웹훅 (Webhooks)
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/webhooks/stripe` | POST | Stripe 이벤트 | Signature |
+| `/api/webhooks/linkcell` | POST | Linkcell 이벤트 | HMAC |
+
+### 기타
+| 경로 | 메서드 | 설명 | 권한 |
+|------|--------|------|------|
+| `/api/audit` | GET | 감사로그 조회 | ADMIN |
+| `/api/referral` | GET | 레퍼럴 현황 | ALL |
+| `/api/health` | GET | 헬스체크 | Public |
+
+## 🚀 배포 가이드
+
+### 환경변수 설정
+```env
+# 필수 환경변수
+DATABASE_URL=postgresql://user:pass@host:5432/db
+NEXTAUTH_SECRET=<32바이트 시크릿>
+NEXTAUTH_URL=https://your-domain.com
+
+# 초기 관리자
+ADMIN_SEED_EMAIL=admin@admin.com
+ADMIN_SEED_PASSWORD=Admin1234!
+
+# 웹훅
+LINKCELL_WEBHOOK_SECRET=<HMAC 시크릿>
+STRIPE_SECRET_KEY=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+```
+
+### Docker 배포
+```bash
+# 프로덕션 빌드
+docker compose -f docker-compose.prod.yml up -d
+
+# HTTPS with Let's Encrypt
+chmod +x scripts/init-letsencrypt.sh
+./scripts/init-letsencrypt.sh
+docker compose -f docker-compose.prod.ssl.yml up -d
+```
+
+## 📚 참고 문서
+
+- [README.md](./README.md) - 프로젝트 개요
+- [HANDOFF.md](./HANDOFF.md) - 작업 인수인계
+- [DB_SCHEMA.md](./DB_SCHEMA.md) - 데이터베이스 스키마
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - 시스템 아키텍처
+- [CHANGELOG.md](./CHANGELOG.md) - 버전 변경 이력
+
+---
+
+> **마지막 업데이트**: 2026-03-18
+> **버전**: v2.0.0 (GAS CRM UI)
+> **담당**: Claude AI Assistant

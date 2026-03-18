@@ -62,9 +62,8 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const [isAssignable, setIsAssignable] = useState(consultant.isAssignable)
   const [name, setName] = useState(consultant.name)
   const [email, setEmail] = useState(consultant.email)
-  const [editingName, setEditingName] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const [nameInput, setNameInput] = useState(consultant.name)
-  const [editingEmail, setEditingEmail] = useState(false)
   const [emailInput, setEmailInput] = useState(consultant.email)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -123,48 +122,42 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     patch({ isAssignable: v })
   }
 
-  function saveNameEdit() {
-    const trimmed = nameInput.trim()
-    if (!trimmed || trimmed === name) {
-      setNameInput(name)
-      setEditingName(false)
+  async function saveEdit() {
+    const trimmedName = nameInput.trim()
+    const trimmedEmail = emailInput.trim().toLowerCase()
+    
+    if (!trimmedName) return // Prevent empty name
+    if (trimmedName === name && trimmedEmail === email) {
+      cancelEdit()
       return
     }
-    setName(trimmed)
-    setEditingName(false)
-    patch({ name: trimmed })
-  }
-
-  function cancelNameEdit() {
-    setNameInput(name)
-    setEditingName(false)
-  }
-
-  function handleNameKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Escape') cancelNameEdit()
-  }
-
-  async function saveEmailEdit() {
-    const trimmed = emailInput.trim().toLowerCase()
-    if (!trimmed || trimmed === email) {
-      setEmailInput(email)
-      setEditingEmail(false)
-      return
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    
+    if (trimmedEmail !== email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError(t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.')
       return
     }
-    const ok = await patch({ email: trimmed })
+
+    const fieldsToUpdate: Record<string, string> = {}
+    if (trimmedName !== name) fieldsToUpdate.name = trimmedName
+    if (trimmedEmail !== email) fieldsToUpdate.email = trimmedEmail
+
+    const ok = await patch(fieldsToUpdate)
     if (ok) {
-      setEmail(trimmed)
-      setEditingEmail(false)
+      if (fieldsToUpdate.name) setName(trimmedName)
+      if (fieldsToUpdate.email) setEmail(trimmedEmail)
+      setIsEditing(false)
     }
   }
 
-  function cancelEmailEdit() {
+  function cancelEdit() {
+    setNameInput(name)
     setEmailInput(email)
-    setEditingEmail(false)
+    setIsEditing(false)
+  }
+
+  function handleEditKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape') cancelEdit()
+    if (e.key === 'Enter') saveEdit()
   }
 
   async function handlePwReset() {
@@ -199,75 +192,21 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       className={`glass-card p-5 transition-opacity ${!isActive ? 'opacity-50' : ''}`}
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            {editingName ? (
-              <div
-                className="flex items-center gap-1.5 w-full"
-                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) cancelNameEdit() }}
-              >
-                <input
-                  type="text"
-                  name="consultant-name"
-                  autoComplete="name"
-                  value={nameInput}
-                  onChange={(e) => setNameInput(e.target.value)}
-                  onKeyDown={handleNameKeyDown}
-                  autoFocus
-                  className="text-sm font-semibold rounded-lg px-2 py-0.5 flex-1 focus:outline-none focus:ring-2"
-                  style={inputStyle}
-                  aria-label={t('editName')}
-                />
-                <button
-                  type="button"
-                  onClick={saveNameEdit}
-                  disabled={saving}
-                  className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
-                  style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-                >
-                  {t('changeButton')}
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelNameEdit}
-                  className="text-xs px-2 py-1 rounded-lg transition-colors"
-                  style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-                >
-                  {t('cancelButton')}
-                </button>
-              </div>
-            ) : (
-              <p
-                role="button"
-                tabIndex={0}
-                className="text-sm font-semibold truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded"
-                style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
-                title={t('editName')}
-                aria-label={t('editName')}
-                onClick={() => { setNameInput(name); setEditingName(true) }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') { setNameInput(name); setEditingName(true) }
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text)' }}
-              >
-                {name}
-              </p>
-            )}
-            {mustChangePw && (
-              <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
-                style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
-                {t('initialPwBadge')}
-              </span>
-            )}
-          </div>
-
-          {/* 이메일 (편집 가능) */}
-          {editingEmail ? (
-            <div
-              className="flex items-center gap-1.5 mt-1"
-              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) cancelEmailEdit() }}
-            >
+        <div className="min-w-0 flex-1 pr-4">
+          {isEditing ? (
+            <div className="flex flex-col sm:flex-row items-center gap-1.5 w-full">
+              <input
+                type="text"
+                name="consultant-name"
+                autoComplete="name"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                onKeyDown={handleEditKeyDown}
+                autoFocus
+                className="text-xs font-semibold rounded-lg px-2 py-1 flex-1 min-w-[30%] focus:outline-none focus:ring-2"
+                style={inputStyle}
+                placeholder={t('editName') ?? 'ID 입력'}
+              />
               <input
                 type="email"
                 name="consultant-email"
@@ -275,47 +214,80 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 spellCheck={false}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Escape') cancelEmailEdit() }}
-                autoFocus
-                className="text-xs rounded-lg px-2 py-0.5 flex-1 focus:outline-none focus:ring-2"
+                onKeyDown={handleEditKeyDown}
+                className="text-xs rounded-lg px-2 py-1 flex-1 min-w-[30%] focus:outline-none focus:ring-2"
                 style={inputStyle}
-                aria-label={t('editEmail')}
+                placeholder={t('editEmail') ?? '이메일 입력'}
               />
-              <button
-                type="button"
-                onClick={saveEmailEdit}
-                disabled={saving}
-                className="text-xs px-2 py-0.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
-                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-              >
-                {t('changeButton')}
-              </button>
-              <button
-                type="button"
-                onClick={cancelEmailEdit}
-                className="text-xs px-2 py-0.5 rounded-lg transition-colors"
-                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-              >
-                {t('cancelButton')}
-              </button>
+              <div className="flex gap-1 mt-1 sm:mt-0 lg:ml-auto">
+                <button
+                  type="button"
+                  onClick={saveEdit}
+                  disabled={saving}
+                  className="whitespace-nowrap text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                  style={{ background: 'var(--aurora-primary)', color: '#fff' }}
+                >
+                  {t('changeButton') ?? '저장'}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="whitespace-nowrap text-xs px-2 py-1 rounded-lg transition-colors"
+                  style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
+                >
+                  {t('cancelButton') ?? '취소'}
+                </button>
+              </div>
             </div>
           ) : (
-            <p
-              role="button"
-              tabIndex={0}
-              aria-label={t('editEmail')}
-              className="text-xs mt-0.5 truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded"
-              style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
-              title={t('editEmail')}
-              onClick={() => { setEmailInput(email); setEditingEmail(true) }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') { setEmailInput(email); setEditingEmail(true) }
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-muted)' }}
-            >
-              {email}
-            </p>
+            <>
+              <div className="flex items-center gap-2">
+                <p
+                  role="button"
+                  tabIndex={0}
+                  className="text-sm font-semibold truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                  style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+                  title={t('editName')}
+                  onClick={() => setIsEditing(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setIsEditing(true)
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text)' }}
+                >
+                  {name}
+                </p>
+                {mustChangePw && (
+                  <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
+                    style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
+                    {t('initialPwBadge')}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="text-[10px] px-1.5 py-0.5 rounded opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                  style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
+                >
+                  수정
+                </button>
+              </div>
+              <p
+                role="button"
+                tabIndex={0}
+                className="text-xs mt-0.5 truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+                title={t('editEmail')}
+                onClick={() => setIsEditing(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setIsEditing(true)
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-muted)' }}
+              >
+                {email}
+              </p>
+            </>
           )}
         </div>
 

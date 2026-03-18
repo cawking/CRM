@@ -17,6 +17,7 @@
     "logout": "로그아웃",
     "audit": "감사 로그",
     "referral": "내 레퍼럴",
+    "analytics": "분석",
     "settlements": "정산 관리",
     "mySettlements": "내 정산"
   },
@@ -127,7 +128,12 @@
       "weekday": "평일",
       "weekend": "주말",
       "morning": "오전",
-      "afternoon": "오후"
+      "afternoon": "오후",
+      "timeAll": "시간 전체",
+      "timeMorning1": "오전 10~12시",
+      "timeMorning2": "오전 12~3시",
+      "timeAfternoon": "오후 3~7시",
+      "timeOther": "기타 시간"
     },
     "prevPage": "이전",
     "nextPage": "다음"

@@ -199,13 +199,13 @@ export default async function CustomerDetailPage({
         )}
       </div>
 
-      {/* 6탭 구조 */}
+      {/* 5탭 구조 */}
       <CustomerDetailTabs
         customer={customerData}
         customerId={customerId}
         isAdmin={isAdmin}
-        logs={logs}
         t={translations}
+        onClose={() => {}}
       />
 
       {/* 상담 기록 섹션 */}

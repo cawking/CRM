@@ -9,6 +9,7 @@ type Props = {
   hasOther?: boolean
   otherLabel?: string
   disabled?: boolean
+  horizontal?: boolean
 }
 
 export default function CheckboxGroup({
@@ -18,6 +19,7 @@ export default function CheckboxGroup({
   hasOther = false,
   otherLabel = '기타',
   disabled,
+  horizontal = false,
 }: Props) {
   const parts = value ? value.split(',').map((s) => s.trim()).filter(Boolean) : []
   const knownParts = parts.filter((p) => options.includes(p))
@@ -52,7 +54,7 @@ export default function CheckboxGroup({
   }
 
   return (
-    <div className="space-y-1">
+    <div className={horizontal ? 'flex flex-wrap gap-x-3 gap-y-1' : 'space-y-1'}>
       {options.map((opt) => (
         <label
           key={opt}
@@ -73,7 +75,7 @@ export default function CheckboxGroup({
         </label>
       ))}
       {hasOther && (
-        <div>
+        <div className="flex items-center gap-2">
           <label
             className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors ${
               disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
@@ -97,7 +99,7 @@ export default function CheckboxGroup({
               onChange={(e) => setOtherValue(e.target.value)}
               disabled={disabled}
               placeholder="직접 입력..."
-              className="ml-8 mt-1 rounded-lg px-3 py-1.5 text-sm w-[calc(100%-2rem)] focus:outline-none focus:ring-2"
+              className="rounded-md px-2 py-1 text-xs w-32 md:w-48 focus:outline-none focus:ring-2"
               style={{
                 background: 'var(--aurora-surface-3)',
                 border: '1px solid var(--aurora-border-strong)',

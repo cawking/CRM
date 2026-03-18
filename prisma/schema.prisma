@@ -162,6 +162,7 @@ model Customer {
   suggestion          String?   @db.Text
   tradingItem         String?
   futuresExperience   String?
+  investPeriod        String?
   seed                String?
   investmentStyle     String?
   exchangeEmail       String?

@@ -18,7 +18,7 @@ const ALLOWED_FIELDS = [
   'clubAssigned', 'note', 'remarks', 'marketingConsent', 'utmSource',
   'currentConcern', 'investmentIndicator', 'age',
   'consultAvailDate', 'consultAvailTime', 'consultAvailSlot',
-  'consultNote', 'acquisitionChannel',
+  'consultNote', 'acquisitionChannel', 'investPeriod',
   'termsConsent', 'privacyConsent',
   'membershipStatus', 'membershipStartDate', 'membershipExpireDate',
 ] as const

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import CustomerDetailTabs from '@/components/CustomerDetailTabs'
-import { fetchParallel, invalidateCache } from '@/lib/fetcher'
 
 type Props = {
   customerId: string | null
@@ -13,32 +12,27 @@ type Props = {
 
 export default function CustomerDetailModal({ customerId, isAdmin, detailTranslations: t, onClose }: Props) {
   const [customer, setCustomer] = useState<any>(null)
-  const [logs, setLogs] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [width, setWidth] = useState(720)
+  const [width, setWidth] = useState(1100)
   const dialogRef = useRef<HTMLDivElement>(null)
   const resizing = useRef(false)
   const startX = useRef(0)
   const startW = useRef(0)
 
   const MIN_WIDTH = 480
-  const MAX_WIDTH = 1200
+  const MAX_WIDTH = 1600
 
   const fetchCustomer = useCallback(async (id: string) => {
     setLoading(true)
     setError(null)
 
     try {
-      // Vercel Best Practice: async-parallel - 병렬 요청
-      const [custData, logsData] = await fetchParallel<[any, any]>([
-        { url: `/api/customers/${id}`, options: { cache: true } },
-        { url: `/api/customers/${id}/logs`, options: { cache: true } },
-      ])
-
+      const res = await fetch(`/api/customers/${id}`)
+      if (!res.ok) throw new Error(`${res.status}`)
+      const custData = await res.json()
       const consultantName = custData.assignments?.[0]?.consultant?.name ?? '-'
       setCustomer({ ...custData, _consultantName: consultantName })
-      setLogs(Array.isArray(logsData) ? logsData : logsData.logs ?? [])
     } catch (err: any) {
       // 구체적인 에러 메시지 처리
       if (err.message?.includes('404')) {
@@ -65,7 +59,6 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
       fetchCustomer(customerId)
     } else {
       setCustomer(null)
-      setLogs([])
     }
   }, [customerId, fetchCustomer])
 
@@ -111,7 +104,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
     <div
       className="fixed inset-0 z-50 flex justify-end"
       style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
       role="dialog"
       aria-modal="true"
       aria-label="고객 상세 정보"
@@ -171,22 +164,22 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
         </div>
 
         {/* 본문 */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-hidden">
           {loading && (
-            <div className="flex items-center justify-center py-16" style={{ color: 'var(--aurora-text-muted)' }} role="status" aria-live="polite">
-              <svg className="animate-spin h-6 w-6 mr-2" viewBox="0 0 24 24" aria-hidden="true">
+            <div className="flex items-center justify-center h-full" style={{ color: 'var(--aurora-text-muted)' }} role="status" aria-live="polite">
+              <svg className="animate-spin h-8 w-8 mr-3" viewBox="0 0 24 24" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              <span>데이터를 불러오는 중...</span>
+              <span className="text-lg font-medium">데이터를 불러오는 중...</span>
             </div>
           )}
           {error && (
-            <div role="alert" aria-live="assertive" className="text-center py-16">
-              <p className="text-sm mb-2" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
+            <div role="alert" aria-live="assertive" className="flex flex-col items-center justify-center h-full p-8 text-center">
+              <p className="text-base font-bold mb-4" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
               <button
                 onClick={() => customerId && fetchCustomer(customerId)}
-                className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+                className="text-sm px-4 py-2 rounded-xl transition-all hover:scale-105 active:scale-95"
                 style={{
                   background: 'var(--aurora-surface-3)',
                   color: 'var(--aurora-text-secondary)',
@@ -203,13 +196,8 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
               customer={customer}
               customerId={customerId}
               isAdmin={isAdmin}
-              logs={logs}
               t={t}
-              onLogAdded={() => {
-                // 캐시 무효화 후 다시 로드
-                invalidateCache(`/api/customers/${customerId}`)
-                fetchCustomer(customerId)
-              }}
+              onClose={onClose}
             />
           )}
         </div>

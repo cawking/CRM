@@ -1,14 +1,19 @@
-# CRM System
+# 🚀 CRM System - Enterprise Customer Management Solution
 
-상담사(Consultant) 배정 및 고객 상담 이력 관리 CRM 시스템입니다.  
-Next.js 16 (App Router) + PostgreSQL + Prisma로 구축되었습니다.
+고급 상담사(Consultant) 배정 및 고객 상담 이력 관리를 위한 엔터프라이즈 CRM 시스템입니다.
+Next.js 16 (App Router), PostgreSQL, Prisma ORM으로 구축된 모던 풀스택 애플리케이션입니다.
+
+## 🎨 디자인 시스템
+- **Aurora Dark Theme**: 세련된 다크 테마와 glassmorphic 효과
+- **GAS CRM UI**: Google Apps Script CRM의 친숙한 인터페이스 패턴
+- **Bootstrap 스타일 컴포넌트**: 2×4 그리드 통계 카드, 드롭다운 필터
 
 ---
 
 ## 🔑 초기 관리자(Admin) 접속 정보
-- **이메일**: `admin@crm.local` (또는 `.env.local`의 `ADMIN_SEED_EMAIL`)
-- **비밀번호**: `Admin1234!` (또는 `.env.local`의 `ADMIN_SEED_PASSWORD`)
-- *최초 관리자 로그인 시 비밀번호 변경 페이지로 강제 이동합니다.*
+- **이메일**: `admin@admin.com` (`.env.local`의 `ADMIN_SEED_EMAIL`)
+- **비밀번호**: `Admin1234!` (`.env.local`의 `ADMIN_SEED_PASSWORD`)
+- *최초 관리자 로그인 시 비밀번호 변경이 요구됩니다.*
 
 ---
 
@@ -144,7 +149,7 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 으로 생성>
 NEXTAUTH_URL=http://<서버_IP_또는_도메인>
 
 # 관리자 초기 계정
-ADMIN_SEED_EMAIL=admin@yourcompany.com
+ADMIN_SEED_EMAIL=admin@admin.com
 ADMIN_SEED_PASSWORD=<초기_패스워드>
 
 # Linkcell 웹훅 시크릿

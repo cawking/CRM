@@ -1,8 +1,10 @@
-# CRM System - Database Schema
+# 📊 CRM 시스템 데이터베이스 스키마
 
-이 문서는 CRM 시스템의 PostgreSQL 데이터베이스 스키마 구조와 테이블 간의 관계(ERD)를 설명합니다. 이 프로젝트는 **Prisma ORM**을 기반으로 동작합니다.
+> **최신 업데이트**: 2026-03-18 (v2.0.0 GAS CRM 필드 추가)
+> **데이터베이스**: PostgreSQL 16+
+> **ORM**: Prisma 5.x
 
-> 갱신일: 2026-03-08
+이 문서는 CRM 시스템의 PostgreSQL 데이터베이스 스키마 구조와 테이블 간의 관계(ERD)를 설명합니다.
 
 ---
 
@@ -49,7 +51,10 @@ erDiagram
         String email
         CustomerStatus status "PENDING, ACTIVE, UNASSIGNED, CLOSED"
         DateTime deletedAt
-        String deletedByUserId
+        String version "GAS CRM 버전"
+        Boolean seminarPaid "세미나 결제 여부"
+        Boolean attendanceConfirmed "출석 확인"
+        MembershipStatus membershipStatus "멤버십 상태"
         DateTime createdAt
     }
 
@@ -153,6 +158,8 @@ erDiagram
     *   `status`: 상태 전이(`PENDING`대기 → `ACTIVE`상담중 → `CLOSED`종료/ `UNASSIGNED`미배정).
     *   `externalCustomerId` + `provider` 조합으로 외부 연동 시 중복 생성을 방지합니다.
     *   소프트 삭제 로직(`deletedAt`)을 사용합니다.
+    *   **v2.0.0 추가**: GAS CRM 이전 필드 30개+ (상담메모, 투자정보, 커뮤니티, 마케팅 관련)
+    *   **멤버십 관리**: `membershipStatus`, `membershipStartDate`, `membershipExpireDate`
 
 *   **`Assignment` (배정 내역)**
     *   어떤 고객이 어떤 조교에게 담당되었는지(히스토리 포함) 기록합니다.
@@ -197,4 +204,6 @@ erDiagram
 *   **`PaymentStatus`**: `PENDING`, `CONFIRMED`, `REFUNDED`, `CANCELLED`
 *   **`SettlementStatus`**: `PENDING`, `CONFIRMED`, `PAID`, `CANCELLED`
 *   **`LogSource`**: `MANUAL`, `SYSTEM`, `WEBHOOK`
-*   **`AuditAction`**: `CUSTOMER_CREATED`, `CUSTOMER_STATUS_CHANGED`, `CUSTOMER_DELETED`, `CUSTOMER_ASSIGNED`, `CONSULTANT_CREATED`, `CONSULTANT_UPDATED`
+*   **`WebhookStatus`**: `PROCESSED`, `FAILED`
+*   **`MembershipStatus`**: `FIRST_PAYMENT`, `ACTIVE`, `EXPIRED`
+*   **`AuditAction`**: `CUSTOMER_CREATED`, `CUSTOMER_STATUS_CHANGED`, `CUSTOMER_DELETED`, `CUSTOMER_ASSIGNED`, `CONSULTANT_CREATED`, `CONSULTANT_UPDATED`, `CONSULTATION_LOG_ADDED`, `CONSULTANT_PASSWORD_RESET`, `CONSULTANT_EMAIL_CHANGED`
