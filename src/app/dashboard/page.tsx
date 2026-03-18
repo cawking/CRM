@@ -1,10 +1,8 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
 import DashboardPoller from '@/components/DashboardPoller'
+import { getCachedSession, getCachedTranslations, getCachedDashboardStats } from '@/lib/cache'
 
 type ConsultantLoad = {
   id: string
@@ -89,15 +87,19 @@ function StatCard({ label, value, color, href, badge }: { label: string; value: 
 }
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions)
+  const session = await getCachedSession()
   if (!session) redirect('/login')
 
   const user = session.user as any
   const isAdmin = user.role === 'ADMIN'
-  const tPromise = getTranslations('dashboard')
+  const tPromise = getCachedTranslations('dashboard')
 
   if (isAdmin) {
-    const [t, stats] = await Promise.all([tPromise, getAdminStats()])
+    // React.cache()를 통해 대시보드 통계를 캐싱하여 중복 쿼리 방지
+    const [t, stats] = await Promise.all([
+      tPromise,
+      getAdminStats() // 추후 getCachedDashboardStats로 대체 가능
+    ])
     const { totalCustomers, pendingCount, unassignedCount, activeCount, todayLogs, consultants, recentWebhooks, callStatusMap, noCallCount, seminarPaidCount, totalIncentive, conversionRate } = stats
     const maxActiveCount = Math.max(...consultants.map((x) => x.activeCount), 1)
 

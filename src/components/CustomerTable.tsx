@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useMemo } from 'react'
-import CustomerDetailModal from '@/components/CustomerDetailModal'
+// Vercel Best Practice: bundle-dynamic-imports - 큰 컴포넌트는 동적 로드
+import DynamicCustomerDetailModal from '@/components/DynamicCustomerDetailModal'
 
 type Customer = {
   id: string
@@ -171,13 +172,30 @@ export default function CustomerTable({
     return <div className="text-center py-16 text-lg" style={{ color: 'var(--aurora-text-muted)' }}>{t.noCustomers ?? '데이터가 없습니다.'}</div>
   }
 
+  const getSortAriaLabel = (column: string) => {
+    if (sort.column !== column) return `${column} 정렬 가능`
+    if (sort.order === 'asc') return `${column} 오름차순 정렬 중`
+    if (sort.order === 'desc') return `${column} 내림차순 정렬 중`
+    return `${column} 빈 값 우선 정렬 중`
+  }
+
+  const getSortAriaSort = (column: string): 'none' | 'ascending' | 'descending' | undefined => {
+    if (sort.column !== column) return 'none'
+    if (sort.order === 'asc' || sort.order === 'asc_empty') return 'ascending'
+    if (sort.order === 'desc') return 'descending'
+    return 'none'
+  }
+
   return (
     <>
     <div className="glass-card overflow-hidden">
-      <div className="overflow-x-auto" style={{ maxHeight: '65vh' }}>
-        <table className="w-full text-sm text-center">
+      <div className="overflow-x-auto" style={{ maxHeight: '65vh' }} role="region" aria-label="고객 목록">
+        <table className="w-full text-sm text-center" role="table" aria-label="고객 정보 테이블">
+          <caption className="sr-only">
+            고객 목록 테이블. 각 열 헤더를 클릭하여 정렬할 수 있습니다.
+          </caption>
           <thead className="sticky top-0 z-10" style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border-strong)' }}>
-            <tr>
+            <tr role="row">
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -188,9 +206,15 @@ export default function CustomerTable({
                   style={{ color: 'var(--aurora-text-secondary)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                   onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+                  role="columnheader"
+                  aria-sort={getSortAriaSort(col.key)}
+                  aria-label={getSortAriaLabel(col.key)}
                   title={`${col.label} 정렬`}
                 >
-                  {col.label}{sortIcon(col.key)}
+                  <span className="flex items-center justify-center gap-1">
+                    {col.label}
+                    <span aria-hidden="true">{sortIcon(col.key)}</span>
+                  </span>
                 </th>
               ))}
             </tr>
@@ -295,7 +319,7 @@ export default function CustomerTable({
       </div>
     </div>
     {detailTranslations && (
-      <CustomerDetailModal
+      <DynamicCustomerDetailModal
         customerId={selectedCustomerId}
         isAdmin={isAdmin}
         detailTranslations={detailTranslations}

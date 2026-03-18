@@ -1,11 +1,13 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
-import AddCustomerModal from '@/components/AddCustomerModal'
+import DynamicAddCustomerModal from '@/components/DynamicAddCustomerModal'
 import CustomerTable from '@/components/CustomerTable'
 import CustomerSearchFilter from '@/components/CustomerSearchFilter'
+import {
+  getCachedSession,
+  getCachedTranslations,
+  getCachedCustomerCount,
+} from '@/lib/cache'
 
 type SearchParams = { status?: string; page?: string; q?: string; callStatus?: string; seminarPaid?: string; consultAvailDate?: string; consultAvailTime?: string }
 
@@ -14,13 +16,14 @@ export default async function CustomersPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const [session, resolvedParams] = await Promise.all([
-    getServerSession(authOptions),
-    searchParams,
-  ])
-  const tPromise = getTranslations('customers')
-  const tDPromise = getTranslations('customerDetail')
-  const user = session?.user as any
+  // Vercel Best Practice: async-parallel + React.cache() - 캐싱과 병렬 처리 결합
+  const sessionPromise = getCachedSession()
+  const paramsPromise = searchParams
+  const tPromise = getCachedTranslations('customers')
+  const tDPromise = getCachedTranslations('customerDetail')
+
+  // 파라미터 먼저 resolve (where 조건 구성에 필요)
+  const resolvedParams = await paramsPromise
   const status = resolvedParams.status
   const callStatus = resolvedParams.callStatus
   const seminarPaid = resolvedParams.seminarPaid
@@ -30,6 +33,7 @@ export default async function CustomersPage({
   const page = parseInt(resolvedParams.page ?? '1', 10)
   const limit = 50
 
+  // where 조건 구성
   const where: any = {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -56,17 +60,37 @@ export default async function CustomersPage({
     ]
   }
 
+  // 세션을 기다려서 role 확인
+  const session = await sessionPromise
+  const user = session?.user as any
+
   if (user?.role === 'CONSULTANT') {
     where.assignments = { some: { consultantId: user.id, activeTo: null } }
   }
 
+  // 데이터베이스 쿼리 병렬 실행
+  const customersPromise = prisma.customer.findMany({
+    where,
+    skip: (page - 1) * limit,
+    take: limit,
+    orderBy: { createdAt: 'desc' },
+    include: {
+      assignments: {
+        where: { activeTo: null },
+        include: { consultant: { select: { name: true } } },
+        take: 1
+      }
+    },
+  })
+  // React.cache()를 사용하여 중복 카운트 쿼리 방지
+  const totalPromise = getCachedCustomerCount(where)
+
+  // 모든 Promise를 병렬로 기다림
   const [t, tD, customers, total] = await Promise.all([
-    tPromise, tDPromise,
-    prisma.customer.findMany({
-      where, skip: (page - 1) * limit, take: limit, orderBy: { createdAt: 'desc' },
-      include: { assignments: { where: { activeTo: null }, include: { consultant: { select: { name: true } } }, take: 1 } },
-    }),
-    prisma.customer.count({ where }),
+    tPromise,
+    tDPromise,
+    customersPromise,
+    totalPromise,
   ])
 
   const totalPages = Math.ceil(total / limit)
@@ -146,7 +170,7 @@ export default async function CustomersPage({
         <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
         <div className="flex items-center gap-3">
           <span className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('total', { count: total })}</span>
-          {isAdmin && <AddCustomerModal />}
+          {isAdmin && <DynamicAddCustomerModal />}
         </div>
       </div>
 

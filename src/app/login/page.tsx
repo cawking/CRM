@@ -4,21 +4,48 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { validateEmail } from '@/lib/sanitization'
 
 export default function LoginPage() {
   const router = useRouter()
   const t = useTranslations('auth')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
-    setLoading(true)
+    setEmailError(null)
+    setPasswordError(null)
 
     const form = e.currentTarget
-    const email = (form.elements.namedItem('email') as HTMLInputElement).value
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim()
     const password = (form.elements.namedItem('password') as HTMLInputElement).value
+
+    // 클라이언트 측 검증
+    let hasError = false
+
+    if (!email) {
+      setEmailError('이메일을 입력해주세요.')
+      hasError = true
+    } else if (!validateEmail(email)) {
+      setEmailError('올바른 이메일 형식이 아닙니다.')
+      hasError = true
+    }
+
+    if (!password) {
+      setPasswordError('비밀번호를 입력해주세요.')
+      hasError = true
+    } else if (password.length < 4) {
+      setPasswordError('비밀번호는 4자 이상이어야 합니다.')
+      hasError = true
+    }
+
+    if (hasError) return
+
+    setLoading(true)
 
     const result = await signIn('credentials', {
       email,
@@ -52,7 +79,8 @@ export default function LoginPage() {
           <div className="mb-10 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-6 relative" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }}>
               <div className="absolute inset-0 rounded-2xl" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(45, 212, 191, 0.2))', padding: '1px', mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)', maskComposite: 'exclude', WebkitMaskComposite: 'xor' as any }} />
-              <svg className="w-8 h-8" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <svg className="w-8 h-8" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-labelledby="login-icon-title">
+                <title id="login-icon-title">사용자 로그인 아이콘</title>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
@@ -63,7 +91,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-2" style={{ color: 'var(--aurora-text-secondary)' }}>
-                {t('email')}
+                {t('email')} <span aria-label="필수 항목" style={{ color: 'var(--aurora-rose)' }}>*</span>
               </label>
               <input
                 id="email"
@@ -71,20 +99,29 @@ export default function LoginPage() {
                 type="email"
                 required
                 autoComplete="email"
+                aria-required="true"
+                aria-invalid={emailError ? 'true' : 'false'}
+                aria-describedby={emailError ? 'email-error' : undefined}
                 className="w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none focus:ring-2"
                 style={{
                   background: 'var(--aurora-surface-3)',
-                  border: '1px solid var(--aurora-border)',
+                  border: emailError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
                   color: 'var(--aurora-text)',
                   '--tw-ring-color': 'var(--aurora-primary)',
                 } as any}
                 placeholder={t('emailPlaceholder')}
+                onChange={() => setEmailError(null)}
               />
+              {emailError && (
+                <p id="email-error" role="alert" className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>
+                  {emailError}
+                </p>
+              )}
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium mb-2" style={{ color: 'var(--aurora-text-secondary)' }}>
-                {t('password')}
+                {t('password')} <span aria-label="필수 항목" style={{ color: 'var(--aurora-rose)' }}>*</span>
               </label>
               <input
                 id="password"
@@ -92,21 +129,30 @@ export default function LoginPage() {
                 type="password"
                 required
                 autoComplete="current-password"
+                aria-required="true"
+                aria-invalid={passwordError ? 'true' : 'false'}
+                aria-describedby={passwordError ? 'password-error' : undefined}
                 className="w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none focus:ring-2"
                 style={{
                   background: 'var(--aurora-surface-3)',
-                  border: '1px solid var(--aurora-border)',
+                  border: passwordError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
                   color: 'var(--aurora-text)',
                   '--tw-ring-color': 'var(--aurora-primary)',
                 } as any}
                 placeholder="••••••••"
+                onChange={() => setPasswordError(null)}
               />
+              {passwordError && (
+                <p id="password-error" role="alert" className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>
+                  {passwordError}
+                </p>
+              )}
             </div>
 
             {error && (
-              <p className="error-message text-sm rounded-xl px-4 py-3 animate-fade-in" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251, 113, 133, 0.2)' }}>
-                {error}
-              </p>
+              <div role="alert" className="error-message text-sm rounded-xl px-4 py-3 animate-fade-in" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251, 113, 133, 0.2)' }}>
+                <p>{error}</p>
+              </div>
             )}
 
             <button

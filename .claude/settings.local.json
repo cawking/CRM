@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(if [ -f \"next.config.js\" ])",
+      "Bash(then cat next.config.js)",
+      "Bash(elif [ -f \"next.config.mjs\" ])",
+      "Bash(then cat next.config.mjs)",
+      "Bash(elif [ -f \"next.config.ts\" ])",
+      "Bash(then cat next.config.ts)",
+      "Bash(else echo \"No next.config file found\")",
+      "Bash(fi)",
+      "Bash(npm install swr)",
+      "Bash(npm install swr --legacy-peer-deps)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
