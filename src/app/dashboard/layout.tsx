@@ -13,6 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const user = session.user as any
   const isAdmin = user.role === 'ADMIN'
+
   const t = await getTranslations('nav')
   const r = await getTranslations('roles')
   const locale = await getLocale()

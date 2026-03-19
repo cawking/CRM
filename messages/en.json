@@ -95,6 +95,20 @@
       "UNASSIGNED": "Unassigned",
       "CLOSED": "Closed"
     },
+    "stats": {
+      "totalCustomers": "Total Customers (Reset Filter)",
+      "seminarPaid": "Seminar Paid",
+      "conversionRate": "Conversion Rate",
+      "totalIncentive": "Total Incentive (Click)",
+      "myIncentive": "My Incentive (Click)",
+      "waitingUncontacted": "Waiting (Uncontacted)",
+      "recallAbsent": "Recall / Absent",
+      "consultingSuccess": "Consulting (Success)",
+      "rejectDisconnected": "Reject / Disconnected",
+      "personUnit": "",
+      "currencyUnit": " KRW",
+      "percentUnit": "%"
+    },
     "table": {
       "createdAt": "Registered",
       "name": "Name",

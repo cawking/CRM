@@ -699,33 +699,35 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
       </div></div>
 
       {/* 고정 하단: 확인 및 저장 버튼 */}
-      <div className="p-4 px-6 border-t shrink-0 flex items-center justify-end gap-3" 
+      <div className="p-4 px-6 border-t shrink-0 flex items-center justify-end gap-3"
            style={{ background: 'var(--aurora-surface-3)', borderColor: 'var(--aurora-border)' }}>
-        
+
         {saveMsg && (
           <span className="text-xs font-bold animate-pulse mr-auto" style={{ color: 'var(--aurora-rose)' }}>
             {saveMsg}
           </span>
         )}
 
-        <button
-          onClick={onClose}
-          disabled={saving}
-          className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-opacity-80 active:scale-95 disabled:opacity-50"
-          style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
-        >
-          {t.confirmCancel ?? '닫기'}
-        </button>
+        {!showConfirm && (
+          <button
+            onClick={onClose}
+            disabled={saving}
+            className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-opacity-80 active:scale-95 disabled:opacity-50"
+            style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
+          >
+            {t.confirmCancel ?? '닫기'}
+          </button>
+        )}
 
         {showConfirm ? (
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowConfirm(false)}
               disabled={saving}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-              style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-rose)' }}
+              className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-opacity-80 active:scale-95"
+              style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
             >
-              취소
+              {t.confirmCancel ?? '취소'}
             </button>
             <button
               onClick={handleSave}

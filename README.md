@@ -7,11 +7,12 @@ Next.js 16 (App Router), PostgreSQL, Prisma ORM으로 구축된 모던 풀스택
 - **Aurora Dark Theme**: 세련된 다크 테마와 glassmorphic 효과
 - **GAS CRM UI**: Google Apps Script CRM의 친숙한 인터페이스 패턴
 - **Bootstrap 스타일 컴포넌트**: 2×4 그리드 통계 카드, 드롭다운 필터
+- **한국어 최적화 타이포그래피**: SUIT & Pretendard 가변 폰트 시스템
 
 ---
 
 ## 🔑 초기 관리자(Admin) 접속 정보
-- **이메일**: `admin@admin.com` (`.env.local`의 `ADMIN_SEED_EMAIL`)
+- **이메일**: `admin@admin` (`.env.local`의 `ADMIN_SEED_EMAIL`)
 - **비밀번호**: `Admin1234!` (`.env.local`의 `ADMIN_SEED_PASSWORD`)
 - *최초 관리자 로그인 시 비밀번호 변경이 요구됩니다.*
 

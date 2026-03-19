@@ -257,7 +257,8 @@ export default function CustomerTable({
                     }
                   }}
                   tabIndex={0}
-                  role="link"
+                  role="row"
+                  aria-label={`${c.name} 고객 정보`}
                   className="customer-card cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
                   style={{
                     borderBottom: idx < sorted.length - 1 ? '1px solid var(--aurora-border)' : 'none',

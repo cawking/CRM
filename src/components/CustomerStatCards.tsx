@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 type Props = {
   statTotal: number
@@ -26,78 +27,79 @@ export default function CustomerStatCards({
 }: Props) {
   const router = useRouter()
   const [showIncentive, setShowIncentive] = useState(false)
+  const t = useTranslations()
 
   const conversionRate = statTotal > 0 ? Math.round((statSeminarPaid / statTotal) * 100) : 0
 
   // GAS CRM 색상 팔레트 (Bootstrap 5.3)
   const cards = [
     {
-      label: '총 고객 (필터초기화)',
+      label: t('stats.totalCustomers'),
       value: statTotal.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#FFC107',
       textColor: '#FFD700',
       onClick: () => router.push('/dashboard/customers'),
       clickable: true,
     },
     {
-      label: '세미나 결제',
+      label: t('stats.seminarPaid'),
       value: statSeminarPaid.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#198754',
       textColor: '#198754',
       onClick: () => router.push('/dashboard/customers?seminarPaid=true'),
       clickable: true,
     },
     {
-      label: '결제 전환율',
+      label: t('stats.conversionRate'),
       value: `${conversionRate}`,
-      suffix: '%',
+      suffix: t('stats.percentUnit'),
       borderColor: '#ffc107',
       textColor: '#ffc107',
       onClick: undefined,
       clickable: false,
     },
     {
-      label: isAdmin ? '총 지급 인센티브 (클릭)' : '내 인센티브 (클릭)',
+      label: isAdmin ? t('stats.totalIncentive') : t('stats.myIncentive'),
       value: showIncentive ? incentiveAmount.toLocaleString() : '****',
-      suffix: showIncentive ? '원' : '',
+      suffix: showIncentive ? t('stats.currencyUnit') : '',
       borderColor: '#0dcaf0',
       textColor: '#0dcaf0',
       onClick: () => setShowIncentive((v) => !v),
       clickable: true,
     },
     {
-      label: '대기중 (미컨택)',
+      label: t('stats.waitingUncontacted'),
       value: statPending.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#6c757d',
       textColor: '#6c757d',
       onClick: () => router.push('/dashboard/customers?callStatus=__none__'),
       clickable: true,
     },
     {
-      label: '재통화 / 부재',
+      label: t('stats.recallAbsent'),
       value: statRecallAbsent.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#0d6efd',
       textColor: '#0d6efd',
       onClick: () => router.push('/dashboard/customers?callStatusGroup=recall_absent'),
       clickable: true,
     },
     {
-      label: '상담중 (성공)',
+      label: t('stats.consultingSuccess'),
       value: statSuccess.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#20c997',
       textColor: '#198754',
       onClick: () => router.push('/dashboard/customers?callStatus=%EC%84%B1%EA%B3%B5(3%EB%B6%84+%EC%9D%B4%EC%83%81)'),
       clickable: true,
     },
     {
-      label: '거절 / 결번',
+      label: t('stats.rejectDisconnected'),
       value: statRejectDca.toLocaleString(),
-      suffix: '명',
+      suffix: t('stats.personUnit'),
       borderColor: '#dc3545',
       textColor: '#dc3545',
       onClick: () => router.push('/dashboard/customers?callStatusGroup=reject_dca'),

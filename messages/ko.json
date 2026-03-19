@@ -95,6 +95,20 @@
       "UNASSIGNED": "미배정",
       "CLOSED": "종료"
     },
+    "stats": {
+      "totalCustomers": "총 고객 (필터초기화)",
+      "seminarPaid": "세미나 결제",
+      "conversionRate": "결제 전환율",
+      "totalIncentive": "총 지급 인센티브 (클릭)",
+      "myIncentive": "내 인센티브 (클릭)",
+      "waitingUncontacted": "대기중 (미컨택)",
+      "recallAbsent": "재통화 / 부재",
+      "consultingSuccess": "상담중 (성공)",
+      "rejectDisconnected": "거절 / 결번",
+      "personUnit": "명",
+      "currencyUnit": "원",
+      "percentUnit": "%"
+    },
     "table": {
       "createdAt": "등록일",
       "name": "고객명",

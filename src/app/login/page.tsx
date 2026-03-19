@@ -99,6 +99,7 @@ export default function LoginPage() {
                 type="email"
                 required
                 autoComplete="email"
+                spellCheck={false}
                 aria-required="true"
                 aria-invalid={emailError ? 'true' : 'false'}
                 aria-describedby={emailError ? 'email-error' : undefined}

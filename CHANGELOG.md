@@ -4,12 +4,23 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
-## [Unreleased]
+## [2.1.0] - 2026-03-19
 
 ### 🚀 추가됨
 - Web Interface Guidelines 전체 적용
 - Vercel React Best Practices 최적화
 - Frontend Design 스킬 적용으로 UI/UX 개선
+- Pretendard 프리미엄 한국어 디스플레이 폰트 추가
+
+### 🔧 최적화
+- Promise.all() 병렬 처리 패턴 확대 적용
+- React.cache() 서버 사이드 캐싱 강화
+- 동적 임포트로 번들 사이즈 최적화
+
+### 📝 문서화
+- DB_SCHEMA.md 현행화 (v2.0.0 필드 추가)
+- CLAUDE.md 구조 개선 및 API 명세 추가
+- README.md 타이포그래피 시스템 문서화
 
 ## [2.0.0] - 2026-03-18
 
