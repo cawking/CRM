@@ -64,13 +64,31 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
   const [showMemoHistory, setShowMemoHistory] = useState(false)
   const memoHistoryFetched = useRef(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const [consultants, setConsultants] = useState<Array<{ id: string; name: string; email: string }>>([])
+  const [selectedConsultantId, setSelectedConsultantId] = useState<string>(customer._consultantId ?? '')
+  const [showConsultantModal, setShowConsultantModal] = useState(false)
+  const [consultantSearchTerm, setConsultantSearchTerm] = useState('')
+
+  // 조교 목록 로드
+  useEffect(() => {
+    if (isAdmin) {
+      fetch('/api/consultants')
+        .then((r) => r.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setConsultants(data.filter((c: any) => c.isActive))
+          }
+        })
+        .catch(() => {})
+    }
+  }, [isAdmin])
 
   useEffect(() => {
     if (activeTab === 0 && !memoHistoryFetched.current) {
       memoHistoryFetched.current = true
       fetch(`/api/customers/${customerId}/logs`)
         .then((r) => r.json())
-        .then((data) => { 
+        .then((data) => {
           if (Array.isArray(data)) {
             const logs = [...data]
             if (customer.consultMemo) {
@@ -82,7 +100,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               })
             }
             setMemoHistory(logs)
-          } 
+          }
         })
         .catch(() => {})
     }
@@ -98,6 +116,44 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
     if (digits.length <= 8) return `${digits.slice(0, 4)}-${digits.slice(4)}`
     return `${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8)}`
   }
+
+  async function handleConsultantChange(newConsultantId: string) {
+    if (!isAdmin || !newConsultantId) return
+
+    setSaving(true)
+    setShowConsultantModal(false)
+    setConsultantSearchTerm('')
+
+    try {
+      const res = await fetch(`/api/customers/${customerId}/assign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consultantId: newConsultantId }),
+      })
+
+      if (res.ok) {
+        setSelectedConsultantId(newConsultantId)
+        setSaveMsg('담당조교가 변경되었습니다.')
+        setTimeout(() => setSaveMsg(null), 3000)
+        router.refresh()
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setSaveMsg(data.error ?? '담당조교 변경 실패')
+      }
+    } catch (err) {
+      setSaveMsg('담당조교 변경 중 오류 발생')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const filteredConsultants = consultants.filter((c) => {
+    const searchLower = consultantSearchTerm.toLowerCase()
+    return (
+      c.name.toLowerCase().includes(searchLower) ||
+      c.email.toLowerCase().includes(searchLower)
+    )
+  })
 
   function getChangedFields(): { field: string; from: any; to: any }[] {
     const changes: { field: string; from: any; to: any }[] = []
@@ -215,14 +271,23 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
 
   return (
     <div className="flex flex-col h-full bg-inherit overflow-hidden">
-      {/* 고정 상단: 기본 정보 및 탭 헤더 */}
+      {/* 고정 상단: 제목, 기본 정보 및 탭 헤더 */}
       <div className="px-6 pt-5 shrink-0" style={{ background: 'var(--aurora-surface-1)' }}>
         {/* 기본 정보 */}
         <div className="p-4 mb-4 rounded-xl shadow-sm border" style={{ background: 'var(--aurora-surface-3)', borderColor: 'var(--aurora-border)' }}>
-          <h6 className="font-bold text-sm mb-3" style={{ color: 'var(--aurora-primary)' }}>
-            {isAdmin ? '🔒 기본 정보 (관리자 수정 가능)' : '🔒 기본 정보 (관리자만 수정 가능)'}
-          </h6>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 items-center">
+          <div className="flex items-center gap-4 mb-3">
+            <h2 className="text-lg font-bold" style={{ color: 'var(--aurora-primary)' }}>
+              📝 고객 상세 정보
+            </h2>
+            <h6 className="font-bold text-sm" style={{ color: 'var(--aurora-primary)' }}>
+              {isAdmin ? '🔒 기본 정보 (관리자 수정 가능)' : '🔒 기본 정보 (관리자만 수정 가능)'}
+            </h6>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-3 items-center">
+            <div className="col-span-1">
+              <label className={labelCls} style={labelStyle}>고객 ID</label>
+              <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={readonlyStyle} value={customerId.substring(0, 8)} readOnly />
+            </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldVersion ?? '버전'}</label>
               <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.version ?? ''} readOnly={!isAdmin} onChange={(e) => set('version', e.target.value)} />
@@ -261,7 +326,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 {MEMBERSHIP_OPTIONS.map((o) => <option key={o} value={o}>{o ? (MEMBERSHIP_MAP[o] || o) : selectPlaceholder}</option>)}
               </select>
             </div>
-            <div className="col-span-1">
+            <div className="col-span-2 md:col-span-1">
               <label className={labelCls} style={{ color: 'var(--aurora-rose)' }}>
                 {t.fieldMembershipExpireDate ?? '멤버십 만료일'}
               </label>
@@ -323,11 +388,10 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailTime ?? '상담가능시간'}</label>
-                <select 
-                  className={inputCls} 
-                  style={!form.consultAvailDate ? readonlyStyle : inputStyle} 
-                  value={form.consultAvailTime ?? ''} 
-                  disabled={!form.consultAvailDate}
+                <select
+                  className={inputCls}
+                  style={inputStyle}
+                  value={form.consultAvailTime ?? ''}
                   onChange={(e) => set('consultAvailTime', e.target.value || null)}
                 >
                   {CONSULT_TIME_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
@@ -366,7 +430,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               </div>
               <div className="md:col-span-6">
                 <label className={labelCls} style={{ color: 'var(--aurora-emerald)' }}>{t.fieldMembershipStartDate ?? '멤버십 가입일'}</label>
-                <input type="date" className={inputCls} style={inputStyle} value={form.membershipStartDate ? new Date(form.membershipStartDate).toISOString().split('T')[0] : ''} onChange={(e) => set('membershipStartDate', e.target.value || null)} />
+                <input type="date" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipStartDate ? new Date(form.membershipStartDate).toISOString().split('T')[0] : ''} readOnly={!isAdmin} onChange={(e) => set('membershipStartDate', e.target.value || null)} />
               </div>
 
               <div className="md:col-span-12 mt-2 mb-1"><hr style={{ borderTop: '2px dashed var(--aurora-border)' }} /></div>
@@ -535,44 +599,44 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldExchangeJoined ?? '거래소 가입'}</label>
-                <select className={inputCls} style={inputStyle} value={form.exchangeJoined ?? ''} onChange={(e) => set('exchangeJoined', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.exchangeJoined ?? ''} disabled={!isAdmin} onChange={(e) => set('exchangeJoined', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldDepositStatus ?? '입금여부'}</label>
-                <select className={inputCls} style={inputStyle} value={form.depositStatus ?? ''} onChange={(e) => set('depositStatus', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.depositStatus ?? ''} disabled={!isAdmin} onChange={(e) => set('depositStatus', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldLectureAccess ?? '강의개방 여부'}</label>
-                <select className={inputCls} style={inputStyle} value={form.lectureAccess ?? ''} onChange={(e) => set('lectureAccess', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.lectureAccess ?? ''} disabled={!isAdmin} onChange={(e) => set('lectureAccess', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option><option value="1주차">1주차</option><option value="2주차 완료">2주차 완료</option>
                 </select>
               </div>
-              
+
               <div className="md:col-span-3">
                 <label className={labelCls} style={labelStyle}>{t.fieldAlumniJoined ?? '동문회 가입'}</label>
-                <select className={inputCls} style={inputStyle} value={form.alumniJoined ?? ''} onChange={(e) => set('alumniJoined', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.alumniJoined ?? ''} disabled={!isAdmin} onChange={(e) => set('alumniJoined', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
               <div className="md:col-span-3">
                 <label className={labelCls} style={labelStyle}>{t.fieldClubAssigned ?? '동아리편성'}</label>
-                <select className={inputCls} style={inputStyle} value={form.clubAssigned ?? ''} onChange={(e) => set('clubAssigned', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.clubAssigned ?? ''} disabled={!isAdmin} onChange={(e) => set('clubAssigned', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
               <div className="md:col-span-3">
                 <label className={labelCls} style={labelStyle}>{t.fieldDiscordAuthorized ?? '디스코드 권한'}</label>
-                <select className={inputCls} style={inputStyle} value={form.discordAuthorized ?? ''} onChange={(e) => set('discordAuthorized', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.discordAuthorized ?? ''} disabled={!isAdmin} onChange={(e) => set('discordAuthorized', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
               <div className="md:col-span-3">
                 <label className={labelCls} style={labelStyle}>{t.fieldCafeUpgraded ?? '카페 등업'}</label>
-                <select className={inputCls} style={inputStyle} value={form.cafeUpgraded ?? ''} onChange={(e) => set('cafeUpgraded', e.target.value || null)}>
+                <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.cafeUpgraded ?? ''} disabled={!isAdmin} onChange={(e) => set('cafeUpgraded', e.target.value || null)}>
                   <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
                 </select>
               </div>
@@ -622,16 +686,26 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className={labelCls} style={{ color: 'var(--aurora-primary)', fontWeight: 'bold' }}>
-                  📢 {t.fieldAdminMemo ?? '관리자 메모 (관리자 전용)'} {!isAdmin && <span className="text-xs font-normal" style={{ color: 'var(--aurora-text-muted)' }}>{t.adminOnlyField ?? '(관리자 전용)'}</span>}
+                <label className={labelCls} style={{ color: isAdmin ? 'var(--aurora-primary)' : 'var(--aurora-text-muted)', fontWeight: 'bold' }}>
+                  📢 {t.fieldAdminMemo ?? '관리자 메모 (관리자 전용)'} {!isAdmin && <span className="text-xs font-normal" style={{ color: 'var(--aurora-rose)' }}>{t.adminOnlyField ?? '(읽기 전용 - 관리자만 수정 가능)'}</span>}
                 </label>
                 <textarea
-                  className={`${inputCls} min-h-[100px] font-medium`}
-                  style={{ ...inputStyle, background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.3)', border: '1px solid currentColor' }}
+                  className={`${inputCls} min-h-[100px] ${!isAdmin ? 'cursor-not-allowed' : ''} ${isAdmin ? 'font-medium' : ''}`}
+                  style={{
+                    ...inputStyle,
+                    background: isAdmin ? 'rgba(99,102,241,0.08)' : 'rgba(156,163,175,0.1)',
+                    borderColor: isAdmin ? 'rgba(99,102,241,0.3)' : 'rgba(156,163,175,0.3)',
+                    border: '1px solid currentColor',
+                    opacity: isAdmin ? 1 : 0.7,
+                    color: isAdmin ? 'inherit' : 'var(--aurora-text-muted)'
+                  }}
                   value={form.adminMemo ?? ''}
                   readOnly={!isAdmin}
-                  onChange={(e) => set('adminMemo', e.target.value)}
+                  disabled={!isAdmin}
+                  onChange={(e) => isAdmin && set('adminMemo', e.target.value)}
                   rows={4}
+                  placeholder={isAdmin ? '관리자 메모 입력...' : '관리자만 수정 가능합니다'}
+                  title={!isAdmin ? '이 필드는 관리자만 수정할 수 있습니다' : ''}
                 />
               </div>
               <div>
@@ -661,28 +735,55 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={{ color: 'var(--aurora-primary)', fontWeight: 'bold' }}>{t.fieldConsultant ?? '담당조교'}</label>
-                <input type="text" className={inputCls} style={readonlyStyle} value={customer._consultantName ?? ''} readOnly />
+                {isAdmin ? (
+                  <div className="flex gap-2">
+                    <select
+                      className={inputCls}
+                      style={inputStyle}
+                      value={selectedConsultantId}
+                      onChange={(e) => handleConsultantChange(e.target.value)}
+                      disabled={saving}
+                    >
+                      <option value="">미배정</option>
+                      {consultants.slice(0, 10).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.email})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setShowConsultantModal(true)}
+                      className="px-3 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap"
+                      style={{ background: 'var(--aurora-primary)', color: '#fff' }}
+                    >
+                      🔍 검색
+                    </button>
+                  </div>
+                ) : (
+                  <input type="text" className={inputCls} style={readonlyStyle} value={customer._consultantName ?? ''} readOnly />
+                )}
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldUtmSource ?? 'UTM 소스'}</label>
-                <input type="text" className={inputCls} style={inputStyle} value={form.utmSource ?? ''} onChange={(e) => set('utmSource', e.target.value)} />
+                <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.utmSource ?? ''} readOnly={!isAdmin} onChange={(e) => set('utmSource', e.target.value)} />
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldAcquisitionChannel ?? '유입경로'}</label>
-                <input type="text" className={inputCls} style={inputStyle} value={form.acquisitionChannel ?? ''} onChange={(e) => set('acquisitionChannel', e.target.value)} />
+                <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.acquisitionChannel ?? ''} readOnly={!isAdmin} onChange={(e) => set('acquisitionChannel', e.target.value)} />
               </div>
 
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldMarketingConsent ?? '마케팅동의'}</label>
-                <input type="text" className={inputCls} style={inputStyle} value={form.marketingConsent ?? ''} onChange={(e) => set('marketingConsent', e.target.value)} />
+                <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.marketingConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('marketingConsent', e.target.value)} />
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldTermsConsent ?? '이용약관동의'}</label>
-                <input type="text" className={inputCls} style={inputStyle} value={form.termsConsent ?? ''} onChange={(e) => set('termsConsent', e.target.value)} />
+                <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.termsConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('termsConsent', e.target.value)} />
               </div>
               <div className="md:col-span-4">
                 <label className={labelCls} style={labelStyle}>{t.fieldPrivacyConsent ?? '개인정보동의'}</label>
-                <input type="text" className={inputCls} style={inputStyle} value={form.privacyConsent ?? ''} onChange={(e) => set('privacyConsent', e.target.value)} />
+                <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.privacyConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('privacyConsent', e.target.value)} />
               </div>
               
               <div className="md:col-span-12">
@@ -776,6 +877,107 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 조교 검색 모달 */}
+      {showConsultantModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center"
+          style={{ background: 'rgba(0, 0, 0, 0.7)', backdropFilter: 'blur(4px)' }}
+          onClick={() => {
+            setShowConsultantModal(false)
+            setConsultantSearchTerm('')
+          }}
+        >
+          <div
+            className="glass-card p-6 rounded-2xl border shadow-2xl w-full max-w-2xl mx-4"
+            style={{ background: 'var(--aurora-surface-1)', borderColor: 'var(--aurora-primary)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4 border-b pb-3" style={{ borderColor: 'var(--aurora-border)' }}>
+              <h3 className="text-lg font-bold" style={{ color: 'var(--aurora-primary)' }}>
+                🔍 담당조교 검색 및 선택
+              </h3>
+              <button
+                onClick={() => {
+                  setShowConsultantModal(false)
+                  setConsultantSearchTerm('')
+                }}
+                className="text-xl w-8 h-8 rounded-full font-bold hover:bg-opacity-50 transition-colors"
+                style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-text)' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* 검색 입력 */}
+            <div className="mb-4">
+              <input
+                type="text"
+                placeholder="조교 이름 또는 이메일로 검색..."
+                className="w-full px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2"
+                style={{
+                  background: 'var(--aurora-surface-3)',
+                  border: '1px solid var(--aurora-border-strong)',
+                  color: 'var(--aurora-text)',
+                  '--tw-ring-color': 'var(--aurora-primary)',
+                } as any}
+                value={consultantSearchTerm}
+                onChange={(e) => setConsultantSearchTerm(e.target.value)}
+                autoFocus
+              />
+            </div>
+
+            {/* 조교 목록 */}
+            <div className="max-h-[400px] overflow-y-auto space-y-2">
+              {filteredConsultants.length > 0 ? (
+                filteredConsultants.map((consultant) => (
+                  <button
+                    key={consultant.id}
+                    onClick={() => handleConsultantChange(consultant.id)}
+                    className="w-full p-3 rounded-lg text-left transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    style={{
+                      background: selectedConsultantId === consultant.id ? 'var(--aurora-primary-glow)' : 'var(--aurora-surface-3)',
+                      border: selectedConsultantId === consultant.id ? '2px solid var(--aurora-primary)' : '1px solid var(--aurora-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-bold text-sm" style={{ color: selectedConsultantId === consultant.id ? 'var(--aurora-primary)' : 'var(--aurora-text)' }}>
+                          {consultant.name}
+                        </div>
+                        <div className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                          {consultant.email}
+                        </div>
+                      </div>
+                      {selectedConsultantId === consultant.id && (
+                        <span className="text-xl">✓</span>
+                      )}
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <div className="text-center py-8 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {consultantSearchTerm ? '검색 결과가 없습니다.' : '조교 목록이 없습니다.'}
+                </div>
+              )}
+            </div>
+
+            {/* 하단 버튼 */}
+            <div className="mt-4 pt-3 border-t flex justify-end" style={{ borderColor: 'var(--aurora-border)' }}>
+              <button
+                onClick={() => {
+                  setShowConsultantModal(false)
+                  setConsultantSearchTerm('')
+                }}
+                className="px-6 py-2 rounded-lg text-sm font-bold transition-colors"
+                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
+              >
+                닫기
+              </button>
             </div>
           </div>
         </div>

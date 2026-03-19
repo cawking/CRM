@@ -18,7 +18,7 @@ export async function PATCH(req: NextRequest) {
     )
   }
 
-  const pwResult = validatePassword(body.newPassword)
+  const pwResult = validatePassword(body.newPassword, 'ko')
   if (!pwResult.valid) {
     return NextResponse.json({ error: pwResult.error }, { status: 400 })
   }
@@ -29,12 +29,12 @@ export async function PATCH(req: NextRequest) {
   })
 
   if (!user?.password) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    return NextResponse.json({ error: '사용자를 찾을 수 없습니다' }, { status: 404 })
   }
 
   const valid = await bcrypt.compare(body.currentPassword, user.password)
   if (!valid) {
-    return NextResponse.json({ error: 'Current password is incorrect' }, { status: 400 })
+    return NextResponse.json({ error: '현재 비밀번호가 일치하지 않습니다' }, { status: 400 })
   }
 
   const hashed = await bcrypt.hash(body.newPassword, 12)

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { validatePassword, PASSWORD_REQUIREMENTS } from '@/lib/password'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -21,17 +22,31 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+
+  // 실시간 비밀번호 검증
+  useEffect(() => {
+    if (newPassword) {
+      const validation = validatePassword(newPassword, 'ko')
+      setPasswordError(validation.error)
+    } else {
+      setPasswordError(null)
+    }
+  }, [newPassword])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
 
-    if (newPassword !== confirm) {
-      setError(t('mismatchError'))
+    // 비밀번호 복잡도 검증
+    const validation = validatePassword(newPassword, 'ko')
+    if (!validation.valid) {
+      setError(validation.error)
       return
     }
-    if (newPassword.length < 8) {
-      setError(t('tooShortError'))
+
+    if (newPassword !== confirm) {
+      setError('비밀번호가 일치하지 않습니다')
       return
     }
 
@@ -102,10 +117,49 @@ export default function SettingsPage() {
               autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder={t('newPasswordPlaceholder')}
+              placeholder="새 비밀번호 입력"
               className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
-              style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+              style={{
+                background: 'var(--aurora-surface-3)',
+                border: passwordError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
+                color: 'var(--aurora-text)',
+                '--tw-ring-color': passwordError ? 'var(--aurora-rose)' : 'var(--aurora-primary)'
+              } as any}
             />
+            {/* 비밀번호 규칙 표시 */}
+            <div className="mt-2 space-y-1">
+              <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
+                🔐 비밀번호 규칙:
+              </p>
+              <ul className="text-sm space-y-0.5 ml-4">
+                {PASSWORD_REQUIREMENTS.ko.map((req, i) => (
+                  <li key={i} className="flex items-start">
+                    <span style={{
+                      color: newPassword && i === 0 && newPassword.length >= 8 ? 'var(--aurora-emerald)' :
+                             newPassword && i === 1 && /[A-Z]/.test(newPassword) ? 'var(--aurora-emerald)' :
+                             newPassword && i === 2 && /[a-z]/.test(newPassword) ? 'var(--aurora-emerald)' :
+                             newPassword && i === 3 && /[0-9]/.test(newPassword) ? 'var(--aurora-emerald)' :
+                             newPassword && i === 4 && /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword) ? 'var(--aurora-emerald)' :
+                             'var(--aurora-text-muted)'
+                    }}>
+                      {newPassword && (
+                        (i === 0 && newPassword.length >= 8) ||
+                        (i === 1 && /[A-Z]/.test(newPassword)) ||
+                        (i === 2 && /[a-z]/.test(newPassword)) ||
+                        (i === 3 && /[0-9]/.test(newPassword)) ||
+                        (i === 4 && /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword))
+                      ) ? '✓ ' : '• '}
+                      {req}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {passwordError && (
+                <p className="text-sm mt-2" style={{ color: 'var(--aurora-rose)' }}>
+                  ⚠️ {passwordError}
+                </p>
+              )}
+            </div>
           </div>
 
           <div>

@@ -27,7 +27,7 @@ export default function CustomerStatCards({
 }: Props) {
   const router = useRouter()
   const [showIncentive, setShowIncentive] = useState(false)
-  const t = useTranslations()
+  const t = useTranslations('customers')
 
   const conversionRate = statTotal > 0 ? Math.round((statSeminarPaid / statTotal) * 100) : 0
 

@@ -163,17 +163,16 @@ export default function CustomerTable({
   }
 
   const columns = [
-    { key: 'id', label: 'ID' },
-    { key: 'createdAt', label: t.colDate ?? '등록일' },
+    { key: 'createdAt', label: t.colDate ?? '등록일(ID)' },
+    { key: 'version', label: '버전' },
+    ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
     { key: 'name', label: t.colName ?? '고객명' },
     { key: 'phone', label: t.colPhone ?? '연락처' },
-    { key: 'version', label: '버전' },
-    { key: 'membershipStatus', label: '멤버십상태' },
     { key: 'seminarPaid', label: t.colSeminarPaid ?? '세미나결제' },
+    { key: 'membershipStatus', label: '멤버십상태' },
     { key: 'callStatus', label: t.colCallStatus ?? '통화상태' },
     { key: 'seminarDate', label: t.colSeminarDate ?? '세미나 희망일' },
     { key: 'attendanceConfirmed', label: t.colConfirmed ?? '참석재확인' },
-    ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
     ...(isAdmin ? [{ key: 'adminMemo', label: t.colAdminMemo ?? '관리자 메모' }] : []),
   ]
 
@@ -267,12 +266,21 @@ export default function CustomerTable({
                   onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-3)' }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
                 >
-                  <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                    {c.id.substring(0, 8)}
-                  </td>
+                  {/* 1. 등록일(ID) */}
                   <td className="px-2 py-2 whitespace-nowrap tabular-nums">
                     <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{dateStr}</span>
                   </td>
+                  {/* 2. 버전 */}
+                  <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                    {c.version || 'v1.0'}
+                  </td>
+                  {/* 3. 담당조교 (admin only) */}
+                  {isAdmin && (
+                    <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                      {c.assignments[0]?.consultant?.name ?? '-'}
+                    </td>
+                  )}
+                  {/* 4. 고객명 */}
                   <td className="px-4 py-2 whitespace-nowrap text-left border-l border-r" style={{ borderColor: 'var(--aurora-border)', width: '200px' }}>
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold truncate max-w-[110px]" style={{ color: 'var(--aurora-primary-light)' }} title={c.name}>{c.name}</span>
@@ -286,6 +294,7 @@ export default function CustomerTable({
                       </div>
                     </div>
                   </td>
+                  {/* 5. 연락처 */}
                   <td className="px-2 py-2 whitespace-nowrap">
                     {rawPhone ? (
                       <a href={`tel:${rawPhone}`} onClick={(e) => e.stopPropagation()} className="font-medium transition-colors" style={{ color: 'var(--aurora-text-secondary)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-secondary)' }}>
@@ -293,9 +302,14 @@ export default function CustomerTable({
                       </a>
                     ) : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>}
                   </td>
-                  <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                    v1.0
+                  {/* 6. 세미나결제 */}
+                  <td className="px-2 py-2 whitespace-nowrap">
+                    {c.seminarPaid
+                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{t.paid ?? '결제완료'}</span>
+                      : <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{t.unpaid ?? '미결제'}</span>
+                    }
                   </td>
+                  {/* 7. 멤버십상태 */}
                   <td className="px-2 py-2 whitespace-nowrap">
                     {c.membershipStatus && MEMBERSHIP_BADGE[c.membershipStatus] ? (
                       <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: MEMBERSHIP_BADGE[c.membershipStatus].bg, color: MEMBERSHIP_BADGE[c.membershipStatus].color }}>
@@ -305,33 +319,26 @@ export default function CustomerTable({
                       <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     )}
                   </td>
-                  <td className="px-2 py-2 whitespace-nowrap">
-                    {c.seminarPaid
-                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{t.paid ?? '결제완료'}</span>
-                      : <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{t.unpaid ?? '미결제'}</span>
-                    }
-                  </td>
+                  {/* 8. 통화상태 */}
                   <td className="px-2 py-2 whitespace-nowrap">
                     {c.callStatus && callStyle
                       ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: callStyle.bg, color: callStyle.color }}>{c.callStatus}</span>
                       : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     }
                   </td>
+                  {/* 9. 세미나 희망일 */}
                   <td className="px-2 py-2 whitespace-nowrap font-bold" style={{ color: 'var(--aurora-rose)' }}>
                     {semDateStr || <span style={{ color: 'var(--aurora-text-muted)', fontWeight: 'normal' }}>-</span>}
                     {getDdayBadge(c.seminarDate)}
                   </td>
+                  {/* 10. 참석재확인 */}
                   <td className="px-2 py-2 whitespace-nowrap">
                     {c.attendanceConfirmed
                       ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'rgba(56,189,248,0.15)', color: 'var(--aurora-sky)' }}>{t.confirmed ?? '확인됨'}</span>
                       : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     }
                   </td>
-                  {isAdmin && (
-                    <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                      {c.assignments[0]?.consultant?.name ?? '-'}
-                    </td>
-                  )}
+                  {/* 11. 관리자 메모 (admin only) */}
                   {isAdmin && (
                     <td className="px-2 py-2 text-xs text-left max-w-[120px] truncate" style={{ color: 'var(--aurora-text-muted)' }} title={memo}>
                       {memoShort || '-'}

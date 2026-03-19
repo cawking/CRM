@@ -48,6 +48,17 @@ const FIELD_LABELS: Record<string, string> = {
   source: '등록 경로', isActive: '활성 상태', isAssignable: '배정 가능',
   consultantName: '조교명', logType: '이력 유형', contentPreview: '내용 미리보기',
   mustChangePassword: '초기 비밀번호 여부',
+  // 이메일 변경 관련
+  oldemail: '이전 이메일', newemail: '새 이메일',
+  oldEmail: '이전 이메일', newEmail: '새 이메일',
+  // 필드명 관련
+  field: '변경 필드', oldValue: '이전 값', newValue: '새 값',
+  // 조교 관련
+  consultantEmail: '조교 이메일',
+  // 기타
+  targetId: '대상 ID', targetType: '대상 유형', action: '작업',
+  createdAt: '생성일시', updatedAt: '수정일시',
+  userId: '사용자 ID', actorId: '실행자 ID',
 }
 
 const STATUS_LABELS: Record<string, string> = {

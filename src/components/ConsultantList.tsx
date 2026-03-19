@@ -250,6 +250,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             </div>
           ) : (
             <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-muted)' }}>이름:</span>
               <p
                 role="button"
                 tabIndex={0}
@@ -318,6 +319,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
+              <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-muted)' }}>이메일:</span>
               <p
                 role="button"
                 tabIndex={0}
