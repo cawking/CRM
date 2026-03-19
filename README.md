@@ -13,7 +13,7 @@ Next.js 16 (App Router), PostgreSQL, Prisma ORM으로 구축된 모던 풀스택
 ---
 
 ## 🔑 초기 관리자(Admin) 접속 정보
-- **이메일**: `admin@admin` (`.env.local`의 `ADMIN_SEED_EMAIL`)
+- **이메일**: `admin@google.com` (`.env.local`의 `ADMIN_SEED_EMAIL`)
 - **비밀번호**: `Admin1234!` (`.env.local`의 `ADMIN_SEED_PASSWORD`)
 - *최초 관리자 로그인 시 비밀번호 변경이 요구됩니다.*
 

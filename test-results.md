@@ -17,7 +17,7 @@
 ### 생성된 테스트 계정
 | 구분 | 이메일 | 비밀번호 | 상태 |
 |------|--------|----------|------|
-| 관리자 | admin@admin | Admin1234! | 활성 |
+| 관리자 | admin@google.com | Admin1234! | 활성 |
 | 조교1 | consultant1@test.com | whry1234! | 초기 비밀번호 |
 | 조교2 | consultant2@test.com | Test5678! | 변경 완료 |
 

@@ -4,6 +4,15 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [2.4.1] - 2026-03-19
+
+### 🔧 설정 업데이트
+
+#### 변경됨
+- **초기 관리자 계정 이메일 변경**
+  - admin@admin.com → admin@google.com
+  - .env.local 및 문서 전체 업데이트
+
 ## [2.4.0] - 2026-03-19
 
 ### 🔒 비밀번호 관리 및 권한 시스템 개선
