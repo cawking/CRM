@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -22,17 +22,10 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
-  const [passwordError, setPasswordError] = useState<string | null>(null)
 
-  // 실시간 비밀번호 검증
-  useEffect(() => {
-    if (newPassword) {
-      const validation = validatePassword(newPassword, 'ko')
-      setPasswordError(validation.error)
-    } else {
-      setPasswordError(null)
-    }
-  }, [newPassword])
+  // Vercel Best Practice: rerender-derived-state-no-effect - useEffect 대신 렌더링 중 계산
+  const passwordValidation = newPassword ? validatePassword(newPassword, 'ko') : { valid: true, error: null }
+  const passwordError = passwordValidation.error
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -102,6 +95,7 @@ export default function SettingsPage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              aria-required="true"
               style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
@@ -119,6 +113,9 @@ export default function SettingsPage() {
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="새 비밀번호 입력"
               className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              aria-required="true"
+              aria-invalid={!!passwordError}
+              aria-describedby="password-requirements password-error"
               style={{
                 background: 'var(--aurora-surface-3)',
                 border: passwordError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
@@ -127,11 +124,11 @@ export default function SettingsPage() {
               } as any}
             />
             {/* 비밀번호 규칙 표시 */}
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 space-y-1" id="password-requirements">
               <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
                 🔐 비밀번호 규칙:
               </p>
-              <ul className="text-sm space-y-0.5 ml-4">
+              <ul className="text-sm space-y-0.5 ml-4" role="list">
                 {PASSWORD_REQUIREMENTS.ko.map((req, i) => (
                   <li key={i} className="flex items-start">
                     <span style={{
@@ -155,7 +152,7 @@ export default function SettingsPage() {
                 ))}
               </ul>
               {passwordError && (
-                <p className="text-sm mt-2" style={{ color: 'var(--aurora-rose)' }}>
+                <p id="password-error" className="text-sm mt-2" role="alert" style={{ color: 'var(--aurora-rose)' }}>
                   ⚠️ {passwordError}
                 </p>
               )}
@@ -186,6 +183,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading}
             className="w-full disabled:opacity-50 font-medium py-2.5 rounded-lg transition-colors text-sm"
             style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
           >

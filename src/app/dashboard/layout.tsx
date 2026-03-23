@@ -6,6 +6,7 @@ import LogoutButton from '@/components/LogoutButton'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import NavLink from '@/components/NavLink'
 import { getTranslations, getLocale } from 'next-intl/server'
+import OrchestraLayout from '@/components/orchestra/OrchestraLayout'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
@@ -111,9 +112,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--aurora-bg)' }}>
-      {/* Skip link */}
-      <a
+    <OrchestraLayout>
+      <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ background: 'var(--aurora-bg)' }}>
+        {/* Skip link */}
+        <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2"
         style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-primary-light)' }}
@@ -160,7 +162,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
         <aside
-          className="w-60 shrink-0 hidden md:flex md:flex-col md:justify-between overflow-y-auto"
+          className="w-44 shrink-0 hidden md:flex md:flex-col md:justify-between overflow-y-auto"
           style={{
             background: 'linear-gradient(180deg, var(--crm-sidebar-from), var(--crm-sidebar-to))',
             borderRight: '1px solid var(--aurora-border)',
@@ -179,7 +181,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
             <div className="mx-4 mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
 
-            <nav className="px-3 space-y-0.5" aria-label="메인 메뉴">
+            <nav className="px-3 space-y-0.5" aria-label="메인 메뉴" style={{ fontSize: '25px' }}>
               {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && (!item.consultantOnly || !isAdmin)).map((item) => (
                 <NavLink key={item.href} href={item.href} icon={item.icon} label={item.label} />
               ))}
@@ -197,10 +199,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </aside>
 
         {/* Main */}
-        <main id="main-content" className="flex-1 overflow-y-auto p-6">
+        <main id="main-content" className="flex-1 overflow-y-auto overflow-x-hidden p-6">
           {children}
         </main>
       </div>
     </div>
+    </OrchestraLayout>
   )
 }

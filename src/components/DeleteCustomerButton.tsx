@@ -34,10 +34,12 @@ export default function DeleteCustomerButton({ customerId }: { customerId: strin
           style={{ color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-rose-glow)' }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+          aria-label={`Delete customer ${customerId}`}
+          role="button"
         >
           {t('button')}
         </button>
-        {error && <p className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>{error}</p>}
+        {error && <p className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }} role="alert">{error}</p>}
       </div>
     )
   }
@@ -50,6 +52,8 @@ export default function DeleteCustomerButton({ customerId }: { customerId: strin
         disabled={loading}
         className="text-sm text-white rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
         style={{ background: 'var(--aurora-rose)' }}
+        aria-label="Confirm delete"
+        aria-busy={loading}
       >
         {loading ? t('deleting') : t('confirmButton')}
       </button>
@@ -59,6 +63,7 @@ export default function DeleteCustomerButton({ customerId }: { customerId: strin
         style={{ color: 'var(--aurora-text-secondary)', border: '1px solid var(--aurora-border)' }}
         onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
         onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+        aria-label="Cancel delete"
       >
         {t('cancelButton')}
       </button>

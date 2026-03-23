@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 // Vercel Best Practice: bundle-dynamic-imports - 큰 컴포넌트는 동적 로드
 import DynamicCustomerDetailModal from '@/components/DynamicCustomerDetailModal'
 
@@ -82,9 +82,45 @@ export default function CustomerTable({
   const router = useRouter()
   const [sort, setSort] = useState<SortState>({ column: null, order: 'asc' })
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
+  const [confirmedMap, setConfirmedMap] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(customers.map((c) => [c.id, c.attendanceConfirmed]))
+  )
+
+  const toggleAttendance = useCallback(async (e: React.MouseEvent, customerId: string) => {
+    e.stopPropagation()
+    const newVal = !confirmedMap[customerId]
+    setConfirmedMap((prev) => ({ ...prev, [customerId]: newVal }))
+    try {
+      await fetch(`/api/customers/${customerId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attendanceConfirmed: newVal }),
+      })
+    } catch {
+      setConfirmedMap((prev) => ({ ...prev, [customerId]: !newVal }))
+    }
+  }, [confirmedMap])
+
+  // Vercel Best Practice: rendering-hoist-jsx - columns 메모이제이션으로 불필요한 재생성 방지
+  const columns = useMemo(() => [
+    { key: 'createdAt', label: '등록일' },
+    { key: 'version', label: '버전' },
+    ...(isAdmin ? [{ key: 'consultant', label: '담당조교' }] : []),
+    { key: 'name', label: t.colName ?? '고객명' },
+    { key: 'phone', label: t.colPhone ?? '연락처' },
+    { key: 'seminarPaid', label: '세미나결제' },
+    { key: 'membershipStatus', label: '멤버십' },
+    { key: 'callStatus', label: t.colCallStatus ?? '통화상태' },
+    { key: 'seminarDate', label: t.colSeminarDate ?? '세미나희망일' },
+    { key: 'attendanceConfirmed', label: '참석재확인' },
+    ...(isAdmin ? [{ key: 'adminMemo', label: '관리자메모' }] : []),
+  ], [isAdmin, t])
 
   const sorted = useMemo(() => {
+    // Vercel Best Practice: js-early-exit - 조기 반환으로 불필요한 연산 방지
     if (!sort.column) return customers
+    if (customers.length <= 1) return customers
+
     const col = sort.column
     return [...customers].sort((a, b) => {
       let valA = (a as any)[col] ?? ''
@@ -162,20 +198,6 @@ export default function CustomerTable({
     return ' ⬍'
   }
 
-  const columns = [
-    { key: 'createdAt', label: t.colDate ?? '등록일(ID)' },
-    { key: 'version', label: '버전' },
-    ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
-    { key: 'name', label: t.colName ?? '고객명' },
-    { key: 'phone', label: t.colPhone ?? '연락처' },
-    { key: 'seminarPaid', label: t.colSeminarPaid ?? '세미나결제' },
-    { key: 'membershipStatus', label: '멤버십상태' },
-    { key: 'callStatus', label: t.colCallStatus ?? '통화상태' },
-    { key: 'seminarDate', label: t.colSeminarDate ?? '세미나 희망일' },
-    { key: 'attendanceConfirmed', label: t.colConfirmed ?? '참석재확인' },
-    ...(isAdmin ? [{ key: 'adminMemo', label: t.colAdminMemo ?? '관리자 메모' }] : []),
-  ]
-
   if (sorted.length === 0) {
     return <div className="text-center py-16 text-lg" style={{ color: 'var(--aurora-text-muted)' }}>{t.noCustomers ?? '데이터가 없습니다.'}</div>
   }
@@ -197,8 +219,8 @@ export default function CustomerTable({
   return (
     <>
     <div className="glass-card overflow-hidden">
-      <div className="overflow-x-auto" style={{ maxHeight: '65vh' }} role="region" aria-label="고객 목록">
-        <table className="w-full text-sm text-center" role="table" aria-label="고객 정보 테이블">
+      <div style={{ maxHeight: '65vh', overflowY: 'auto' }} role="region" aria-label="고객 목록">
+        <table className="w-full text-center table-fixed" role="table" aria-label="고객 정보 테이블" style={{ fontSize: '16px' }}>
           <caption className="sr-only">
             고객 목록 테이블. 각 열 헤더를 클릭하여 정렬할 수 있습니다.
           </caption>
@@ -210,7 +232,20 @@ export default function CustomerTable({
                   onClick={() => toggleSort(col.key)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSort(col.key) } }}
                   tabIndex={0}
-                  className={`px-2 py-2 font-medium whitespace-nowrap cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset transition-colors text-xs ${col.key === 'name' ? 'text-left px-4' : 'text-center'}`}
+                  className={`py-1.5 font-medium cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset transition-colors ${
+                    col.key === 'name'      ? 'text-center px-1 w-28' :
+                    col.key === 'consultant' ? 'text-center w-16 px-0.5' :
+                    col.key === 'createdAt' ? 'text-center w-24 px-0.5' :
+                    col.key === 'version'   ? 'text-center w-8 px-0.5' :
+                    col.key === 'seminarPaid' ? 'text-center w-20 px-0.5' :
+                    col.key === 'membershipStatus' ? 'text-center w-12 px-0.5' :
+                    col.key === 'callStatus' ? 'text-center w-24 px-0.5' :
+                    col.key === 'seminarDate' ? 'text-center w-24 px-0.5' :
+                    col.key === 'attendanceConfirmed' ? 'text-center w-24 px-0.5' :
+                    col.key === 'adminMemo' ? 'text-center w-44 px-1' :
+                    col.key === 'phone'    ? 'text-center w-28 px-0.5' :
+                    'text-center px-0.5'
+                  }`}
                   style={{ color: 'var(--aurora-text-secondary)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                   onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
@@ -219,9 +254,11 @@ export default function CustomerTable({
                   aria-label={getSortAriaLabel(col.key)}
                   title={`${col.label} 정렬`}
                 >
-                  <span className={`flex items-center gap-1 ${col.key === 'name' ? 'justify-start' : 'justify-center'}`}>
+                  <span className={`flex items-center gap-0.5 ${
+                    col.key === 'name' ? 'justify-start' : 'justify-center'
+                  }`}>
                     {col.label}
-                    <span aria-hidden="true">{sortIcon(col.key)}</span>
+                    <span aria-hidden="true" className="text-[10px]">{sortIcon(col.key)}</span>
                   </span>
                 </th>
               ))}
@@ -231,11 +268,11 @@ export default function CustomerTable({
             {sorted.map((c, idx) => {
               const rawPhone = c.phone?.replace(/[^0-9]/g, '') ?? ''
               const date = new Date(c.createdAt)
-              const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+              const dateStr = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`
               const callStyle = c.callStatus ? (CALL_STATUS_COLORS[c.callStatus] ?? { bg: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }) : null
               const semDateStr = c.seminarDate ? new Date(c.seminarDate).toISOString().split('T')[0] : ''
               const memo = c.adminMemo ?? ''
-              const memoShort = memo.length > 10 ? memo.substring(0, 10) + '…' : memo
+              const memoShort = memo.length > 40 ? memo.substring(0, 40) + '…' : memo
 
               return (
                 <tr
@@ -266,53 +303,53 @@ export default function CustomerTable({
                   onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-3)' }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
                 >
-                  {/* 1. 등록일(ID) */}
-                  <td className="px-2 py-2 whitespace-nowrap tabular-nums">
-                    <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{dateStr}</span>
+                  {/* 1. 등록일(YYYY-MM-DD) */}
+                  <td className="px-0.5 py-1.5 text-center tabular-nums overflow-hidden">
+                    <span className="px-1 py-0.5 rounded" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{dateStr}</span>
                   </td>
                   {/* 2. 버전 */}
-                  <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                    {c.version || 'v1.0'}
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden" style={{ color: 'var(--aurora-text-muted)' }}>
+                    {(c as any).version || 'v1'}
                   </td>
-                  {/* 3. 담당조교 (admin only) */}
+                  {/* 3. 담당조교 */}
                   {isAdmin && (
-                    <td className="px-2 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                      {c.assignments[0]?.consultant?.name ?? '-'}
+                    <td className="py-1.5 text-center overflow-hidden" style={{ color: 'var(--aurora-text-muted)' }}>
+                      <span className="block truncate px-0.5" title={c.assignments[0]?.consultant?.name ?? '-'}>
+                        {c.assignments[0]?.consultant?.name ?? '-'}
+                      </span>
                     </td>
                   )}
-                  {/* 4. 고객명 */}
-                  <td className="px-4 py-2 whitespace-nowrap text-left border-l border-r" style={{ borderColor: 'var(--aurora-border)', width: '200px' }}>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold truncate max-w-[110px]" style={{ color: 'var(--aurora-primary-light)' }} title={c.name}>{c.name}</span>
-                      <div className="flex flex-wrap gap-1">
-                        {c.seminarPaid && (!c.exchangeEmail || !c.discordNickname || !c.cafeNickname || !c.linkcellId) && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }} title={t.badgeMissing ?? '필수정보 누락'}>{t.badgeMissing ?? '누락'}</span>
-                        )}
-                        {c.utmSource && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' }} title={`UTM: ${c.utmSource}`}>{t.badgeAd ?? '광고'}</span>
-                        )}
-                      </div>
+                  {/* 4. 고객명 - [누락][광고] 고객명 순서 */}
+                  <td className="px-1 py-1.5 text-center border-l border-r overflow-hidden" style={{ borderColor: 'var(--aurora-border)' }}>
+                    <div className="flex items-center justify-center gap-0.5 min-w-0">
+                      {c.seminarPaid && (!c.exchangeEmail || !c.discordNickname || !c.cafeNickname || !c.linkcellId) && (
+                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>누락</span>
+                      )}
+                      {c.utmSource && (
+                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(129,140,248,0.2)', color: 'var(--aurora-primary-light)' }}>광고</span>
+                      )}
+                      <span className="font-bold truncate" style={{ color: 'var(--aurora-primary-light)' }} title={c.name}>{c.name}</span>
                     </div>
                   </td>
                   {/* 5. 연락처 */}
-                  <td className="px-2 py-2 whitespace-nowrap">
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {rawPhone ? (
-                      <a href={`tel:${rawPhone}`} onClick={(e) => e.stopPropagation()} className="font-medium transition-colors" style={{ color: 'var(--aurora-text-secondary)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-secondary)' }}>
+                      <a href={`tel:${rawPhone}`} onClick={(e) => e.stopPropagation()} className="font-medium transition-colors tabular-nums" style={{ color: 'var(--aurora-text-secondary)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-secondary)' }}>
                         {formatPhone(c.phone)}
                       </a>
                     ) : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>}
                   </td>
                   {/* 6. 세미나결제 */}
-                  <td className="px-2 py-2 whitespace-nowrap">
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {c.seminarPaid
-                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{t.paid ?? '결제완료'}</span>
-                      : <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{t.unpaid ?? '미결제'}</span>
+                      ? <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>결제완료</span>
+                      : <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>미결제</span>
                     }
                   </td>
                   {/* 7. 멤버십상태 */}
-                  <td className="px-2 py-2 whitespace-nowrap">
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {c.membershipStatus && MEMBERSHIP_BADGE[c.membershipStatus] ? (
-                      <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: MEMBERSHIP_BADGE[c.membershipStatus].bg, color: MEMBERSHIP_BADGE[c.membershipStatus].color }}>
+                      <span className="px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: MEMBERSHIP_BADGE[c.membershipStatus].bg, color: MEMBERSHIP_BADGE[c.membershipStatus].color }}>
                         {MEMBERSHIP_BADGE[c.membershipStatus].label}
                       </span>
                     ) : (
@@ -320,28 +357,39 @@ export default function CustomerTable({
                     )}
                   </td>
                   {/* 8. 통화상태 */}
-                  <td className="px-2 py-2 whitespace-nowrap">
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {c.callStatus && callStyle
-                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: callStyle.bg, color: callStyle.color }}>{c.callStatus}</span>
+                      ? <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: callStyle.bg, color: callStyle.color }}>{c.callStatus}</span>
                       : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     }
                   </td>
                   {/* 9. 세미나 희망일 */}
-                  <td className="px-2 py-2 whitespace-nowrap font-bold" style={{ color: 'var(--aurora-rose)' }}>
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden" style={{ color: 'var(--aurora-rose)', fontWeight: 600 }}>
                     {semDateStr || <span style={{ color: 'var(--aurora-text-muted)', fontWeight: 'normal' }}>-</span>}
                     {getDdayBadge(c.seminarDate)}
                   </td>
-                  {/* 10. 참석재확인 */}
-                  <td className="px-2 py-2 whitespace-nowrap">
-                    {c.attendanceConfirmed
-                      ? <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'rgba(56,189,248,0.15)', color: 'var(--aurora-sky)' }}>{t.confirmed ?? '확인됨'}</span>
-                      : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
-                    }
+                  {/* 10. 참석재확인 - 클릭 가능한 토글 버튼 */}
+                  <td className="px-0.5 py-1.5 text-center overflow-visible">
+                    <button
+                      onClick={(e) => toggleAttendance(e, c.id)}
+                      className="rounded-full font-medium transition-all hover:opacity-80 cursor-pointer whitespace-nowrap"
+                      style={{
+                        background: confirmedMap[c.id] ? 'rgba(56,189,248,0.2)' : 'var(--aurora-surface-4)',
+                        color: confirmedMap[c.id] ? 'var(--aurora-sky)' : 'var(--aurora-text-muted)',
+                        border: confirmedMap[c.id] ? '1px solid rgba(56,189,248,0.3)' : '1px solid var(--aurora-border)',
+                        padding: '2px 10px',
+                        minWidth: '72px',
+                        display: 'inline-block',
+                      }}
+                      title="클릭하면 참석 재확인 상태를 변경합니다"
+                    >
+                      {confirmedMap[c.id] ? '✔ 확인' : '미확인'}
+                    </button>
                   </td>
                   {/* 11. 관리자 메모 (admin only) */}
                   {isAdmin && (
-                    <td className="px-2 py-2 text-xs text-left max-w-[120px] truncate" style={{ color: 'var(--aurora-text-muted)' }} title={memo}>
-                      {memoShort || '-'}
+                    <td className="px-1 py-1.5 text-center font-bold overflow-hidden" style={{ color: 'var(--aurora-text-muted)' }} title={memo}>
+                      <span className="block truncate mx-auto" style={{ maxWidth: '220px' }}>{memoShort || '-'}</span>
                     </td>
                   )}
                 </tr>

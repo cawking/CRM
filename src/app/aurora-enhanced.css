@@ -1,0 +1,447 @@
+/* ═══════════════════════════════════════════
+   AURORA NOVA — Next-Gen Dark Luxury CRM
+   차세대 오로라 디자인 시스템
+   ═══════════════════════════════════════════ */
+
+/* ── Enhanced Typography System ── */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200..900&display=swap');
+
+/* ── Advanced Animations ── */
+@keyframes aurora-wave {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(30deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+}
+
+@keyframes glitch-effect {
+  0% {
+    text-shadow:
+      0.05em 0 0 rgba(255, 0, 0, 0.75),
+      -0.05em -0.025em 0 rgba(0, 255, 0, 0.75),
+      0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  14% {
+    text-shadow:
+      0.05em 0 0 rgba(255, 0, 0, 0.75),
+      -0.05em -0.025em 0 rgba(0, 255, 0, 0.75),
+      0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  15% {
+    text-shadow:
+      -0.05em -0.025em 0 rgba(255, 0, 0, 0.75),
+      0.025em 0.025em 0 rgba(0, 255, 0, 0.75),
+      -0.05em -0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  49% {
+    text-shadow:
+      -0.05em -0.025em 0 rgba(255, 0, 0, 0.75),
+      0.025em 0.025em 0 rgba(0, 255, 0, 0.75),
+      -0.05em -0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  50% {
+    text-shadow:
+      0.025em 0.05em 0 rgba(255, 0, 0, 0.75),
+      0.05em 0 0 rgba(0, 255, 0, 0.75),
+      0 -0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  99% {
+    text-shadow:
+      0.025em 0.05em 0 rgba(255, 0, 0, 0.75),
+      0.05em 0 0 rgba(0, 255, 0, 0.75),
+      0 -0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+  100% {
+    text-shadow:
+      -0.025em 0 0 rgba(255, 0, 0, 0.75),
+      -0.025em -0.025em 0 rgba(0, 255, 0, 0.75),
+      -0.025em -0.05em 0 rgba(0, 0, 255, 0.75);
+  }
+}
+
+@keyframes holographic {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes data-stream {
+  0% {
+    transform: translateY(0) translateZ(0) rotateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100%) translateZ(100px) rotateX(-15deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-neon {
+  0%, 100% {
+    text-shadow:
+      0 0 4px var(--aurora-primary),
+      0 0 11px var(--aurora-primary),
+      0 0 19px var(--aurora-primary),
+      0 0 40px var(--aurora-primary-dark);
+  }
+  50% {
+    text-shadow:
+      0 0 2px var(--aurora-primary),
+      0 0 8px var(--aurora-primary),
+      0 0 15px var(--aurora-primary),
+      0 0 30px var(--aurora-primary-dark);
+  }
+}
+
+/* ── Display Typography ── */
+.display-hero {
+  font-family: 'Bebas Neue', 'Oswald', sans-serif;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    135deg,
+    #fff 0%,
+    var(--aurora-primary-light) 30%,
+    var(--aurora-teal) 60%,
+    var(--aurora-amber) 90%,
+    #fff 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: aurora-wave 8s ease-in-out infinite;
+  filter: drop-shadow(0 2px 20px rgba(129, 140, 248, 0.3));
+}
+
+.display-glitch {
+  position: relative;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  animation: glitch-effect 2.5s infinite;
+}
+
+.display-glitch::before,
+.display-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.display-glitch::before {
+  animation: glitch-effect 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+  color: var(--aurora-teal);
+  z-index: -1;
+  animation-delay: 0.1s;
+}
+
+.display-glitch::after {
+  animation: glitch-effect 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+  color: var(--aurora-rose);
+  z-index: -2;
+  animation-delay: 0.2s;
+}
+
+/* ── Holographic Card ── */
+.card-holographic {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(129, 140, 248, 0.1),
+    rgba(45, 212, 191, 0.1),
+    rgba(251, 191, 36, 0.1),
+    rgba(251, 113, 133, 0.1)
+  );
+  background-size: 400% 400%;
+  animation: holographic 15s ease infinite;
+  border: 1px solid transparent;
+  border-image: linear-gradient(
+    135deg,
+    rgba(129, 140, 248, 0.5),
+    rgba(45, 212, 191, 0.3),
+    transparent,
+    rgba(251, 113, 133, 0.3)
+  ) 1;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.card-holographic::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent,
+    var(--aurora-primary),
+    var(--aurora-teal),
+    var(--aurora-amber),
+    var(--aurora-rose),
+    transparent
+  );
+  animation: aurora-wave 10s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card-holographic:hover::before {
+  opacity: 0.1;
+}
+
+/* ── Data Stream Background ── */
+.data-stream-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.data-stream-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(129, 140, 248, 0.03) 0px,
+    transparent 1px,
+    transparent 2px,
+    rgba(129, 140, 248, 0.03) 3px
+  );
+  animation: data-stream 20s linear infinite;
+}
+
+/* ── Neon Button ── */
+.btn-neon {
+  position: relative;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 1rem 2rem;
+  background: rgba(129, 140, 248, 0.1);
+  border: 2px solid var(--aurora-primary);
+  color: var(--aurora-primary-light);
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-neon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--aurora-primary);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-neon:hover::before {
+  transform: translateX(0);
+}
+
+.btn-neon:hover {
+  color: var(--aurora-bg);
+  box-shadow:
+    0 0 20px var(--aurora-primary),
+    0 0 40px var(--aurora-primary-dark),
+    inset 0 0 20px rgba(129, 140, 248, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-neon span {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Floating Orb ── */
+.floating-orb {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    var(--aurora-primary),
+    transparent
+  );
+  filter: blur(60px);
+  opacity: 0.3;
+  animation:
+    float 10s ease-in-out infinite,
+    aurora-wave 15s ease-in-out infinite;
+}
+
+.floating-orb:nth-child(2) {
+  background: radial-gradient(
+    circle at 70% 70%,
+    var(--aurora-teal),
+    transparent
+  );
+  animation-delay: -5s;
+}
+
+.floating-orb:nth-child(3) {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--aurora-amber),
+    transparent
+  );
+  animation-delay: -10s;
+}
+
+/* ── Brutalist Grid ── */
+.grid-brutalist {
+  display: grid;
+  gap: 2px;
+  background: var(--aurora-primary);
+  padding: 2px;
+}
+
+.grid-brutalist > * {
+  background: var(--aurora-bg);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.grid-brutalist > *::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    rgba(129, 140, 248, 0.1) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.grid-brutalist > *:hover::after {
+  transform: translateX(100%);
+}
+
+/* ── Perspective Text ── */
+.text-perspective {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 4rem);
+  transform-style: preserve-3d;
+  transform: perspective(500px) rotateY(-15deg);
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.text-perspective:hover {
+  transform: perspective(500px) rotateY(0deg);
+}
+
+/* ── Liquid Metal Button ── */
+.btn-liquid {
+  position: relative;
+  padding: 1.2rem 3rem;
+  background: linear-gradient(
+    135deg,
+    #1a1a24,
+    #2a2a36,
+    #1a1a24
+  );
+  border: none;
+  border-radius: 50px;
+  color: var(--aurora-text);
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.btn-liquid::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--aurora-bg);
+  border-radius: 48px;
+  transition: all 0.3s;
+}
+
+.btn-liquid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background: linear-gradient(
+    45deg,
+    var(--aurora-primary),
+    var(--aurora-teal),
+    var(--aurora-amber),
+    var(--aurora-rose)
+  );
+  background-size: 400% 400%;
+  opacity: 0;
+  animation: aurora-wave 3s ease infinite;
+  transition: opacity 0.3s;
+}
+
+.btn-liquid:hover::after {
+  opacity: 1;
+}
+
+.btn-liquid span {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── ASCII Art Decoration ── */
+.ascii-border::before {
+  content: '◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇';
+  position: absolute;
+  top: -1rem;
+  left: 0;
+  right: 0;
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--aurora-primary);
+  opacity: 0.3;
+  letter-spacing: 0.2em;
+  overflow: hidden;
+}
+
+/* ── Korean Typography Enhancement ── */
+.text-korean-elegant {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+}
+
+.text-korean-impact {
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* ── Accessibility Focus Enhancement ── */
+*:focus-visible {
+  outline: 2px solid var(--aurora-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 4px rgba(129, 140, 248, 0.1),
+    0 0 20px rgba(129, 140, 248, 0.3);
+}

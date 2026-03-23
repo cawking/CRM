@@ -203,7 +203,7 @@ export default async function CustomersPage({
         <div className="flex items-center gap-6">
           <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)', minWidth: 'fit-content' }}>{t('title')}</h1>
           {/* Status tabs */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2 pb-1" role="tablist">
             {statusTabs.map((tab) => {
               if (tab.adminOnly && !isAdmin) return null
               const isActive = status === tab.value || (tab.value === undefined && !status)
@@ -212,6 +212,9 @@ export default async function CustomersPage({
                   key={tab.label}
                   href={buildTabHref(tab.value)}
                   className="px-4 py-1.5 text-sm font-bold rounded-lg transition-all whitespace-nowrap"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`${tab.label} 상태 필터`}
                   style={{
                     background: isActive ? 'var(--aurora-primary-light)' : 'var(--aurora-surface-3)',
                     color: isActive ? '#fff' : 'var(--aurora-text-secondary)',
@@ -257,16 +260,18 @@ export default async function CustomersPage({
             <Link
               href={`/dashboard/customers?page=${page - 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
               className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+              aria-label={`${t('prevPage')} - ${page - 1} 페이지로 이동`}
               style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
             >
               ← {t('prevPage')}
             </Link>
           )}
-          <span className="text-sm self-center" style={{ color: 'var(--aurora-text-muted)' }}>{page} / {totalPages}</span>
+          <span className="text-sm self-center" aria-current="page" style={{ color: 'var(--aurora-text-muted)' }}>{page} / {totalPages}</span>
           {page < totalPages && (
             <Link
               href={`/dashboard/customers?page=${page + 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
               className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+              aria-label={`${t('nextPage')} - ${page + 1} 페이지로 이동`}
               style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
             >
               {t('nextPage')} →

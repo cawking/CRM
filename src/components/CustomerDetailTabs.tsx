@@ -64,6 +64,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
   const [showMemoHistory, setShowMemoHistory] = useState(false)
   const memoHistoryFetched = useRef(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  // 저장 성공 후 기준값으로 사용할 스냅샷 (customer prop는 router.refresh() 전까지 갱신 안 됨)
+  const savedSnapshot = useRef<Record<string, any>>({ ...customer })
   const [consultants, setConsultants] = useState<Array<{ id: string; name: string; email: string }>>([])
   const [selectedConsultantId, setSelectedConsultantId] = useState<string>(customer._consultantId ?? '')
   const [showConsultantModal, setShowConsultantModal] = useState(false)
@@ -157,9 +159,10 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
 
   function getChangedFields(): { field: string; from: any; to: any }[] {
     const changes: { field: string; from: any; to: any }[] = []
+    const base = savedSnapshot.current  // ← 저장 성공 시마다 갱신된 기준값
     for (const key of Object.keys(form)) {
-      if (key.startsWith('_') || key === 'consultMemo') continue // consultMemo는 아래에서 따로 처리
-      const oldVal = customer[key]
+      if (key.startsWith('_') || key === 'consultMemo') continue
+      const oldVal = base[key]
       const newVal = form[key]
       const oldStr = oldVal instanceof Date ? oldVal.toISOString() : (Array.isArray(oldVal) ? oldVal.join(', ') : oldVal)
       const newStr = newVal instanceof Date ? newVal.toISOString() : (Array.isArray(newVal) ? newVal.join(', ') : newVal)
@@ -171,7 +174,6 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
         })
       }
     }
-    // 신규 상담메모 입력 처리
     if (newConsultMemo.trim()) {
       changes.push({ field: '신규 상담이력 등록', from: '(없음)', to: newConsultMemo.trim() })
     }
@@ -214,6 +216,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
 
     if (res.ok || logCreated) {
       if (logCreated) setNewConsultMemo('')
+      // ✅ 저장 성공 후 스냅샷을 현재 form 값으로 갱신
+      savedSnapshot.current = { ...form }
       setSaveMsg(t.saveSuccess ?? '저장되었습니다.')
       
       // 메모 이력 재조회
@@ -285,8 +289,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           </div>
           <div className="grid grid-cols-2 md:grid-cols-7 gap-3 items-center">
             <div className="col-span-1">
-              <label className={labelCls} style={labelStyle}>고객 ID</label>
-              <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={readonlyStyle} value={customerId.substring(0, 8)} readOnly />
+              <label htmlFor="cd-customer-id" className={labelCls} style={labelStyle}>고객 ID</label>
+              <input id="cd-customer-id" className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={readonlyStyle} value={customerId.substring(0, 8)} readOnly aria-label="고객 ID (읽기 전용)" />
             </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldVersion ?? '버전'}</label>
@@ -305,11 +309,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               <div className="flex items-center gap-2 mt-1.5">
                 <button
                   type="button"
+                  role="switch"
                   aria-checked={form.seminarPaid ?? false}
+                  aria-label="세미나 결제 토글"
                   disabled={!isAdmin}
                   onClick={() => set('seminarPaid', !(form.seminarPaid ?? false))}
-                  className="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ background: form.seminarPaid ? 'var(--aurora-primary)' : 'var(--aurora-surface-4)' }}
+                  className="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ background: form.seminarPaid ? 'var(--aurora-primary)' : 'var(--aurora-surface-4)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 >
                   <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-in-out ${form.seminarPaid ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
@@ -488,7 +494,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             {/* 행 10: 상담 이력 */}
             <div className="md:col-span-12 mt-4">
               <div className="flex items-center justify-between mb-2">
-                <label className={`${labelCls} mb-0`} style={{ color: 'var(--aurora-amber)' }}>
+                <label htmlFor="cd-consultMemo" className={`${labelCls} mb-0`} style={{ color: 'var(--aurora-amber)' }}>
                   {t.fieldConsultMemo ?? '상담 이력 및 메모'}
                 </label>
                 <div className="flex items-center gap-3 relative">
@@ -791,7 +797,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 <input type="text" className={inputCls} style={inputStyle} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
               </div>
               <div className="md:col-span-12">
-                <label className={labelCls} style={labelStyle}>{t.fieldEmail ?? '이메일'}</label>
+                <label htmlFor="cd-email" className={labelCls} style={labelStyle}>{t.fieldEmail ?? '이메일'}</label>
                 <input id="cd-email" type="email" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.email ?? ''} readOnly={!isAdmin} onChange={(e) => set('email', e.target.value)} />
               </div>
             </div>
@@ -915,7 +921,9 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
 
             {/* 검색 입력 */}
             <div className="mb-4">
+              <label htmlFor="consultant-search" className="sr-only">담당조교 검색</label>
               <input
+                id="consultant-search"
                 type="text"
                 placeholder="조교 이름 또는 이메일로 검색..."
                 className="w-full px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2"
@@ -928,6 +936,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 value={consultantSearchTerm}
                 onChange={(e) => setConsultantSearchTerm(e.target.value)}
                 autoFocus
+                aria-label="담당조교 검색"
               />
             </div>
 

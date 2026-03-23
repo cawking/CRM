@@ -1,0 +1,349 @@
+/* 🖤 Noir Brutalism - 극단적 미니멀리즘과 타이포그래피 중심 디자인 */
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Anton&display=swap');
+
+:root {
+  /* Noir Typography - 극단적 대비 */
+  --font-brutal: 'Anton', sans-serif;
+  --font-stark: 'Oswald', sans-serif;
+  --font-mono: 'Courier Prime', monospace;
+
+  /* Monochrome Only - 색상 배제 */
+  --noir-black: #000000;
+  --noir-white: #FFFFFF;
+  --noir-gray-1: #111111;
+  --noir-gray-2: #222222;
+  --noir-gray-3: #333333;
+  --noir-gray-4: #666666;
+  --noir-gray-5: #999999;
+  --noir-gray-6: #CCCCCC;
+  --noir-gray-7: #E5E5E5;
+  --noir-gray-8: #F5F5F5;
+
+  /* Brutal Spacing - 극단적 여백 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 32px;
+  --space-xl: 64px;
+  --space-xxl: 128px;
+  --space-xxxl: 256px;
+}
+
+/* 🏗️ Brutalist Reset */
+.noir-container * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 배경 - 순수한 흑백 */
+.noir-background {
+  background: var(--noir-white);
+  color: var(--noir-black);
+  min-height: 100vh;
+}
+
+.noir-background.inverted {
+  background: var(--noir-black);
+  color: var(--noir-white);
+}
+
+/* 📰 Typography - 신문 헤드라인 스타일 */
+.noir-headline {
+  font-family: var(--font-brutal);
+  font-size: clamp(4rem, 12vw, 12rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.noir-subhead {
+  font-family: var(--font-stark);
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.noir-body {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+/* 텍스트 언더라인 효과 */
+.noir-underline {
+  text-decoration: none;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 90%,
+    var(--noir-black) 90%,
+    var(--noir-black) 100%
+  );
+  background-size: 100% 1.2em;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.86, 0, 0.07, 1);
+}
+
+.noir-underline:hover {
+  background-size: 100% 100%;
+}
+
+/* ⬛ Brutal Cards - 날카로운 모서리 */
+.noir-card {
+  background: var(--noir-white);
+  border: 4px solid var(--noir-black);
+  padding: var(--space-lg);
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.noir-card::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: -8px;
+  bottom: -8px;
+  background: var(--noir-black);
+  z-index: -1;
+}
+
+.noir-card:hover {
+  transform: translate(-4px, -4px);
+}
+
+.noir-card:hover::after {
+  top: 12px;
+  left: 12px;
+  right: -12px;
+  bottom: -12px;
+}
+
+/* 🔳 Brutal Buttons */
+.noir-button {
+  font-family: var(--font-stark);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--noir-black);
+  color: var(--noir-white);
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.1s;
+}
+
+.noir-button:hover {
+  transform: translate(-2px, -2px);
+}
+
+.noir-button:active {
+  transform: translate(0, 0);
+}
+
+.noir-button::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: -4px;
+  bottom: -4px;
+  background: var(--noir-gray-4);
+  z-index: -1;
+}
+
+.noir-button:hover::before {
+  top: 6px;
+  left: 6px;
+  right: -6px;
+  bottom: -6px;
+}
+
+/* 📊 Brutal Table */
+.noir-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 3px solid var(--noir-black);
+}
+
+.noir-table thead {
+  background: var(--noir-black);
+  color: var(--noir-white);
+}
+
+.noir-table th,
+.noir-table td {
+  font-family: var(--font-mono);
+  padding: var(--space-md);
+  text-align: left;
+  border: 2px solid var(--noir-black);
+}
+
+.noir-table tbody tr:hover {
+  background: var(--noir-gray-7);
+}
+
+/* 📐 Brutal Grid - 비대칭 레이아웃 */
+.noir-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0;
+}
+
+.noir-grid-item {
+  border: 3px solid var(--noir-black);
+  padding: var(--space-xl);
+}
+
+.noir-grid-item:nth-child(3n) {
+  grid-column: span 2;
+}
+
+/* 🔲 Brutal Forms */
+.noir-input {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  width: 100%;
+  padding: var(--space-md);
+  background: var(--noir-white);
+  border: 3px solid var(--noir-black);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.noir-input:focus {
+  background: var(--noir-gray-8);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--noir-black);
+}
+
+.noir-label {
+  font-family: var(--font-stark);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: var(--space-sm);
+}
+
+/* 🎭 Hover States - 반전 효과 */
+.noir-invert-hover {
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.noir-invert-hover:hover {
+  background: var(--noir-black);
+  color: var(--noir-white);
+  transform: scale(1.02);
+}
+
+/* 📏 Brutal Divider */
+.noir-divider {
+  border: none;
+  height: 4px;
+  background: var(--noir-black);
+  margin: var(--space-xl) 0;
+}
+
+.noir-divider.thick {
+  height: 8px;
+}
+
+.noir-divider.dashed {
+  background: repeating-linear-gradient(
+    to right,
+    var(--noir-black) 0,
+    var(--noir-black) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+}
+
+/* 🔤 Glitch Text Effect */
+@keyframes noir-glitch {
+  0% {
+    text-shadow:
+      2px 2px 0 var(--noir-gray-4),
+      -2px -2px 0 var(--noir-gray-6);
+  }
+  25% {
+    text-shadow:
+      -2px 2px 0 var(--noir-gray-4),
+      2px -2px 0 var(--noir-gray-6);
+  }
+  50% {
+    text-shadow:
+      2px -2px 0 var(--noir-gray-4),
+      -2px 2px 0 var(--noir-gray-6);
+  }
+  75% {
+    text-shadow:
+      -2px -2px 0 var(--noir-gray-4),
+      2px 2px 0 var(--noir-gray-6);
+  }
+  100% {
+    text-shadow:
+      2px 2px 0 var(--noir-gray-4),
+      -2px -2px 0 var(--noir-gray-6);
+  }
+}
+
+.noir-glitch:hover {
+  animation: noir-glitch 0.3s infinite;
+}
+
+/* 🎯 Focus Trap - 극단적 포커스 */
+.noir-focus-trap:focus-within {
+  outline: 8px solid var(--noir-black);
+  outline-offset: 8px;
+}
+
+/* 📱 Responsive Brutalism */
+@media (max-width: 768px) {
+  .noir-headline {
+    font-size: clamp(3rem, 15vw, 6rem);
+  }
+
+  .noir-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .noir-grid-item:nth-child(3n) {
+    grid-column: span 1;
+  }
+}
+
+/* 🚫 No Motion - 모션 완전 배제 옵션 */
+.noir-no-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Print Styles - 인쇄물 스타일 */
+@media print {
+  .noir-container {
+    background: white !important;
+    color: black !important;
+  }
+
+  .noir-card::after,
+  .noir-button::before {
+    display: none !important;
+  }
+
+  .noir-headline {
+    page-break-after: avoid;
+  }
+}

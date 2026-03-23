@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Data Orchestra Design System */
+@import '../styles/data-orchestra.css';
+
+/* Quantum Particles Design System */
+@import '../styles/quantum-particles.css';
+
 /* ═══════════════════════════════════════════
    AURORA — Dark Luxury Korean Fintech CRM
    오로라 디자인 시스템
@@ -98,13 +104,19 @@
 }
 
 /* ── Base ── */
-html { color-scheme: dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html {
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden; /* 전역 좌우 스크롤 차단 */
+}
 
 body {
   background: var(--aurora-bg);
   color: var(--aurora-text);
   font-family: var(--font-sans);
   line-height: 1.6;
+  overflow-x: hidden; /* 전역 좌우 스크롤 차단 */
 }
 
 /* ── Noise Overlay ── */
@@ -122,11 +134,11 @@ body::before {
 
 ::selection { background: rgba(129,140,248,0.3); color: #fff; }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+/* ── Scrollbar — 심플 thin 디자인 ── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
 
 /* ── Keyframes ── */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

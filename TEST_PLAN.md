@@ -32,7 +32,7 @@ npx tsx test-data-setup.ts
 ```
 
 생성되는 테스트 데이터:
-- **관리자**: admin@admin / Admin1234!
+- **관리자**: admin@google.com / Admin1234!
 - **조교1**: consultant1@test.com / whry1234! (초기 비밀번호)
 - **조교2**: consultant2@test.com / Test5678! (변경된 비밀번호)
 - **테스트 고객**: 11명 (다양한 상태)

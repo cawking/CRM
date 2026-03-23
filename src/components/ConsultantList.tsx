@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useReducer, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -14,6 +14,119 @@ type Consultant = {
   mustChangePassword: boolean
   createdAt: string
   _count: { assignments: number }
+}
+
+// ─── State Types ────────────────────────────────────────────────────────────
+
+type ConsultantCardState = {
+  // 조교 기본 정보
+  isActive: boolean
+  isAssignable: boolean
+  name: string
+  email: string
+  mustChangePw: boolean
+
+  // 편집 상태
+  isEditingName: boolean
+  isEditingEmail: boolean
+  nameInput: string
+  emailInput: string
+
+  // 비밀번호 관련
+  showPwReset: boolean
+  newPassword: string
+  showPwChange: boolean
+  changePw: string
+
+  // 고객 목록
+  showCustomers: boolean
+  customers: { id: string; name: string; phone: string | null }[]
+  loadingCustomers: boolean
+
+  // UI 상태
+  saving: boolean
+  error: string | null
+  successMsg: string | null
+}
+
+type ConsultantCardAction =
+  | { type: 'SET_ACTIVE'; value: boolean }
+  | { type: 'SET_ASSIGNABLE'; value: boolean }
+  | { type: 'SET_NAME'; value: string }
+  | { type: 'SET_EMAIL'; value: string }
+  | { type: 'SET_MUST_CHANGE_PW'; value: boolean }
+  | { type: 'START_EDIT_NAME' }
+  | { type: 'CANCEL_EDIT_NAME' }
+  | { type: 'START_EDIT_EMAIL' }
+  | { type: 'CANCEL_EDIT_EMAIL' }
+  | { type: 'SET_NAME_INPUT'; value: string }
+  | { type: 'SET_EMAIL_INPUT'; value: string }
+  | { type: 'TOGGLE_PW_RESET' }
+  | { type: 'SET_NEW_PASSWORD'; value: string }
+  | { type: 'TOGGLE_PW_CHANGE' }
+  | { type: 'SET_CHANGE_PW'; value: string }
+  | { type: 'TOGGLE_CUSTOMERS' }
+  | { type: 'SET_CUSTOMERS'; value: { id: string; name: string; phone: string | null }[] }
+  | { type: 'SET_LOADING_CUSTOMERS'; value: boolean }
+  | { type: 'SET_SAVING'; value: boolean }
+  | { type: 'SET_ERROR'; value: string | null }
+  | { type: 'SET_SUCCESS_MSG'; value: string | null }
+  | { type: 'RESET_MESSAGES' }
+
+function consultantCardReducer(state: ConsultantCardState, action: ConsultantCardAction): ConsultantCardState {
+  switch (action.type) {
+    case 'SET_ACTIVE':
+      return { ...state, isActive: action.value }
+    case 'SET_ASSIGNABLE':
+      return { ...state, isAssignable: action.value }
+    case 'SET_NAME':
+      return { ...state, name: action.value }
+    case 'SET_EMAIL':
+      return { ...state, email: action.value }
+    case 'SET_MUST_CHANGE_PW':
+      return { ...state, mustChangePw: action.value }
+
+    case 'START_EDIT_NAME':
+      return { ...state, isEditingName: true, nameInput: state.name }
+    case 'CANCEL_EDIT_NAME':
+      return { ...state, isEditingName: false, nameInput: state.name }
+    case 'START_EDIT_EMAIL':
+      return { ...state, isEditingEmail: true, emailInput: state.email }
+    case 'CANCEL_EDIT_EMAIL':
+      return { ...state, isEditingEmail: false, emailInput: state.email }
+    case 'SET_NAME_INPUT':
+      return { ...state, nameInput: action.value }
+    case 'SET_EMAIL_INPUT':
+      return { ...state, emailInput: action.value }
+
+    case 'TOGGLE_PW_RESET':
+      return { ...state, showPwReset: !state.showPwReset, newPassword: state.showPwReset ? 'whry1234!' : state.newPassword }
+    case 'SET_NEW_PASSWORD':
+      return { ...state, newPassword: action.value }
+    case 'TOGGLE_PW_CHANGE':
+      return { ...state, showPwChange: !state.showPwChange, changePw: '' }
+    case 'SET_CHANGE_PW':
+      return { ...state, changePw: action.value }
+
+    case 'TOGGLE_CUSTOMERS':
+      return { ...state, showCustomers: !state.showCustomers }
+    case 'SET_CUSTOMERS':
+      return { ...state, customers: action.value }
+    case 'SET_LOADING_CUSTOMERS':
+      return { ...state, loadingCustomers: action.value }
+
+    case 'SET_SAVING':
+      return { ...state, saving: action.value }
+    case 'SET_ERROR':
+      return { ...state, error: action.value }
+    case 'SET_SUCCESS_MSG':
+      return { ...state, successMsg: action.value }
+    case 'RESET_MESSAGES':
+      return { ...state, error: null, successMsg: null }
+
+    default:
+      return state
+  }
 }
 
 // ─── 토글 버튼 ────────────────────────────────────────────────────────────────
@@ -58,149 +171,167 @@ function Toggle({
 function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const router = useRouter()
   const t = useTranslations('consultants')
-  const [isActive, setIsActive] = useState(consultant.isActive)
-  const [isAssignable, setIsAssignable] = useState(consultant.isAssignable)
-  const [name, setName] = useState(consultant.name)
-  const [email, setEmail] = useState(consultant.email)
-  const [isEditingName, setIsEditingName] = useState(false)
-  const [isEditingEmail, setIsEditingEmail] = useState(false)
-  const [nameInput, setNameInput] = useState(consultant.name)
-  const [emailInput, setEmailInput] = useState(consultant.email)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [showCustomers, setShowCustomers] = useState(false)
-  const [customers, setCustomers] = useState<{ id: string; name: string; phone: string | null }[]>([])
-  const [loadingCustomers, setLoadingCustomers] = useState(false)
-  const [mustChangePw, setMustChangePw] = useState(consultant.mustChangePassword)
-  const [showPwReset, setShowPwReset] = useState(false)
   const DEFAULT_PASSWORD = 'whry1234!' // 초기 패스워드 설정
-  const [newPassword, setNewPassword] = useState(DEFAULT_PASSWORD)
-  const [showPwChange, setShowPwChange] = useState(false)
-  const [changePw, setChangePw] = useState('')
 
-  async function loadCustomers() {
-    if (showCustomers) { setShowCustomers(false); return }
-    setShowCustomers(true)
-    setLoadingCustomers(true)
+  // useReducer로 모든 상태 통합
+  const [state, dispatch] = useReducer(consultantCardReducer, {
+    // 조교 기본 정보
+    isActive: consultant.isActive,
+    isAssignable: consultant.isAssignable,
+    name: consultant.name,
+    email: consultant.email,
+    mustChangePw: consultant.mustChangePassword,
+
+    // 편집 상태
+    isEditingName: false,
+    isEditingEmail: false,
+    nameInput: consultant.name,
+    emailInput: consultant.email,
+
+    // 비밀번호 관련
+    showPwReset: false,
+    newPassword: DEFAULT_PASSWORD,
+    showPwChange: false,
+    changePw: '',
+
+    // 고객 목록
+    showCustomers: false,
+    customers: [],
+    loadingCustomers: false,
+
+    // UI 상태
+    saving: false,
+    error: null,
+    successMsg: null,
+  })
+
+  // Vercel Best Practice: rerender-functional-setstate - dispatch는 안정적이므로 의존성에서 제거
+  const loadCustomers = useCallback(async () => {
+    if (state.showCustomers) {
+      dispatch({ type: 'TOGGLE_CUSTOMERS' })
+      return
+    }
+    dispatch({ type: 'TOGGLE_CUSTOMERS' })
+    dispatch({ type: 'SET_LOADING_CUSTOMERS', value: true })
     try {
       const res = await fetch(`/api/consultants/${consultant.id}/customers`)
-      if (res.ok) setCustomers(await res.json())
+      if (res.ok) {
+        const data = await res.json()
+        dispatch({ type: 'SET_CUSTOMERS', value: data })
+      }
     } catch { /* ignore */ }
-    setLoadingCustomers(false)
-  }
+    dispatch({ type: 'SET_LOADING_CUSTOMERS', value: false })
+  }, [consultant.id, state.showCustomers, dispatch])
 
-  async function patch(fields: Record<string, unknown>) {
-    setSaving(true)
-    setError(null)
-    setSuccessMsg(null)
+  const patch = useCallback(async (fields: Record<string, unknown>) => {
+    dispatch({ type: 'SET_SAVING', value: true })
+    dispatch({ type: 'RESET_MESSAGES' })
     const res = await fetch(`/api/consultants/${consultant.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
     })
-    setSaving(false)
+    dispatch({ type: 'SET_SAVING', value: false })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
-      setError(data.error ?? t('saveFailed'))
-      setIsActive(consultant.isActive)
-      setIsAssignable(consultant.isAssignable)
-      setName(name)
-      setEmail(email)
+      dispatch({ type: 'SET_ERROR', value: data.error ?? t('saveFailed') })
+      // 실패 시 원래 값으로 복원
+      dispatch({ type: 'SET_ACTIVE', value: consultant.isActive })
+      dispatch({ type: 'SET_ASSIGNABLE', value: consultant.isAssignable })
+      dispatch({ type: 'SET_NAME', value: consultant.name })
+      dispatch({ type: 'SET_EMAIL', value: consultant.email })
       return false
     }
     router.refresh()
     return true
-  }
+  }, [consultant.id, consultant.isActive, consultant.isAssignable, consultant.name, consultant.email, router, t])
 
-  function handleActiveToggle(v: boolean) {
-    setIsActive(v)
-    if (!v) setIsAssignable(false)
+  const handleActiveToggle = useCallback((v: boolean) => {
+    dispatch({ type: 'SET_ACTIVE', value: v })
+    if (!v) dispatch({ type: 'SET_ASSIGNABLE', value: false })
     patch({ isActive: v, ...(v === false ? { isAssignable: false } : {}) })
-  }
+  }, [patch])
 
-  function handleAssignableToggle(v: boolean) {
-    setIsAssignable(v)
+  const handleAssignableToggle = useCallback((v: boolean) => {
+    dispatch({ type: 'SET_ASSIGNABLE', value: v })
     patch({ isAssignable: v })
-  }
+  }, [patch])
 
-  async function saveName() {
-    const trimmedName = nameInput.trim()
+  const saveName = useCallback(async () => {
+    const trimmedName = state.nameInput.trim()
 
     if (!trimmedName) return // Prevent empty name
-    if (trimmedName === name) {
-      setIsEditingName(false)
+    if (trimmedName === state.name) {
+      dispatch({ type: 'CANCEL_EDIT_NAME' })
       return
     }
 
     const ok = await patch({ name: trimmedName })
     if (ok) {
-      setName(trimmedName)
-      setIsEditingName(false)
-      setSuccessMsg('담당자명이 변경되었습니다.')
+      dispatch({ type: 'SET_NAME', value: trimmedName })
+      dispatch({ type: 'CANCEL_EDIT_NAME' })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: '담당자명이 변경되었습니다.' })
     }
-  }
+  }, [state.nameInput, state.name, patch])
 
-  async function saveEmail() {
-    const trimmedEmail = emailInput.trim().toLowerCase()
+  const saveEmail = useCallback(async () => {
+    const trimmedEmail = state.emailInput.trim().toLowerCase()
 
-    if (trimmedEmail === email) {
-      setIsEditingEmail(false)
+    if (trimmedEmail === state.email) {
+      dispatch({ type: 'CANCEL_EDIT_EMAIL' })
       return
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError(t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.')
+      dispatch({ type: 'SET_ERROR', value: t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.' })
       return
     }
 
     const ok = await patch({ email: trimmedEmail })
     if (ok) {
-      setEmail(trimmedEmail)
-      setIsEditingEmail(false)
-      setSuccessMsg('이메일이 변경되었습니다.')
+      dispatch({ type: 'SET_EMAIL', value: trimmedEmail })
+      dispatch({ type: 'CANCEL_EDIT_EMAIL' })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: '이메일이 변경되었습니다.' })
     }
-  }
+  }, [state.emailInput, state.email, patch, t])
 
-  function cancelNameEdit() {
-    setNameInput(name)
-    setIsEditingName(false)
-  }
+  const cancelNameEdit = useCallback(() => {
+    dispatch({ type: 'CANCEL_EDIT_NAME' })
+  }, [])
 
-  function cancelEmailEdit() {
-    setEmailInput(email)
-    setIsEditingEmail(false)
-  }
+  const cancelEmailEdit = useCallback(() => {
+    dispatch({ type: 'CANCEL_EDIT_EMAIL' })
+  }, [])
 
-  function handleNameKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  const handleNameKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') cancelNameEdit()
     if (e.key === 'Enter') saveName()
-  }
+  }, [cancelNameEdit, saveName])
 
-  function handleEmailKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  const handleEmailKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') cancelEmailEdit()
     if (e.key === 'Enter') saveEmail()
-  }
+  }, [cancelEmailEdit, saveEmail])
 
-  async function handlePwReset() {
-    const ok = await patch({ password: newPassword, mustChangePassword: true })
+  const handlePwReset = useCallback(async () => {
+    const ok = await patch({ password: state.newPassword, mustChangePassword: true })
     if (ok) {
-      setMustChangePw(true)
-      setShowPwReset(false)
-      setNewPassword(DEFAULT_PASSWORD)
-      setSuccessMsg(`비밀번호가 초기화되었습니다. (${DEFAULT_PASSWORD})`)
+      dispatch({ type: 'SET_MUST_CHANGE_PW', value: true })
+      dispatch({ type: 'TOGGLE_PW_RESET' })
+      dispatch({ type: 'SET_NEW_PASSWORD', value: DEFAULT_PASSWORD })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: `비밀번호가 초기화되었습니다. (${DEFAULT_PASSWORD})` })
     }
-  }
+  }, [state.newPassword, patch, DEFAULT_PASSWORD])
 
-  async function handlePwChange() {
-    const ok = await patch({ password: changePw, mustChangePassword: false })
+  const handlePwChange = useCallback(async () => {
+    const ok = await patch({ password: state.changePw, mustChangePassword: false })
     if (ok) {
-      setMustChangePw(false)
-      setShowPwChange(false)
-      setChangePw('')
-      setSuccessMsg('비밀번호가 성공적으로 변경되었습니다.')
+      dispatch({ type: 'SET_MUST_CHANGE_PW', value: false })
+      dispatch({ type: 'TOGGLE_PW_CHANGE' })
+      dispatch({ type: 'SET_CHANGE_PW', value: '' })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: '비밀번호가 성공적으로 변경되었습니다.' })
     }
-  }
+  }, [state.changePw, patch])
 
   const inputStyle = {
     background: 'var(--aurora-surface-3)',
@@ -211,19 +342,19 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
   return (
     <div
-      className={`glass-card p-5 transition-opacity ${!isActive ? 'opacity-50' : ''}`}
+      className={`glass-card p-5 transition-opacity ${!state.isActive ? 'opacity-50' : ''}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 pr-4">
           {/* 담당자명 편집 */}
-          {isEditingName ? (
+          {state.isEditingName ? (
             <div className="flex items-center gap-1.5 mb-1">
               <input
                 type="text"
                 name="consultant-name"
                 autoComplete="name"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
+                value={state.nameInput}
+                onChange={(e) => dispatch({ type: 'SET_NAME_INPUT', value: e.target.value })}
                 onKeyDown={handleNameKeyDown}
                 autoFocus
                 className="text-sm font-semibold rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
@@ -233,7 +364,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               <button
                 type="button"
                 onClick={saveName}
-                disabled={saving}
+                disabled={state.saving}
                 className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
@@ -257,16 +388,16 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 className="text-sm font-semibold truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
                 style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editName')}
-                onClick={() => setIsEditingName(true)}
+                onClick={() => dispatch({ type: 'START_EDIT_NAME' })}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setIsEditingName(true)
+                  if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_NAME' })
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text)' }}
               >
-                {name}
+                {state.name}
               </p>
-              {mustChangePw && (
+              {state.mustChangePw && (
                 <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
                   style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
                   초기PW
@@ -274,7 +405,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               )}
               <button
                 type="button"
-                onClick={() => setIsEditingName(true)}
+                onClick={() => dispatch({ type: 'START_EDIT_NAME' })}
                 className="text-[10px] px-1.5 py-0.5 rounded opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
                 style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
               >
@@ -284,15 +415,15 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           )}
 
           {/* 이메일 편집 */}
-          {isEditingEmail ? (
+          {state.isEditingEmail ? (
             <div className="flex items-center gap-1.5">
               <input
                 type="email"
                 name="consultant-email"
                 autoComplete="email"
                 spellCheck={false}
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
+                value={state.emailInput}
+                onChange={(e) => dispatch({ type: 'SET_EMAIL_INPUT', value: e.target.value })}
                 onKeyDown={handleEmailKeyDown}
                 autoFocus
                 className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
@@ -302,7 +433,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               <button
                 type="button"
                 onClick={saveEmail}
-                disabled={saving}
+                disabled={state.saving}
                 className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
@@ -326,18 +457,18 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 className="text-xs truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
                 style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editEmail')}
-                onClick={() => setIsEditingEmail(true)}
+                onClick={() => dispatch({ type: 'START_EDIT_EMAIL' })}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setIsEditingEmail(true)
+                  if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_EMAIL' })
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-muted)' }}
               >
-                {email}
+                {state.email}
               </p>
               <button
                 type="button"
-                onClick={() => setIsEditingEmail(true)}
+                onClick={() => dispatch({ type: 'START_EDIT_EMAIL' })}
                 className="text-[10px] px-1.5 py-0.5 rounded opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
                 style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
               >
@@ -366,20 +497,20 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       <div className="mt-4 pt-4 flex items-center gap-6" style={{ borderTop: '1px solid var(--aurora-border)' }}>
         <div className="flex items-center gap-2 select-none">
           <Toggle
-            checked={isActive}
+            checked={state.isActive}
             onChange={handleActiveToggle}
             label={t('toggleActive')}
-            disabled={saving}
+            disabled={state.saving}
           />
           <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('active')}</span>
         </div>
 
         <div className="flex items-center gap-2 select-none">
           <Toggle
-            checked={isAssignable}
+            checked={state.isAssignable}
             onChange={handleAssignableToggle}
             label={t('toggleAssignable')}
-            disabled={saving || !isActive}
+            disabled={state.saving || !state.isActive}
           />
           <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('assignable')}</span>
         </div>
@@ -394,9 +525,9 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <button
           type="button"
           onClick={() => {
-            setNewPassword(DEFAULT_PASSWORD); // 초기화 시 기본 패스워드 자동 입력
-            setShowPwReset(true);
-            setShowPwChange(false);
+            dispatch({ type: 'SET_NEW_PASSWORD', value: DEFAULT_PASSWORD }); // 초기화 시 기본 패스워드 자동 입력
+            dispatch({ type: 'TOGGLE_PW_RESET' });
+            if (state.showPwChange) dispatch({ type: 'TOGGLE_PW_CHANGE' });
           }}
           className="text-xs px-2.5 py-1 rounded-lg transition-colors font-medium"
           style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}
@@ -405,20 +536,23 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         </button>
         <button
           type="button"
-          onClick={() => { setShowPwChange(true); setShowPwReset(false) }}
+          onClick={() => {
+            dispatch({ type: 'TOGGLE_PW_CHANGE' });
+            if (state.showPwReset) dispatch({ type: 'TOGGLE_PW_RESET' });
+          }}
           className="text-xs px-2.5 py-1 rounded-lg transition-colors font-medium"
           style={{ background: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' }}
         >
           비밀번호 변경
         </button>
         <span className="text-xs self-center ml-auto font-medium"
-          style={{ color: mustChangePw ? 'var(--aurora-amber)' : 'var(--aurora-emerald)' }}>
-          {mustChangePw ? '초기PW 사용중' : '변경완료'}
+          style={{ color: state.mustChangePw ? 'var(--aurora-amber)' : 'var(--aurora-emerald)' }}>
+          {state.mustChangePw ? '초기PW 사용중' : '변경완료'}
         </span>
       </div>
 
       {/* 비밀번호 초기화 폼 */}
-      {showPwReset && (
+      {state.showPwReset && (
         <div className="mt-2 p-3 rounded-lg space-y-2"
           style={{ background: 'var(--aurora-amber-glow)', border: '1px solid rgba(251,191,36,0.2)' }}>
           <div className="flex items-center justify-between">
@@ -434,8 +568,8 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             autoComplete="new-password"
             spellCheck={false}
             aria-label="초기화 비밀번호"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
+            value={state.newPassword}
+            onChange={(e) => dispatch({ type: 'SET_NEW_PASSWORD', value: e.target.value })}
             placeholder="초기 비밀번호"
             minLength={8}
             readOnly
@@ -446,7 +580,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <button
               type="button"
               onClick={handlePwReset}
-              disabled={saving || newPassword.length < 8}
+              disabled={state.saving || state.newPassword.length < 8}
               className="text-xs px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
               style={{ background: 'var(--aurora-amber)', color: '#000' }}
             >
@@ -454,7 +588,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             </button>
             <button
               type="button"
-              onClick={() => { setShowPwReset(false); setNewPassword(DEFAULT_PASSWORD) }}
+              onClick={() => { dispatch({ type: 'TOGGLE_PW_RESET' }); dispatch({ type: 'SET_NEW_PASSWORD', value: DEFAULT_PASSWORD }) }}
               className="text-xs px-3 py-1.5 rounded-lg transition-colors"
               style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
             >
@@ -465,7 +599,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       )}
 
       {/* 비밀번호 변경 폼 */}
-      {showPwChange && (
+      {state.showPwChange && (
         <div className="mt-2 p-3 rounded-lg space-y-2"
           style={{ background: 'rgba(129,140,248,0.08)', border: '1px solid rgba(129,140,248,0.2)' }}>
           <p className="text-xs font-medium" style={{ color: 'var(--aurora-primary-light)' }}>새 비밀번호 설정</p>
@@ -475,8 +609,8 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             autoComplete="new-password"
             spellCheck={false}
             aria-label="새 비밀번호"
-            value={changePw}
-            onChange={(e) => setChangePw(e.target.value)}
+            value={state.changePw}
+            onChange={(e) => dispatch({ type: 'SET_CHANGE_PW', value: e.target.value })}
             placeholder="새 비밀번호 (8자 이상)"
             minLength={8}
             className="w-full rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2"
@@ -486,7 +620,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <button
               type="button"
               onClick={handlePwChange}
-              disabled={saving || changePw.length < 8}
+              disabled={state.saving || state.changePw.length < 8}
               className="text-xs px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
               style={{ background: 'var(--aurora-primary)', color: '#fff' }}
             >
@@ -494,7 +628,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             </button>
             <button
               type="button"
-              onClick={() => { setShowPwChange(false); setChangePw('') }}
+              onClick={() => { dispatch({ type: 'TOGGLE_PW_CHANGE' }); dispatch({ type: 'SET_CHANGE_PW', value: '' }) }}
               className="text-xs px-3 py-1.5 rounded-lg transition-colors"
               style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
             >
@@ -505,25 +639,25 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       )}
 
       <div aria-live="polite">
-        {error && (
+        {state.error && (
           <p className="text-xs mt-2 px-2 py-1 rounded-lg"
-            style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{error}</p>
+            style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{state.error}</p>
         )}
-        {successMsg && (
+        {state.successMsg && (
           <p className="text-xs mt-2 px-2 py-1 rounded-lg"
-            style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{successMsg}</p>
+            style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{state.successMsg}</p>
         )}
       </div>
 
-      {showCustomers && (
+      {state.showCustomers && (
         <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--aurora-border)' }}>
-          {loadingCustomers ? (
+          {state.loadingCustomers ? (
             <p className="text-xs text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>로딩 중…</p>
-          ) : customers.length === 0 ? (
+          ) : state.customers.length === 0 ? (
             <p className="text-xs text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>담당 고객이 없습니다.</p>
           ) : (
             <div className="space-y-1 max-h-48 overflow-y-auto">
-              {customers.map((c) => (
+              {state.customers.map((c) => (
                 <Link
                   key={c.id}
                   href={`/dashboard/customers/${c.id}`}
@@ -675,7 +809,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       </div>
 
       <div aria-live="polite">
-        {error && (
+        {state.error && (
           <p className="text-xs rounded-lg px-3 py-2"
             style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}>
             {error}

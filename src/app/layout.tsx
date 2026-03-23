@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Gothic_A1, Outfit, JetBrains_Mono } from 'next/font/google'
+import { Gothic_A1, Outfit, JetBrains_Mono, Bebas_Neue, Oxanium } from 'next/font/google'
 import './globals.css'
 import SessionProvider from '@/components/SessionProvider'
 import { NextIntlClientProvider } from 'next-intl'
@@ -28,6 +28,23 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400'], // 500 제거 (약 60KB 절감)
   display: 'swap',
   preload: false, // 코드 폰트는 preload 불필요
+})
+
+// Data Orchestra / Quantum Particles 디자인 시스템 폰트
+const bebasNeue = Bebas_Neue({
+  variable: '--font-bebas-neue',
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+})
+
+const oxanium = Oxanium({
+  variable: '--font-oxanium',
+  subsets: ['latin'],
+  weight: ['400', '600', '800'],
+  display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
@@ -85,7 +102,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${gothicA1.variable} ${outfit.variable} ${jetbrainsMono.variable} antialiased`}>
+      <body className={`${gothicA1.variable} ${outfit.variable} ${jetbrainsMono.variable} ${bebasNeue.variable} ${oxanium.variable} antialiased`}>
         <NextIntlClientProvider messages={messages}>
           <SessionProvider>{children}</SessionProvider>
         </NextIntlClientProvider>

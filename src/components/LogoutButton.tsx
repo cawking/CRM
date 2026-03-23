@@ -10,6 +10,7 @@ export default function LogoutButton() {
       onClick={() => signOut({ callbackUrl: '/login' })}
       className="text-sm px-3 py-1.5 rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2"
       style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+      aria-label={t('logout')}
       onMouseEnter={(e) => {
         e.currentTarget.style.color = 'var(--aurora-rose)'
         e.currentTarget.style.background = 'var(--aurora-rose-glow)'
