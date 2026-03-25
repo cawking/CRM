@@ -348,7 +348,14 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <div className="min-w-0 flex-1 pr-4">
           {/* 담당자명 편집 */}
           {state.isEditingName ? (
-            <div className="flex items-center gap-1.5 mb-1">
+            <div className="flex items-center gap-1.5 mb-1"
+              onBlur={(e) => {
+                // 클릭한 대상이 자식 요소가 아닌 경우에만 취소
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  cancelNameEdit()
+                }
+              }}
+            >
               <input
                 type="text"
                 name="consultant-name"
@@ -416,7 +423,14 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
           {/* 이메일 편집 */}
           {state.isEditingEmail ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5"
+              onBlur={(e) => {
+                // 클릭한 대상이 자식 요소가 아닌 경우에만 취소
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  cancelEmailEdit()
+                }
+              }}
+            >
               <input
                 type="email"
                 name="consultant-email"
@@ -515,7 +529,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('assignable')}</span>
         </div>
 
-        {saving && (
+        {state.saving && (
           <span className="text-xs ml-auto" style={{ color: 'var(--aurora-text-muted)' }}>{t('saving')}</span>
         )}
       </div>
