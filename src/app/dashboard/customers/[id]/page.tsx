@@ -205,7 +205,6 @@ export default async function CustomerDetailPage({
         customerId={customerId}
         isAdmin={isAdmin}
         t={translations}
-        onClose={() => {}}
       />
 
       {/* 상담 기록 섹션 */}

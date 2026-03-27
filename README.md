@@ -15,7 +15,7 @@ Next.js 16 (App Router), PostgreSQL, Prisma ORM으로 구축된 모던 풀스택
 ## 🔑 초기 관리자(Admin) 접속 정보
 - **이메일**: `admin@google.com` (`.env.local`의 `ADMIN_SEED_EMAIL`)
 - **비밀번호**: `Admin1234!` (`.env.local`의 `ADMIN_SEED_PASSWORD`)
-- *최초 관리자 로그인 시 비밀번호 변경이 요구됩니다.*
+- *관리자는 초기 패스워드 변경 요구를 건너뛸 수 있습니다 (v2.5.0 변경사항)*
 
 ## 👥 조교(Consultant) 계정 관리
 - **초기 패스워드**: `whry1234!` (자동 설정)
@@ -32,9 +32,9 @@ Next.js 16 (App Router), PostgreSQL, Prisma ORM으로 구축된 모던 풀스택
 | 인증 | NextAuth.js 기반 자격증명 로그인 + 초기 패스워드 강제 변경 |
 | 비밀번호 정책 | 대소문자, 숫자, 특수문자 포함 8자 이상 + 실시간 검증 UI |
 | RBAC | ADMIN / CONSULTANT 역할 분리 |
-| 고객 관리 | 고객 목록 조회 (페이지네이션, 상태 필터, 다국어 통계 카드) |
-| 고객 상세 | 3개 탭 (상담정보/준비사항/특이사항), 권한별 필드 접근 제한 |
-| 조교 관리 | 개별 필드 수정, 초기 패스워드 자동 설정, 2열 그리드 레이아웃 |
+| 고객 관리 | 고객 목록 조회 (페이지네이션, 상태 필터, 다국어 통계 카드), 최신순 기본 정렬 |
+| 고객 상세 | 5개 탭 (기본정보/상담정보/준비사항/특이사항/메모), 권한별 필드 접근 제한 |
+| 조교 관리 | 개별 필드 수정, 휴대전화/은행정보 관리, 초기 패스워드 자동 설정, 2열 그리드 레이아웃 |
 | 권한 차별화 | 조교: 담당 고객만 조회, 관리자메모 읽기전용 / 관리자: 전체 접근 |
 | 배정 | Round-Robin 자동 배정 + 관리자 수동 재배정 |
 | 상담 히스토리 | Append-only 상담 로그 (DB 트리거로 수정/삭제 차단) |
@@ -70,6 +70,36 @@ npm run dev
 
 브라우저에서 [http://localhost:3000](http://localhost:3000) 접속.  
 (초기 관리자 계정 정보는 문서 최상단을 참조하세요)
+
+---
+
+## 📝 최근 업데이트 (v2.5.0 - 2026-03-27)
+
+### 고객 상담 기능 개선
+- **통화상태 옵션 확장**
+  - "세미나 안내 문자 발송" 옵션 추가
+  - 고객 상담 추적을 위한 세분화된 상태 관리
+
+### 관리자 권한 개선
+- **초기 패스워드 정책 차별화**
+  - ADMIN 역할: 초기 패스워드 변경 요구 스킵 가능
+  - CONSULTANT/USER 역할: 기존대로 초기 패스워드 변경 필수
+  - middleware.ts에 역할별 분기 로직 구현
+
+### 기술적 개선
+- **Turbopack 안정화**
+  - Next.js 16.1.6 Turbopack 폰트 모듈 에러 해결
+  - 개발 서버 안정성 향상
+
+### 이전 업데이트 (v2.4.x)
+- **조교 관리 페이지 개선**: 2열 그리드, 휴대전화/은행정보 필드 추가
+- **비밀번호 정책 강화**: 실시간 복잡도 검증 UI, 한글 오류 메시지
+- **권한 시스템 강화**: 필드별 상세 권한 관리, 관리자 전용 필드 보호
+
+### 레이아웃 개선
+- **사이드바 하단 고정**: 사용자 정보, 언어 전환, 로그아웃을 사이드바 하단에 고정 배치
+- **역할 배지 이동**: CRM 관리 역할 표시를 사이드바로 이동
+- **뷰포트 하단 고정**: 사용자 패널이 스크롤과 관계없이 항상 하단에 표시
 
 ---
 
@@ -297,3 +327,38 @@ docker compose -f docker-compose.prod.ssl.yml --env-file .env.prod restart nginx
 | `LINKCELL_WEBHOOK_SECRET` | ✅ | Linkcell 웹훅 HMAC 시크릿 |
 | `DOMAIN` | HTTPS 전용 | 서버 도메인 (예: `example.com`) |
 | `LETSENCRYPT_EMAIL` | HTTPS 전용 | Let's Encrypt 알림 이메일 |
+
+---
+
+## 📊 데이터베이스 스키마 주요 변경사항
+
+### User (조교/관리자) 테이블 확장
+```prisma
+model User {
+  // 기존 필드
+  id                 String
+  email              String
+  name               String
+  password           String
+  role               Role
+  isActive           Boolean
+  isAssignable       Boolean
+  mustChangePassword Boolean
+
+  // 신규 추가 필드 (v2.5.0)
+  phone              String?  // 휴대전화번호
+  bankName           String?  // 은행명
+  bankAccount        String?  // 계좌번호
+}
+```
+
+### AuditLog 액션 추가
+```prisma
+enum AuditAction {
+  // 기존 액션들...
+
+  // 신규 추가 (v2.5.0)
+  CONSULTANT_PHONE_CHANGED  // 조교 휴대전화 변경
+  CONSULTANT_BANK_CHANGED   // 조교 은행정보 변경
+}
+```

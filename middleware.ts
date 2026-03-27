@@ -13,8 +13,10 @@ export async function middleware(req: NextRequest) {
 
   // mustChangePassword: dashboard 접근 시 settings로 강제 리다이렉트
   // (settings 페이지 자체와 password API는 허용)
+  // 단, ADMIN 역할은 패스워드 변경을 건너뜀
   if (
     token.mustChangePassword &&
+    token.role !== 'ADMIN' &&
     pathname.startsWith('/dashboard') &&
     pathname !== '/dashboard/settings'
   ) {

@@ -15,6 +15,9 @@ export async function GET() {
       id: true,
       name: true,
       email: true,
+      phone: true,
+      bankName: true,
+      bankAccount: true,
       isActive: true,
       isAssignable: true,
       mustChangePassword: true,
@@ -37,7 +40,7 @@ export async function POST(req: NextRequest) {
   if (error) return error
 
   const body = await req.json()
-  const { name, email, password } = body
+  const { name, email, password, phone } = body
 
   if (!name?.trim()) {
     return NextResponse.json({ error: 'name is required' }, { status: 400 })
@@ -47,6 +50,14 @@ export async function POST(req: NextRequest) {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     return NextResponse.json({ error: 'invalid email format' }, { status: 400 })
+  }
+  if (!phone?.trim()) {
+    return NextResponse.json({ error: 'phone is required' }, { status: 400 })
+  }
+  // 휴대전화 형식 검증 (한국 휴대폰 번호)
+  const cleanPhone = phone.replace(/[-\s]/g, '')
+  if (!/^(010|011|016|017|018|019)\d{7,8}$/.test(cleanPhone)) {
+    return NextResponse.json({ error: 'invalid phone format' }, { status: 400 })
   }
   if (!password || password.length < 8) {
     return NextResponse.json(
@@ -66,6 +77,7 @@ export async function POST(req: NextRequest) {
     data: {
       name: name.trim(),
       email: email.trim().toLowerCase(),
+      phone: cleanPhone,
       password: hashedPassword,
       role: 'CONSULTANT',
       isActive: true,
@@ -76,6 +88,7 @@ export async function POST(req: NextRequest) {
       id: true,
       name: true,
       email: true,
+      phone: true,
       isActive: true,
       isAssignable: true,
       mustChangePassword: true,
@@ -86,6 +99,7 @@ export async function POST(req: NextRequest) {
   await logAudit((session!.user as any).id, 'CONSULTANT_CREATED', 'consultant', consultant.id, {
     name: consultant.name,
     email: consultant.email,
+    phone: consultant.phone,
   })
 
   return NextResponse.json(consultant, { status: 201 })

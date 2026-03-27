@@ -70,10 +70,17 @@ export default function SettingsPage() {
       {mustChange && (
         <div className="mb-6 rounded-xl px-4 py-3" style={{ background: 'rgba(234, 179, 8, 0.15)', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
           <p className="text-sm font-bold" style={{ color: 'var(--aurora-amber)' }}>⚠️ 초기 비밀번호 변경 필요</p>
-          <p className="text-xs mt-1" style={{ color: 'var(--aurora-text)' }}>보안을 위해 초기 비밀번호를 변경해야 합니다. 변경 전까지 다른 기능을 사용할 수 없습니다.</p>
-          <p className="text-[10px] mt-2 px-2 py-1 rounded inline-block font-mono" style={{ background: 'rgba(0,0,0,0.2)' }}>
-            초기 비밀번호: whry1234!
+          <p className="text-xs mt-1" style={{ color: 'var(--aurora-text)' }}>
+            {user?.role === 'CONSULTANT' ?
+              '보안을 위해 초기 비밀번호를 변경해야 합니다. 변경 전까지 다른 기능을 사용할 수 없습니다.' :
+              '초기 비밀번호를 사용 중입니다. 보안을 위해 변경을 권장합니다.'
+            }
           </p>
+          {user?.role === 'CONSULTANT' && (
+            <p className="text-[10px] mt-2 px-2 py-1 rounded inline-block font-mono" style={{ background: 'rgba(0,0,0,0.2)' }}>
+              초기 비밀번호: whry1234!
+            </p>
+          )}
         </div>
       )}
 

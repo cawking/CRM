@@ -4,9 +4,12 @@ import { redirect } from 'next/navigation'
 import type React from 'react'
 import LogoutButton from '@/components/LogoutButton'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
+import SidebarLogoutButton from '@/components/SidebarLogoutButton'
+import SidebarLocaleSwitcher from '@/components/SidebarLocaleSwitcher'
 import NavLink from '@/components/NavLink'
 import { getTranslations, getLocale } from 'next-intl/server'
 import OrchestraLayout from '@/components/orchestra/OrchestraLayout'
+import PasswordChangeCheck from '@/components/PasswordChangeCheck'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
@@ -113,69 +116,34 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <OrchestraLayout>
-      <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ background: 'var(--aurora-bg)' }}>
+      <PasswordChangeCheck />
+      <div className="min-h-screen flex overflow-x-hidden" style={{ background: 'var(--aurora-bg)' }}>
         {/* Skip link */}
         <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-44 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2"
         style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-primary-light)' }}
       >
         본문으로 건너뛰기
       </a>
-
-      {/* Header */}
-      <header
-        className="px-6 h-16 flex items-center justify-between shrink-0 z-10"
-        style={{
-          background: 'rgba(6, 6, 10, 0.8)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid var(--aurora-border)',
-        }}
-      >
-        <div className="flex items-center gap-3">
-          {/* Logo mark */}
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }}>
-            <svg className="w-4.5 h-4.5" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} role="img" aria-labelledby="logo-icon">
-              <title id="logo-icon">CRM 로고</title>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          </div>
-          <span className="font-bold text-sm tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}>CRM</span>
-          <span
-            className="text-xs px-2.5 py-1 rounded-full font-medium"
-            style={{
-              background: isAdmin ? 'rgba(129, 140, 248, 0.15)' : 'rgba(45, 212, 191, 0.15)',
-              color: isAdmin ? 'var(--aurora-primary-light)' : 'var(--aurora-teal)',
-              border: `1px solid ${isAdmin ? 'rgba(129, 140, 248, 0.2)' : 'rgba(45, 212, 191, 0.2)'}`,
-            }}
-          >
-            {isAdmin ? r('admin') : r('consultant')}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <LocaleSwitcher locale={locale} />
-          <span className="text-sm hidden sm:block font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{user.name ?? user.email}</span>
-          <LogoutButton />
-        </div>
-      </header>
-
-      <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
         <aside
-          className="w-44 shrink-0 hidden md:flex md:flex-col md:justify-between overflow-y-auto"
+          className="w-44 h-screen shrink-0 hidden md:flex md:flex-col overflow-y-auto relative sticky top-0"
           style={{
             background: 'linear-gradient(180deg, var(--crm-sidebar-from), var(--crm-sidebar-to))',
             borderRight: '1px solid var(--aurora-border)',
           }}
         >
-          <div>
+          <div className="flex-1">
             {/* Brand */}
             <div className="px-5 pt-6 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'rgba(129, 140, 248, 0.15)' }} aria-hidden="true">
-                  <div className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--aurora-primary)' }} />
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }} aria-hidden="true">
+                  <svg className="w-4.5 h-4.5" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
                 </div>
-                <span className="text-sm font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'rgba(255,255,255,0.9)' }}>CRM System</span>
+                <span className="text-sm font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'rgba(255,255,255,0.95)' }}>CRM System</span>
               </div>
             </div>
 
@@ -188,13 +156,33 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </nav>
           </div>
 
-          {/* User panel */}
-          <div className="px-3 pb-4">
-            <div className="mx-1 mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
-            <div className="px-3 py-3 rounded-xl" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.04)' }}>
-              <p className="text-xs font-medium truncate" style={{ color: 'var(--aurora-text-secondary)' }}>{user.name}</p>
-              <p className="text-xs truncate" style={{ color: 'var(--aurora-text-muted)' }}>{user.email}</p>
+          {/* User panel - 화면 하단에 고정 */}
+          <div
+            className="px-3 pb-4 pt-3 sticky bottom-0"
+            style={{
+              background: 'linear-gradient(180deg, transparent, var(--crm-sidebar-to) 20%)',
+              borderTop: '1px solid rgba(255,255,255,0.06)'
+            }}
+          >
+            {/* Language switcher */}
+            <div className="mb-2">
+              <SidebarLocaleSwitcher locale={locale} />
             </div>
+
+            {/* User info */}
+            <div className="px-3 py-3 rounded-xl mb-2" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.04)' }}>
+              <div>
+                <p className="text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                  {user.name || 'User'}
+                </p>
+                <p className="text-xs break-all" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {user.email}
+                </p>
+              </div>
+            </div>
+
+            {/* Logout button */}
+            <SidebarLogoutButton />
           </div>
         </aside>
 
@@ -202,7 +190,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <main id="main-content" className="flex-1 overflow-y-auto overflow-x-hidden p-6">
           {children}
         </main>
-      </div>
     </div>
     </OrchestraLayout>
   )

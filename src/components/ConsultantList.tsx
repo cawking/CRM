@@ -9,6 +9,9 @@ type Consultant = {
   id: string
   name: string
   email: string
+  phone: string | null
+  bankName: string | null
+  bankAccount: string | null
   isActive: boolean
   isAssignable: boolean
   mustChangePassword: boolean
@@ -24,13 +27,21 @@ type ConsultantCardState = {
   isAssignable: boolean
   name: string
   email: string
+  phone: string
+  bankName: string
+  bankAccount: string
   mustChangePw: boolean
 
   // 편집 상태
   isEditingName: boolean
   isEditingEmail: boolean
+  isEditingPhone: boolean
+  isEditingBank: boolean
   nameInput: string
   emailInput: string
+  phoneInput: string
+  bankNameInput: string
+  bankAccountInput: string
 
   // 비밀번호 관련
   showPwReset: boolean
@@ -54,13 +65,23 @@ type ConsultantCardAction =
   | { type: 'SET_ASSIGNABLE'; value: boolean }
   | { type: 'SET_NAME'; value: string }
   | { type: 'SET_EMAIL'; value: string }
+  | { type: 'SET_PHONE'; value: string }
+  | { type: 'SET_BANK_NAME'; value: string }
+  | { type: 'SET_BANK_ACCOUNT'; value: string }
   | { type: 'SET_MUST_CHANGE_PW'; value: boolean }
   | { type: 'START_EDIT_NAME' }
   | { type: 'CANCEL_EDIT_NAME' }
   | { type: 'START_EDIT_EMAIL' }
   | { type: 'CANCEL_EDIT_EMAIL' }
+  | { type: 'START_EDIT_PHONE' }
+  | { type: 'CANCEL_EDIT_PHONE' }
+  | { type: 'START_EDIT_BANK' }
+  | { type: 'CANCEL_EDIT_BANK' }
   | { type: 'SET_NAME_INPUT'; value: string }
   | { type: 'SET_EMAIL_INPUT'; value: string }
+  | { type: 'SET_PHONE_INPUT'; value: string }
+  | { type: 'SET_BANK_NAME_INPUT'; value: string }
+  | { type: 'SET_BANK_ACCOUNT_INPUT'; value: string }
   | { type: 'TOGGLE_PW_RESET' }
   | { type: 'SET_NEW_PASSWORD'; value: string }
   | { type: 'TOGGLE_PW_CHANGE' }
@@ -83,6 +104,12 @@ function consultantCardReducer(state: ConsultantCardState, action: ConsultantCar
       return { ...state, name: action.value }
     case 'SET_EMAIL':
       return { ...state, email: action.value }
+    case 'SET_PHONE':
+      return { ...state, phone: action.value }
+    case 'SET_BANK_NAME':
+      return { ...state, bankName: action.value }
+    case 'SET_BANK_ACCOUNT':
+      return { ...state, bankAccount: action.value }
     case 'SET_MUST_CHANGE_PW':
       return { ...state, mustChangePw: action.value }
 
@@ -94,10 +121,24 @@ function consultantCardReducer(state: ConsultantCardState, action: ConsultantCar
       return { ...state, isEditingEmail: true, emailInput: state.email }
     case 'CANCEL_EDIT_EMAIL':
       return { ...state, isEditingEmail: false, emailInput: state.email }
+    case 'START_EDIT_PHONE':
+      return { ...state, isEditingPhone: true, phoneInput: state.phone }
+    case 'CANCEL_EDIT_PHONE':
+      return { ...state, isEditingPhone: false, phoneInput: state.phone }
+    case 'START_EDIT_BANK':
+      return { ...state, isEditingBank: true, bankNameInput: state.bankName, bankAccountInput: state.bankAccount }
+    case 'CANCEL_EDIT_BANK':
+      return { ...state, isEditingBank: false, bankNameInput: state.bankName, bankAccountInput: state.bankAccount }
     case 'SET_NAME_INPUT':
       return { ...state, nameInput: action.value }
     case 'SET_EMAIL_INPUT':
       return { ...state, emailInput: action.value }
+    case 'SET_PHONE_INPUT':
+      return { ...state, phoneInput: action.value }
+    case 'SET_BANK_NAME_INPUT':
+      return { ...state, bankNameInput: action.value }
+    case 'SET_BANK_ACCOUNT_INPUT':
+      return { ...state, bankAccountInput: action.value }
 
     case 'TOGGLE_PW_RESET':
       return { ...state, showPwReset: !state.showPwReset, newPassword: state.showPwReset ? 'whry1234!' : state.newPassword }
@@ -180,13 +221,21 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     isAssignable: consultant.isAssignable,
     name: consultant.name,
     email: consultant.email,
+    phone: consultant.phone || '',
+    bankName: consultant.bankName || '',
+    bankAccount: consultant.bankAccount || '',
     mustChangePw: consultant.mustChangePassword,
 
     // 편집 상태
     isEditingName: false,
     isEditingEmail: false,
+    isEditingPhone: false,
+    isEditingBank: false,
     nameInput: consultant.name,
     emailInput: consultant.email,
+    phoneInput: consultant.phone || '',
+    bankNameInput: consultant.bankName || '',
+    bankAccountInput: consultant.bankAccount || '',
 
     // 비밀번호 관련
     showPwReset: false,
@@ -295,6 +344,48 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     }
   }, [state.emailInput, state.email, patch, t])
 
+  const savePhone = useCallback(async () => {
+    const trimmedPhone = state.phoneInput.trim()
+
+    if (trimmedPhone === state.phone) {
+      dispatch({ type: 'CANCEL_EDIT_PHONE' })
+      return
+    }
+
+    if (trimmedPhone && !/^(010|011|016|017|018|019)[-\s]?\d{3,4}[-\s]?\d{4}$/.test(trimmedPhone)) {
+      dispatch({ type: 'SET_ERROR', value: '올바른 휴대전화 형식이 아닙니다.' })
+      return
+    }
+
+    const ok = await patch({ phone: trimmedPhone || null })
+    if (ok) {
+      dispatch({ type: 'SET_PHONE', value: trimmedPhone })
+      dispatch({ type: 'CANCEL_EDIT_PHONE' })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: '휴대전화가 변경되었습니다.' })
+    }
+  }, [state.phoneInput, state.phone, patch])
+
+  const saveBank = useCallback(async () => {
+    const trimmedBankName = state.bankNameInput.trim()
+    const trimmedBankAccount = state.bankAccountInput.trim()
+
+    if (trimmedBankName === state.bankName && trimmedBankAccount === state.bankAccount) {
+      dispatch({ type: 'CANCEL_EDIT_BANK' })
+      return
+    }
+
+    const ok = await patch({
+      bankName: trimmedBankName || null,
+      bankAccount: trimmedBankAccount || null
+    })
+    if (ok) {
+      dispatch({ type: 'SET_BANK_NAME', value: trimmedBankName })
+      dispatch({ type: 'SET_BANK_ACCOUNT', value: trimmedBankAccount })
+      dispatch({ type: 'CANCEL_EDIT_BANK' })
+      dispatch({ type: 'SET_SUCCESS_MSG', value: '은행정보가 변경되었습니다.' })
+    }
+  }, [state.bankNameInput, state.bankAccountInput, state.bankName, state.bankAccount, patch])
+
   const cancelNameEdit = useCallback(() => {
     dispatch({ type: 'CANCEL_EDIT_NAME' })
   }, [])
@@ -312,6 +403,16 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     if (e.key === 'Escape') cancelEmailEdit()
     if (e.key === 'Enter') saveEmail()
   }, [cancelEmailEdit, saveEmail])
+
+  const handlePhoneKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') dispatch({ type: 'CANCEL_EDIT_PHONE' })
+    if (e.key === 'Enter') savePhone()
+  }, [savePhone])
+
+  const handleBankKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') dispatch({ type: 'CANCEL_EDIT_BANK' })
+    if (e.key === 'Enter') saveBank()
+  }, [saveBank])
 
   const handlePwReset = useCallback(async () => {
     const ok = await patch({ password: state.newPassword, mustChangePassword: true })
@@ -346,53 +447,91 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 pr-4">
-          {/* 담당자명 편집 */}
-          {state.isEditingName ? (
-            <div className="flex items-center gap-1.5 mb-1"
+          {/* 이름과 이메일 편집 - 한 줄로 표시 */}
+          {(state.isEditingName || state.isEditingEmail) ? (
+            <div className="flex items-center gap-1.5"
               onBlur={(e) => {
                 // 클릭한 대상이 자식 요소가 아닌 경우에만 취소
                 if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                  cancelNameEdit()
+                  if (state.isEditingName) cancelNameEdit()
+                  if (state.isEditingEmail) cancelEmailEdit()
                 }
               }}
             >
-              <input
-                type="text"
-                name="consultant-name"
-                autoComplete="name"
-                value={state.nameInput}
-                onChange={(e) => dispatch({ type: 'SET_NAME_INPUT', value: e.target.value })}
-                onKeyDown={handleNameKeyDown}
-                autoFocus
-                className="text-sm font-semibold rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
-                style={inputStyle}
-                placeholder={t('editName') ?? 'ID 입력'}
-              />
+              {state.isEditingName ? (
+                <input
+                  type="text"
+                  name="consultant-name"
+                  autoComplete="name"
+                  value={state.nameInput}
+                  onChange={(e) => dispatch({ type: 'SET_NAME_INPUT', value: e.target.value })}
+                  onKeyDown={handleNameKeyDown}
+                  autoFocus
+                  className="text-sm font-semibold rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                  style={inputStyle}
+                  placeholder={t('editName') ?? 'ID 입력'}
+                />
+              ) : (
+                <input
+                  type="email"
+                  name="consultant-email"
+                  autoComplete="email"
+                  spellCheck={false}
+                  value={state.emailInput}
+                  onChange={(e) => {
+                    // 한글 및 특수문자 필터링 - 이메일에 허용된 문자만
+                    const filteredValue = e.target.value.replace(/[^a-zA-Z0-9@.\-_+]/g, '').toLowerCase()
+                    dispatch({ type: 'SET_EMAIL_INPUT', value: filteredValue })
+                  }}
+                  onKeyDown={(e) => {
+                    // 한글 입력 방지
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) {
+                      e.preventDefault()
+                      return
+                    }
+                    handleEmailKeyDown(e)
+                  }}
+                  onCompositionStart={(e) => e.preventDefault()}
+                  autoFocus
+                  className="text-sm rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                  style={inputStyle}
+                  placeholder={t('editEmail') ?? 'example@email.com'}
+                  pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                />
+              )}
               <button
                 type="button"
-                onClick={saveName}
+                onClick={() => {
+                  if (state.isEditingName) {
+                    if (state.nameInput.trim() === state.name) {
+                      cancelNameEdit()
+                    } else {
+                      saveName()
+                    }
+                  } else {
+                    if (state.emailInput.trim() === state.email) {
+                      cancelEmailEdit()
+                    } else {
+                      saveEmail()
+                    }
+                  }
+                }}
                 disabled={state.saving}
-                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                className="text-xs px-3 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
-                저장
-              </button>
-              <button
-                type="button"
-                onClick={cancelNameEdit}
-                className="text-xs px-2 py-1 rounded-lg transition-colors"
-                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-              >
-                취소
+                {state.isEditingName ?
+                  (state.nameInput.trim() === state.name ? '취소' : '변경') :
+                  (state.emailInput.trim() === state.email ? '취소' : '변경')
+                }
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-muted)' }}>이름:</span>
+            <div className="flex items-center gap-3">
               <p
                 role="button"
                 tabIndex={0}
-                className="text-sm font-semibold truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                className="text-sm font-semibold cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
                 style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editName')}
                 onClick={() => dispatch({ type: 'START_EDIT_NAME' })}
@@ -404,90 +543,28 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               >
                 {state.name}
               </p>
-              {state.mustChangePw && (
-                <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
-                  style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
-                  초기PW
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'START_EDIT_NAME' })}
-                className="text-[10px] px-1.5 py-0.5 rounded opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
-                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-              >
-                수정
-              </button>
-            </div>
-          )}
-
-          {/* 이메일 편집 */}
-          {state.isEditingEmail ? (
-            <div className="flex items-center gap-1.5"
-              onBlur={(e) => {
-                // 클릭한 대상이 자식 요소가 아닌 경우에만 취소
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                  cancelEmailEdit()
-                }
-              }}
-            >
-              <input
-                type="email"
-                name="consultant-email"
-                autoComplete="email"
-                spellCheck={false}
-                value={state.emailInput}
-                onChange={(e) => dispatch({ type: 'SET_EMAIL_INPUT', value: e.target.value })}
-                onKeyDown={handleEmailKeyDown}
-                autoFocus
-                className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
-                style={inputStyle}
-                placeholder={t('editEmail') ?? '이메일 입력'}
-              />
-              <button
-                type="button"
-                onClick={saveEmail}
-                disabled={state.saving}
-                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
-                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-              >
-                저장
-              </button>
-              <button
-                type="button"
-                onClick={cancelEmailEdit}
-                className="text-xs px-2 py-1 rounded-lg transition-colors"
-                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-              >
-                취소
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-muted)' }}>이메일:</span>
+              <span className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>•</span>
               <p
                 role="button"
                 tabIndex={0}
-                className="text-xs truncate cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
-                style={{ color: 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+                className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editEmail')}
                 onClick={() => dispatch({ type: 'START_EDIT_EMAIL' })}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_EMAIL' })
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text-muted)' }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--aurora-text)' }}
               >
                 {state.email}
               </p>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'START_EDIT_EMAIL' })}
-                className="text-[10px] px-1.5 py-0.5 rounded opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
-                style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
-              >
-                수정
-              </button>
+              {state.mustChangePw && (
+                <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
+                  style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
+                  초기PW
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -496,16 +573,144 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           type="button"
           onClick={loadCustomers}
           aria-label={t('managedCustomers')}
-          className="shrink-0 text-right rounded-lg px-2 py-1 transition-colors"
+          className="shrink-0 flex items-center gap-2 rounded-lg px-2 py-1 transition-colors"
           style={{ color: 'var(--aurora-primary-light)' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(129,140,248,0.1)' }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
         >
-          <p className="text-xl font-bold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
+          <span className="text-xl font-bold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
             {consultant._count.assignments}
-          </p>
-          <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t('managedCustomers')}</p>
+          </span>
+          <span className="text-xs whitespace-nowrap" style={{ color: 'var(--aurora-text-muted)' }}>{t('managedCustomers')}</span>
         </button>
+      </div>
+
+      {/* 휴대전화 및 은행 정보 */}
+      <div className="mt-3 pt-3 space-y-2" style={{ borderTop: '1px solid var(--aurora-border)' }}>
+        {/* 휴대전화 */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>휴대전화:</span>
+          {state.isEditingPhone ? (
+            <div className="flex items-center gap-1.5 flex-1"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  dispatch({ type: 'CANCEL_EDIT_PHONE' })
+                }
+              }}
+            >
+              <input
+                type="tel"
+                name="consultant-phone"
+                autoComplete="tel"
+                value={state.phoneInput}
+                onChange={(e) => dispatch({ type: 'SET_PHONE_INPUT', value: e.target.value })}
+                onKeyDown={handlePhoneKeyDown}
+                autoFocus
+                placeholder="010-0000-0000"
+                className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                style={inputStyle}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (state.phoneInput.trim() === state.phone) {
+                    dispatch({ type: 'CANCEL_EDIT_PHONE' })
+                  } else {
+                    savePhone()
+                  }
+                }}
+                disabled={state.saving}
+                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
+              >
+                {state.phoneInput.trim() === state.phone ? '취소' : '변경'}
+              </button>
+            </div>
+          ) : (
+            <p
+              role="button"
+              tabIndex={0}
+              className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+              style={{ color: state.phone ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+              title="휴대전화 편집"
+              onClick={() => dispatch({ type: 'START_EDIT_PHONE' })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_PHONE' })
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = state.phone ? 'var(--aurora-text)' : 'var(--aurora-text-muted)' }}
+            >
+              {state.phone || '미입력'}
+            </p>
+          )}
+        </div>
+
+        {/* 은행 정보 */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>은행정보:</span>
+          {state.isEditingBank ? (
+            <div className="flex items-center gap-1.5 flex-1"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  dispatch({ type: 'CANCEL_EDIT_BANK' })
+                }
+              }}
+            >
+              <input
+                type="text"
+                name="consultant-bank-name"
+                value={state.bankNameInput}
+                onChange={(e) => dispatch({ type: 'SET_BANK_NAME_INPUT', value: e.target.value })}
+                onKeyDown={handleBankKeyDown}
+                autoFocus
+                placeholder="은행명"
+                className="text-xs rounded-lg px-2 py-1 w-24 focus:outline-none focus:ring-2"
+                style={inputStyle}
+              />
+              <input
+                type="text"
+                name="consultant-bank-account"
+                value={state.bankAccountInput}
+                onChange={(e) => dispatch({ type: 'SET_BANK_ACCOUNT_INPUT', value: e.target.value })}
+                onKeyDown={handleBankKeyDown}
+                placeholder="계좌번호"
+                className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                style={inputStyle}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (state.bankNameInput.trim() === state.bankName && state.bankAccountInput.trim() === state.bankAccount) {
+                    dispatch({ type: 'CANCEL_EDIT_BANK' })
+                  } else {
+                    saveBank()
+                  }
+                }}
+                disabled={state.saving}
+                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
+              >
+                {(state.bankNameInput.trim() === state.bankName && state.bankAccountInput.trim() === state.bankAccount) ? '취소' : '변경'}
+              </button>
+            </div>
+          ) : (
+            <p
+              role="button"
+              tabIndex={0}
+              className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+              style={{ color: (state.bankName && state.bankAccount) ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
+              title="은행정보 편집"
+              onClick={() => dispatch({ type: 'START_EDIT_BANK' })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_BANK' })
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = (state.bankName && state.bankAccount) ? 'var(--aurora-text)' : 'var(--aurora-text-muted)' }}
+            >
+              {(state.bankName && state.bankAccount) ? `${state.bankName} ${state.bankAccount}` : '미입력'}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="mt-4 pt-4 flex items-center gap-6" style={{ borderTop: '1px solid var(--aurora-border)' }}>
@@ -670,18 +875,33 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           ) : state.customers.length === 0 ? (
             <p className="text-xs text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>담당 고객이 없습니다.</p>
           ) : (
-            <div className="space-y-1 max-h-48 overflow-y-auto">
+            <div className="flex flex-wrap gap-2">
               {state.customers.map((c) => (
                 <Link
                   key={c.id}
                   href={`/dashboard/customers/${c.id}`}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg transition-colors group"
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(129,140,248,0.08)' }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors text-xs"
+                  style={{
+                    background: 'rgba(129,140,248,0.08)',
+                    border: '1px solid rgba(129,140,248,0.15)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(129,140,248,0.15)'
+                    e.currentTarget.style.borderColor = 'rgba(129,140,248,0.3)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(129,140,248,0.08)'
+                    e.currentTarget.style.borderColor = 'rgba(129,140,248,0.15)'
+                  }}
                 >
-                  <span className="text-sm font-medium transition-colors"
-                    style={{ color: 'var(--aurora-text-secondary)' }}>{c.name}</span>
-                  <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{c.phone ?? ''}</span>
+                  <span className="font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
+                    {c.name}
+                  </span>
+                  {c.phone && (
+                    <span style={{ color: 'var(--aurora-text-muted)' }}>
+                      {c.phone}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>
@@ -699,6 +919,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const DEFAULT_PASSWORD = 'whry1234!' // 초기 패스워드 설정
   const [password, setPassword] = useState(DEFAULT_PASSWORD)
   const [loading, setLoading] = useState(false)
@@ -710,13 +931,17 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       setError(t('invalidEmail' as any) ?? '올바른 이메일 형식이 아닙니다.')
       return
     }
+    if (phone && !/^(010|011|016|017|018|019)[-\s]?\d{3,4}[-\s]?\d{4}$/.test(phone.trim())) {
+      setError('올바른 휴대전화 형식이 아닙니다.')
+      return
+    }
     setLoading(true)
     setError(null)
 
     const res = await fetch('/api/consultants', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, phone: phone || null, password }),
     })
     setLoading(false)
 
@@ -728,6 +953,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
 
     setName('')
     setEmail('')
+    setPhone('')
     setPassword(DEFAULT_PASSWORD)
     setOpen(false)
     onCreated()
@@ -792,8 +1018,35 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
           autoComplete="email"
           spellCheck={false}
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={t('emailPlaceholder')}
+          onChange={(e) => {
+            // 한글 및 특수문자 필터링 - 이메일에 허용된 문자만
+            const filteredValue = e.target.value.replace(/[^a-zA-Z0-9@.\-_+]/g, '').toLowerCase()
+            setEmail(filteredValue)
+          }}
+          onKeyDown={(e) => {
+            // 한글 입력 방지
+            if (e.nativeEvent.isComposing || e.keyCode === 229) {
+              e.preventDefault()
+            }
+          }}
+          onCompositionStart={(e) => e.preventDefault()}
+          placeholder={t('emailPlaceholder') ?? 'example@email.com'}
+          className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+          style={inputStyle}
+          pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="create-consultant-phone" className="block text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>휴대전화 (선택)</label>
+        <input
+          id="create-consultant-phone"
+          type="tel"
+          name="phone"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="010-0000-0000"
           className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
           style={inputStyle}
         />
@@ -823,7 +1076,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       </div>
 
       <div aria-live="polite">
-        {state.error && (
+        {error && (
           <p className="text-xs rounded-lg px-3 py-2"
             style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}>
             {error}

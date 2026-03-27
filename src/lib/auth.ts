@@ -24,6 +24,7 @@ export const authOptions: NextAuthOptions = {
         if (!user || !user.password || !user.isActive) return null
         const valid = await bcrypt.compare(credentials.password, user.password)
         if (!valid) return null
+
         return {
           id: user.id,
           email: user.email!,

@@ -16,10 +16,10 @@ type Props = {
   customerId: string
   isAdmin: boolean
   t: Record<string, string>
-  onClose: () => void
+  onClose?: () => void
 }
 
-const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제']
+const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제', '세미나 안내 문자 발송']
 const TRADING_CHECKBOX = ['국내주식', '해외주식', '암호화폐', '해외선물', 'ETF/외환', '주식/현물']
 const INDICATOR_CHECKBOX = ['엘리어트파동', 'RSI', 'MACD', '볼린저밴드', '이동평균선']
 const STYLE_CHECKBOX = ['공격투자형', '중립투자형', '안정추구형', '데이트레이더', '스윙트레이더', '주식/장투']
@@ -815,7 +815,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           </span>
         )}
 
-        {!showConfirm && (
+        {!showConfirm && onClose && (
           <button
             onClick={onClose}
             disabled={saving}
