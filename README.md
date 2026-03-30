@@ -177,7 +177,7 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 으로 생성>
 NEXTAUTH_URL=http://<서버_IP_또는_도메인>
 
 # 관리자 초기 계정
-ADMIN_SEED_EMAIL=admin@admin.com
+ADMIN_SEED_EMAIL=admin@google.com
 ADMIN_SEED_PASSWORD=<초기_패스워드>
 
 # Linkcell 웹훅 시크릿

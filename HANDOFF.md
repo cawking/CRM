@@ -1,7 +1,7 @@
 # 🤝 CRM 시스템 — 작업 핸드오프 문서
 
 > **🔑 시스템 관리자(Admin) 접속 정보**
-> - **아이디 (이메일)**: `admin@admin.com` (변경됨)
+> - **아이디 (이메일)**: `admin@google.com`
 > - **비밀번호**: `Admin1234!` (개발 기본값)
 > - *운영 환경의 경우 `.env.prod` 파일의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 참조*
 > - *최초 로그인 시 보안을 위해 비밀번호 변경 페이지로 강제 리다이렉트됩니다.*

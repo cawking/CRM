@@ -175,7 +175,7 @@ crm-system/
 - **Prisma select**: include 대신 필요 필드만 선택
 
 ### 보안 강화
-- **관리자 계정**: admin@admin.com 통합
+- **관리자 계정**: admin@google.com
 - **HMAC 검증**: Linkcell 웹훅 서명
 - **Append-only 로그**: DB 트리거 수정 차단
 - **RBAC**: ADMIN/CONSULTANT 역할 분리
@@ -302,7 +302,7 @@ NEXTAUTH_SECRET=<32바이트 시크릿>
 NEXTAUTH_URL=https://your-domain.com
 
 # 초기 관리자
-ADMIN_SEED_EMAIL=admin@admin.com
+ADMIN_SEED_EMAIL=admin@google.com
 ADMIN_SEED_PASSWORD=Admin1234!
 
 # 웹훅

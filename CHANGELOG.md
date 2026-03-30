@@ -296,7 +296,7 @@
 ### v1.x → v2.0
 1. **환경변수 업데이트**
    ```bash
-   ADMIN_SEED_EMAIL=admin@admin.com  # 변경됨
+   ADMIN_SEED_EMAIL=admin@google.com
    ```
 
 2. **데이터베이스 마이그레이션**
