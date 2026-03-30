@@ -46,7 +46,23 @@ npm run start
 cd crm-system
 npx vitest run
 ```
-현재 총 24개의 테스트 케이스가 작성되어 있습니다.
+현재 총 **246개**의 테스트 케이스가 작성되어 있습니다. (13개 파일)
+
+**주요 테스트 파일:**
+| 파일 | 테스트 수 | 검증 영역 |
+|------|----------|----------|
+| `input-validation.test.ts` | 56 | 고객 PATCH 필드 검증 (4탭 전체) |
+| `webhook-security.test.ts` | 56 | 웹훅 서명/파싱 |
+| `consultants.test.ts` | 32 | 조교 생성/수정 + 감사로그 |
+| `customer-create.test.ts` | 16 | 고객 생성 + 배정 |
+| `csv-export.test.ts` | 18 | CSV 내보내기 |
+| `idor-prevention.test.ts` | 14 | IDOR 공격 방지 |
+| `settlement-status.test.ts` | 11 | 정산 상태 전이 |
+| `auth-guard.test.ts` | 11 | 인증/권한 가드 |
+| `settlement.test.ts` | 10 | 정산 계산 유틸 |
+| `consultation-logs.test.ts` | 8 | 상담 로그 append-only |
+| `consultant-customers.test.ts` | 8 | 조교별 고객 목록 |
+| `audit-log.test.ts` | 5 | 감사 로그 헬퍼 |
 
 ### B. E2E 테스트 (Playwright)
 실제 브라우저 환경에서 사용자 시나리오(로그인, 고객 등록, 상담 기록 등)를 처음부터 끝까지 검증합니다.
@@ -55,7 +71,22 @@ npx vitest run
 cd crm-system
 npx playwright test
 ```
-현재 총 72개의 테스트 케이스가 작성되어 있으며, 전체 통과 시 약 2~3분이 소요됩니다.
+현재 총 **100+개**의 테스트 케이스가 작성되어 있으며, 전체 통과 시 약 2~3분이 소요됩니다.
+
+**주요 E2E 테스트 파일:**
+| 파일 | 테스트 수 | 검증 영역 |
+|------|----------|----------|
+| `customer-modal-tabs.spec.ts` | 22 | 모달 4탭 필드 저장 → 감사로그 관통 |
+| `consultant-inline-edit.spec.ts` | 12 | 조교 편집 → 감사로그 관통 |
+| `complex-scenarios.spec.ts` | 11 | 복합 필드 수정, 전체 관통 플로우 |
+| `consultants.spec.ts` | 10+ | 조교 관리 UI |
+| `consultants-api.spec.ts` | 10 | 조교 API |
+| `customers.spec.ts` | 10+ | 고객 관리 UI + 등록 |
+| `auth.spec.ts` | 7 | 인증 플로우 |
+| `settlement.spec.ts` | 7 | 정산 시스템 |
+| `audit-log.spec.ts` | 6 | 감사 로그 + meta.changes 구조 |
+| `webhook.spec.ts` | 6+ | Linkcell 웹훅 |
+| `consultation-logs.spec.ts` | 6+ | 상담 로그 append-only |
 
 ---
 

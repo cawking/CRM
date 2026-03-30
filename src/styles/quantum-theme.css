@@ -97,7 +97,7 @@
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(20px);
-  transition: all 0.4s var(--quantum-ease-smooth);
+  transition: transform 0.4s var(--quantum-ease-smooth), box-shadow 0.4s var(--quantum-ease-smooth), border-color 0.4s var(--quantum-ease-smooth);
 }
 
 .quantum-card::before {
@@ -179,7 +179,7 @@
   border: 2px solid var(--quantum-cyan);
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.3s var(--quantum-ease-bounce);
+  transition: transform 0.3s var(--quantum-ease-bounce), color 0.3s var(--quantum-ease-bounce), border-color 0.3s var(--quantum-ease-bounce), box-shadow 0.3s var(--quantum-ease-bounce);
 }
 
 .quantum-button::before {
@@ -345,7 +345,7 @@
 
 /* 🎭 Quantum Hover Effects */
 .quantum-hover-lift {
-  transition: all 0.3s var(--quantum-ease-smooth);
+  transition: transform 0.3s var(--quantum-ease-smooth), box-shadow 0.3s var(--quantum-ease-smooth);
   cursor: pointer;
 }
 
@@ -365,4 +365,19 @@
   box-shadow:
     0 8px 32px 0 rgba(0, 217, 255, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Focus States */
+*:focus-visible {
+  outline: 2px solid var(--quantum-cyan);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

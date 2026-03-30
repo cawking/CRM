@@ -164,7 +164,7 @@ export default async function CustomerDetailPage({
     <div className="max-w-5xl mx-auto">
       <Link
         href="/dashboard/customers"
-        className="text-sm mb-4 inline-block transition-colors"
+        className="text-[15px] mb-4 inline-block transition-colors"
         style={{ color: 'var(--aurora-text-secondary)' }}
       >
         {t('backToList')}
@@ -175,14 +175,14 @@ export default async function CustomerDetailPage({
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-xl font-bold" style={{ color: 'var(--aurora-text)' }}>{customer.name}</h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{customer.phone ?? '-'}</p>
-            <p className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{customer.email ?? '-'}</p>
+            <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{customer.phone ?? '-'}</p>
+            <p className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{customer.email ?? '-'}</p>
           </div>
           <div className="flex items-center gap-3">
             {isAdmin ? (
               <CustomerStatusSelect customerId={customerId} currentStatus={customer.status} />
             ) : (
-              <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusColor}`}>
+              <span className={`text-[15px] font-medium px-2.5 py-1 rounded-full ${statusColor}`}>
                 {statusLabel}
               </span>
             )}
@@ -192,7 +192,7 @@ export default async function CustomerDetailPage({
 
         {activeAssignment && (
           <div className="mt-4 pt-4" style={{ borderTop: '1px solid var(--aurora-border)' }}>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>
+            <p className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>
               {t('assignedTo')}: <span className="font-medium" style={{ color: 'var(--aurora-text)' }}>{activeAssignment.consultant?.name}</span>
             </p>
           </div>
@@ -213,33 +213,33 @@ export default async function CustomerDetailPage({
         <ConsultationForm customerId={customerId} />
         <div className="mt-4 space-y-3">
           {logs.length === 0 ? (
-            <p className="text-center py-8 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('noLogs')}</p>
+            <p className="text-center py-8 text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('noLogs')}</p>
           ) : (
             logs.map((log) => (
               <div key={log.id} className="timeline-entry glass-card rounded-xl p-4" style={{ border: '1px solid var(--aurora-border)' }}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     {(log as any).logType && (
-                      <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-text-secondary)' }}>
+                      <span className="text-[15px] px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-text-secondary)' }}>
                         {(log as any).logType}
                       </span>
                     )}
                     {log.source === 'SYSTEM' && (
-                      <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(99, 102, 241, 0.15)', color: 'var(--aurora-primary-light)' }}>
+                      <span className="text-[15px] px-2 py-0.5 rounded-full" style={{ background: 'rgba(99, 102, 241, 0.15)', color: 'var(--aurora-primary-light)' }}>
                         {t('systemBadge')}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
                     {log.author && (
-                      <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.author.name}</span>
+                      <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.author.name}</span>
                     )}
-                    <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                    <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>
                       {new Date(log.createdAt).toLocaleString('ko-KR')}
                     </span>
                   </div>
                 </div>
-                <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--aurora-text)' }}>{log.content}</p>
+                <p className="text-[15px] whitespace-pre-wrap" style={{ color: 'var(--aurora-text)' }}>{log.content}</p>
               </div>
             ))
           )}

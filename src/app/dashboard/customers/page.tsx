@@ -31,9 +31,9 @@ export default async function CustomersPage({
   const seminarPaid = resolvedParams.seminarPaid
   const consultAvailDate = resolvedParams.consultAvailDate
   const consultAvailTime = resolvedParams.consultAvailTime
+  const seminarSmsSent = resolvedParams.seminarSmsSent
   const q = resolvedParams.q?.trim()
-  const page = parseInt(resolvedParams.page ?? '1', 10)
-  const limit = 50
+  const limit = 10000
 
   // callStatus 필터 조건 (단일 값 또는 그룹)
   const callStatusFilter =
@@ -51,6 +51,7 @@ export default async function CustomersPage({
     ...(seminarPaid === 'true' ? { seminarPaid: true } : seminarPaid === 'false' ? { seminarPaid: false } : {}),
     ...(consultAvailDate ? { consultAvailDate: { contains: consultAvailDate, mode: 'insensitive' } } : {}),
     ...(consultAvailTime ? { consultAvailTime: { contains: consultAvailTime, mode: 'insensitive' } } : {}),
+    ...(seminarSmsSent === 'true' ? { seminarSmsSent: true } : seminarSmsSent === 'false' ? { seminarSmsSent: false } : {}),
   }
 
   if (q) {
@@ -87,7 +88,6 @@ export default async function CustomersPage({
   // 데이터베이스 쿼리 병렬 실행
   const customersPromise = prisma.customer.findMany({
     where,
-    skip: (page - 1) * limit,
     take: limit,
     orderBy: { createdAt: 'desc' },
     include: {
@@ -123,7 +123,6 @@ export default async function CustomersPage({
     }),
   ])
 
-  const totalPages = Math.ceil(total / limit)
   const isAdmin = user?.role === 'ADMIN'
   const incentiveAmount = statIncentive._sum.amount ?? 0
 
@@ -145,12 +144,17 @@ export default async function CustomersPage({
   }
 
   const tableTranslations = {
-    colDate: t('table.createdAt'), colName: t('table.name'), colPhone: t('table.phone'),
-    colSeminarPaid: t('table.seminarPaid'), colCallStatus: t('table.callStatus'),
-    colSeminarDate: t('table.seminarDate'), colConfirmed: t('table.attendanceConfirmed'),
-    colConsultant: t('table.consultant'), colAdminMemo: t('table.adminMemo'),
+    colDate: t('table.createdAt'), colVersion: t('table.version'), colName: t('table.name'), colPhone: t('table.phone'),
+    colSeminarPaid: t('table.seminarPaid'), colSmsSent: t('table.smsSent'), colMembership: t('table.membership'),
+    colCallStatus: t('table.callStatus'), colSeminarDate: t('table.seminarDate'),
+    colConfirmed: t('table.attendanceConfirmed'), colConsultant: t('table.consultant'), colAdminMemo: t('table.adminMemo'),
     noCustomers: t('noCustomers'), paid: t('table.paid'), unpaid: t('table.unpaid'),
-    confirmed: t('table.confirmed'), badgeMissing: t('table.badgeMissing'), badgeAd: t('table.badgeAd'),
+    sent: t('table.sent'), notSent: t('table.notSent'),
+    confirmed: t('table.confirmed'), unconfirmed: t('table.unconfirmed'),
+    badgeMissing: t('table.badgeMissing'), badgeAd: t('table.badgeAd'),
+    firstPayment: t('table.firstPayment'), active: t('table.active'), expired: t('table.expired'),
+    noData: t('table.noData'), toggleAttendance: t('table.toggleAttendance'), sortLabel: t('table.sortLabel'),
+    today: t('table.today'),
   }
 
   const detailTranslations: Record<string, string> = {
@@ -189,19 +193,25 @@ export default async function CustomersPage({
   const filterTranslations = {
     searchPlaceholder: t('filter.searchPlaceholder'), search: t('filter.search'),
     reset: t('filter.reset'), csvExport: t('filter.csvExport'),
-    callStatusLabel: t('filter.callStatusLabel'), all: t('status.all'), noCall: t('filter.noCall'),
+    callStatusLabel: t('filter.callStatusLabel'), all: t('filter.all'), noCall: t('filter.noCall'),
     availDateLabel: t('filter.availDateLabel'), availTimeLabel: t('filter.availTimeLabel'),
     weekday: t('filter.weekday'), weekend: t('filter.weekend'),
     timeAll: t('filter.timeAll'), timeMorning1: t('filter.timeMorning1'),
     timeMorning2: t('filter.timeMorning2'), timeAfternoon: t('filter.timeAfternoon'),
     timeOther: t('filter.timeOther'),
+    smsLabel: t('filter.smsLabel'), smsSent: t('filter.smsSent'), smsNotSent: t('filter.smsNotSent'),
+    personUnit: t('filter.personUnit'),
+    filterAll: t('filter.all'),
+    colName: t('table.name'), colPhone: t('table.phone'), colMembership: t('table.membership'),
+    colConsultant: t('table.consultant'), colSeminarDate: t('table.seminarDate'),
+    colSeminarPaid: t('table.seminarPaid'), colCallStatus: t('table.callStatus'),
   }
 
   return (
     <div>
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b pb-4" style={{ borderColor: 'var(--aurora-border)' }}>
         <div className="flex items-center gap-6">
-          <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)', minWidth: 'fit-content' }}>{t('title')}</h1>
+          <h1 className="font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)', minWidth: 'fit-content', fontSize: '20px' }}>{t('title')}</h1>
           {/* Status tabs */}
           <div className="flex flex-wrap gap-2 pb-1" role="tablist">
             {statusTabs.map((tab) => {
@@ -211,18 +221,20 @@ export default async function CustomersPage({
                 <Link
                   key={tab.label}
                   href={buildTabHref(tab.value)}
-                  className="px-4 py-1.5 text-sm font-bold rounded-lg transition-all whitespace-nowrap"
+                  className="px-4 py-1.5 font-bold rounded-lg transition whitespace-nowrap"
                   role="tab"
                   aria-selected={isActive}
                   aria-label={`${tab.label} 상태 필터`}
                   style={{
+                    fontSize: '15px',
+                    lineHeight: '1.4',
                     background: isActive ? 'var(--aurora-primary-light)' : 'var(--aurora-surface-3)',
                     color: isActive ? '#fff' : 'var(--aurora-text-secondary)',
                     border: '1px solid var(--aurora-border)',
                     boxShadow: isActive ? '0 4px 10px rgba(99,102,241,0.3)' : 'none',
                   }}
                 >
-                  {tab.label}
+                  <span style={{ fontSize: '15px' }}>{tab.label}</span>
                 </Link>
               )
             })}
@@ -254,31 +266,7 @@ export default async function CustomersPage({
         detailTranslations={detailTranslations}
       />
 
-      {totalPages > 1 && (
-        <div className="flex justify-center gap-2 mt-4">
-          {page > 1 && (
-            <Link
-              href={`/dashboard/customers?page=${page - 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
-              className="text-sm px-3 py-1.5 rounded-lg transition-colors"
-              aria-label={`${t('prevPage')} - ${page - 1} 페이지로 이동`}
-              style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
-            >
-              ← {t('prevPage')}
-            </Link>
-          )}
-          <span className="text-sm self-center" aria-current="page" style={{ color: 'var(--aurora-text-muted)' }}>{page} / {totalPages}</span>
-          {page < totalPages && (
-            <Link
-              href={`/dashboard/customers?page=${page + 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}${callStatus ? `&callStatus=${callStatus}` : ''}`}
-              className="text-sm px-3 py-1.5 rounded-lg transition-colors"
-              aria-label={`${t('nextPage')} - ${page + 1} 페이지로 이동`}
-              style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
-            >
-              {t('nextPage')} →
-            </Link>
-          )}
-        </div>
-      )}
+      {/* 페이징 제거 - 전체 결과 노출 */}
     </div>
   )
 }

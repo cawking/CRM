@@ -17,32 +17,32 @@ export default async function ConsultantPagination({
       {page > 1 ? (
         <Link
           href={`?page=${page - 1}`}
-          className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+          className="text-[15px] px-3 py-1.5 rounded-lg transition-colors"
           style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
         >
           {t('prevPage')}
         </Link>
       ) : (
-        <span className="text-sm px-3 py-1.5 rounded-lg cursor-not-allowed"
+        <span className="text-[15px] px-3 py-1.5 rounded-lg cursor-not-allowed"
           style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-muted)', opacity: 0.5 }}>
           {t('prevPage')}
         </span>
       )}
 
-      <span className="text-sm tabular-nums" style={{ color: 'var(--aurora-text-secondary)' }}>
+      <span className="text-[15px] tabular-nums" style={{ color: 'var(--aurora-text-secondary)' }}>
         {t('pageInfo', { page, totalPages })}
       </span>
 
       {page < totalPages ? (
         <Link
           href={`?page=${page + 1}`}
-          className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+          className="text-[15px] px-3 py-1.5 rounded-lg transition-colors"
           style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}
         >
           {t('nextPage')}
         </Link>
       ) : (
-        <span className="text-sm px-3 py-1.5 rounded-lg cursor-not-allowed"
+        <span className="text-[15px] px-3 py-1.5 rounded-lg cursor-not-allowed"
           style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-muted)', opacity: 0.5 }}>
           {t('nextPage')}
         </span>

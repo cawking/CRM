@@ -86,7 +86,7 @@ export default function QuantumCustomerTable({ customers, isAdmin, translations:
 
         .quantum-row {
           border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
           cursor: pointer;
           opacity: 0;
           transform: translateX(-20px);
@@ -327,7 +327,10 @@ export default function QuantumCustomerTable({ customers, isAdmin, translations:
                 <tr
                   key={customer.id}
                   className="quantum-row"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedCustomer(customer.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCustomer(customer.id) } }}
                   onMouseEnter={() => setHoveredRow(customer.id)}
                   onMouseLeave={() => setHoveredRow(null)}
                 >

@@ -47,7 +47,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalItems', { count: total })}</p>
+        <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalItems', { count: total })}</p>
       </div>
 
       {serializedLogs.length === 0 ? (
@@ -60,13 +60,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
 
       {totalPages > 1 && (
         <div className="glass-card px-4 py-3 rounded-xl mt-4 flex items-center justify-between" style={{ border: '1px solid var(--aurora-border)' }}>
-          <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{page} / {totalPages}</span>
+          <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{page} / {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
-              <a href={`?page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('prevPage')}</a>
+              <a href={`?page=${page - 1}`} aria-label={`${t('prevPage')} - ${page - 1}페이지`} className="text-[15px] px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('prevPage')}</a>
             )}
             {page < totalPages && (
-              <a href={`?page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('nextPage')}</a>
+              <a href={`?page=${page + 1}`} aria-label={`${t('nextPage')} - ${page + 1}페이지`} className="text-[15px] px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>{t('nextPage')}</a>
             )}
           </div>
         </div>

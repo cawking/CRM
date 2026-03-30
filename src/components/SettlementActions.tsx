@@ -40,7 +40,7 @@ export default function SettlementActions({ id, status }: Props) {
       <button
         onClick={() => handleAction('CONFIRMED')}
         disabled={loading}
-        className="text-xs px-2 py-1 rounded font-medium disabled:opacity-50 transition-colors"
+        className="text-[15px] px-2 py-1 rounded font-medium disabled:opacity-50 transition-colors"
         style={{ background: 'rgba(56,189,248,0.15)', color: 'var(--aurora-sky)' }}
       >
         {loading ? t('actionProcessing') : t('actionConfirm')}
@@ -53,7 +53,7 @@ export default function SettlementActions({ id, status }: Props) {
       <button
         onClick={() => handleAction('PAID')}
         disabled={loading}
-        className="text-xs px-2 py-1 rounded font-medium disabled:opacity-50 transition-colors"
+        className="text-[15px] px-2 py-1 rounded font-medium disabled:opacity-50 transition-colors"
         style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}
       >
         {loading ? t('actionProcessing') : t('actionPaid')}

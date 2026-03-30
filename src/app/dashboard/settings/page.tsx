@@ -69,8 +69,8 @@ export default function SettingsPage() {
 
       {mustChange && (
         <div className="mb-6 rounded-xl px-4 py-3" style={{ background: 'rgba(234, 179, 8, 0.15)', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
-          <p className="text-sm font-bold" style={{ color: 'var(--aurora-amber)' }}>⚠️ 초기 비밀번호 변경 필요</p>
-          <p className="text-xs mt-1" style={{ color: 'var(--aurora-text)' }}>
+          <p className="text-[15px] font-bold" style={{ color: 'var(--aurora-amber)' }}>⚠️ 초기 비밀번호 변경 필요</p>
+          <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text)' }}>
             {user?.role === 'CONSULTANT' ?
               '보안을 위해 초기 비밀번호를 변경해야 합니다. 변경 전까지 다른 기능을 사용할 수 없습니다.' :
               '초기 비밀번호를 사용 중입니다. 보안을 위해 변경을 권장합니다.'
@@ -87,12 +87,12 @@ export default function SettingsPage() {
       {success ? (
         <div className="rounded-xl px-4 py-6 text-center" style={{ background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)' }}>
           <p className="font-medium" style={{ color: 'var(--aurora-emerald)' }}>{t('successMessage')}</p>
-          <p className="text-sm mt-1" style={{ color: 'var(--aurora-emerald)' }}>{t('successRedirect')}</p>
+          <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-emerald)' }}>{t('successRedirect')}</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="glass-card rounded-xl p-6 space-y-4" style={{ border: '1px solid var(--aurora-border)' }}>
           <div>
-            <label htmlFor="settings-current-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('currentPassword')}</label>
+            <label htmlFor="settings-current-pw" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('currentPassword')}</label>
             <input
               id="settings-current-pw"
               type="password"
@@ -101,14 +101,14 @@ export default function SettingsPage() {
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
               aria-required="true"
               style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
 
           <div>
-            <label htmlFor="settings-new-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newPassword')}</label>
+            <label htmlFor="settings-new-pw" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newPassword')}</label>
             <input
               id="settings-new-pw"
               type="password"
@@ -119,7 +119,7 @@ export default function SettingsPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="새 비밀번호 입력"
-              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
               aria-required="true"
               aria-invalid={!!passwordError}
               aria-describedby="password-requirements password-error"
@@ -132,10 +132,10 @@ export default function SettingsPage() {
             />
             {/* 비밀번호 규칙 표시 */}
             <div className="mt-2 space-y-1" id="password-requirements">
-              <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
+              <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
                 🔐 비밀번호 규칙:
               </p>
-              <ul className="text-sm space-y-0.5 ml-4" role="list">
+              <ul className="text-[15px] space-y-0.5 ml-4" role="list">
                 {PASSWORD_REQUIREMENTS.ko.map((req, i) => (
                   <li key={i} className="flex items-start">
                     <span style={{
@@ -159,7 +159,7 @@ export default function SettingsPage() {
                 ))}
               </ul>
               {passwordError && (
-                <p id="password-error" className="text-sm mt-2" role="alert" style={{ color: 'var(--aurora-rose)' }}>
+                <p id="password-error" className="text-[15px] mt-2" role="alert" style={{ color: 'var(--aurora-rose)' }}>
                   ⚠️ {passwordError}
                 </p>
               )}
@@ -167,7 +167,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="settings-confirm-pw" className="block text-sm font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('confirmPassword')}</label>
+            <label htmlFor="settings-confirm-pw" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('confirmPassword')}</label>
             <input
               id="settings-confirm-pw"
               type="password"
@@ -176,13 +176,13 @@ export default function SettingsPage() {
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
               style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
             />
           </div>
 
           {error && (
-            <p className="text-sm rounded-lg px-3 py-2" style={{ color: 'var(--aurora-rose)', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+            <p className="text-[15px] rounded-lg px-3 py-2" style={{ color: 'var(--aurora-rose)', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
               {error}
             </p>
           )}
@@ -191,7 +191,7 @@ export default function SettingsPage() {
             type="submit"
             disabled={loading}
             aria-busy={loading}
-            className="w-full disabled:opacity-50 font-medium py-2.5 rounded-lg transition-colors text-sm"
+            className="w-full disabled:opacity-50 font-medium py-2.5 rounded-lg transition-colors text-[15px]"
             style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
           >
             {loading ? t('changing') : t('changeButton')}

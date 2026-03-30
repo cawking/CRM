@@ -10,7 +10,7 @@ export default function SidebarLocaleSwitcher({ locale }: { locale: string }) {
   return (
     <button
       onClick={switchLocale}
-      className="w-full text-xs rounded-lg px-3 py-2 transition-all font-medium focus:outline-none focus-visible:ring-2"
+      className="rounded-lg px-2 py-1 transition font-medium focus:outline-none focus-visible:ring-2 shrink-0"
       style={{
         color: 'var(--aurora-text-muted)',
         border: '1px solid rgba(255,255,255,0.08)',
@@ -31,7 +31,7 @@ export default function SidebarLocaleSwitcher({ locale }: { locale: string }) {
       aria-label={locale === 'ko' ? 'Switch to English' : '한국어로 전환'}
     >
       <div className="flex items-center justify-between">
-        <span>🌐</span>
+        <span aria-hidden="true">🌐</span>
         <span>{locale === 'ko' ? 'English' : '한국어'}</span>
       </div>
     </button>

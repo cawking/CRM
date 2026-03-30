@@ -45,9 +45,10 @@ function StatCardButton({
   const isInteractive = isHovered || isFocused
 
   const cardStyle = useMemo(() => ({
-    borderLeft: `5px solid ${borderColor}`,
-    borderRadius: '12px',
-    padding: '1.25rem',
+    borderLeft: `4px solid ${borderColor}`,
+    borderRadius: '10px',
+    padding: '0.5rem 0.75rem',
+    height: '86px',
     cursor: clickable ? 'pointer' : 'default',
     background: isInteractive
       ? `linear-gradient(135deg, ${borderColor}30, rgba(255,255,255,0.1))`
@@ -55,9 +56,12 @@ function StatCardButton({
     borderTop: '1px solid rgba(255,255,255,0.08)',
     borderRight: '1px solid rgba(255,255,255,0.08)',
     borderBottom: '1px solid rgba(255,255,255,0.08)',
-    transform: (!prefersReducedMotion && isInteractive) ? 'translateY(-3px)' : 'translateY(0)',
-    boxShadow: isInteractive ? `0 8px 16px rgba(0,0,0,0.3), 0 0 15px ${borderColor}60` : 'none',
+    transform: (!prefersReducedMotion && isInteractive) ? 'translateY(-2px)' : 'translateY(0)',
+    boxShadow: isInteractive ? `0 6px 12px rgba(0,0,0,0.25), 0 0 10px ${borderColor}50` : 'none',
     transition: prefersReducedMotion ? 'none' : 'all 0.3s ease',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    justifyContent: 'center',
   }), [borderColor, clickable, isInteractive, prefersReducedMotion])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -69,15 +73,15 @@ function StatCardButton({
 
   const content = (
     <>
-      <p className="font-bold mb-2 transition-colors pointer-events-none"
-         style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.9)' }}>
+      <p className="font-bold mb-1 transition-colors pointer-events-none"
+         style={{ fontSize: '15px', color: 'rgba(255,255,255,0.85)', lineHeight: 1.2 }}>
         {label}
       </p>
       <p className="font-bold flex items-baseline drop-shadow-md pointer-events-none"
-         style={{ fontSize: '1.75rem', color: textColor }}>
+         style={{ fontSize: '1.6rem', color: textColor, lineHeight: 1.2 }}>
         {value}
         <span className="ml-1 font-normal"
-              style={{ fontSize: '0.9rem', color: 'var(--aurora-text-muted)' }}>
+              style={{ fontSize: '15px', color: 'var(--aurora-text-muted)' }}>
           {suffix}
         </span>
       </p>
@@ -101,7 +105,7 @@ function StatCardButton({
       onMouseLeave={() => setIsHovered(false)}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
-      className="glass-card stat-card relative overflow-hidden text-left w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      className="glass-card stat-card relative overflow-hidden text-left w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 hover:brightness-110"
       style={{
         ...cardStyle,
         '--tw-ring-color': borderColor,
@@ -222,16 +226,9 @@ export default function CustomerStatCards({
 
   return (
     <>
-      {/* 첫째 줄: 4개 카드 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-        {cards.slice(0, 4).map((card) => (
-          <StatCardButton key={card.label} {...card} />
-        ))}
-      </div>
-
-      {/* 둘째 줄: 4개 카드 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        {cards.slice(4, 8).map((card) => (
+      {/* 8개 카드 한 줄 - 공백 없이 화면 꽉 참 */}
+      <div className="grid grid-cols-4 lg:grid-cols-8 gap-1.5 mb-3">
+        {cards.map((card) => (
           <StatCardButton key={card.label} {...card} />
         ))}
       </div>

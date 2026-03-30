@@ -103,7 +103,7 @@ export default function LoginPage() {
                 aria-required="true"
                 aria-invalid={emailError ? 'true' : 'false'}
                 aria-describedby={emailError ? 'email-error' : undefined}
-                className="w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none focus:ring-2"
+                className="w-full rounded-xl px-4 py-3 text-sm transition duration-200 focus:outline-none focus-visible:ring-2"
                 style={{
                   background: 'var(--aurora-surface-3)',
                   border: emailError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
@@ -133,7 +133,7 @@ export default function LoginPage() {
                 aria-required="true"
                 aria-invalid={passwordError ? 'true' : 'false'}
                 aria-describedby={passwordError ? 'password-error' : undefined}
-                className="w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 focus:outline-none focus:ring-2"
+                className="w-full rounded-xl px-4 py-3 text-sm transition duration-200 focus:outline-none focus-visible:ring-2"
                 style={{
                   background: 'var(--aurora-surface-3)',
                   border: passwordError ? '1px solid var(--aurora-rose)' : '1px solid var(--aurora-border)',
@@ -159,7 +159,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full font-semibold rounded-xl py-3 text-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
+              className="w-full font-semibold rounded-xl py-3 text-sm transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98] hover:brightness-110"
               style={{
                 background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
                 color: '#fff',

@@ -28,7 +28,7 @@ const ACTION_COLORS: Record<string, { bg: string; color: string }> = {
 
 const FIELD_LABELS: Record<string, string> = {
   name: '고객명', phone: '연락처', email: '이메일', status: '상태',
-  callStatus: '통화상태', seminarPaid: '세미나결제', seminarDate: '세미나 희망일',
+  callStatus: '통화상태', seminarPaid: '세미나결제', seminarDate: '세미나 참석일', seminarSmsSent: '문자발송',
   attendanceConfirmed: '참석재확인', consultMemo: '상담 메모', adminMemo: '관리자 메모',
   suggestion: '조교단 건의', tradingItem: '거래종목', futuresExperience: '선물경험',
   seed: '시드', investmentStyle: '투자성향', currentConcern: '현재 고민',
@@ -55,6 +55,10 @@ const FIELD_LABELS: Record<string, string> = {
   field: '변경 필드', oldValue: '이전 값', newValue: '새 값',
   // 조교 관련
   consultantEmail: '조교 이메일',
+  // 조교 관련 추가
+  consultantId: '조교 ID', reason: '사유',
+  // 로그 관련
+  logId: '이력 ID', fields: '변경 항목', changes: '변경 내역',
   // 기타
   targetId: '대상 ID', targetType: '대상 유형', action: '작업',
   createdAt: '생성일시', updatedAt: '수정일시',
@@ -71,7 +75,17 @@ function formatValue(key: string, value: any): string {
   if (value === false) return 'NO'
   if (key === 'oldStatus' || key === 'newStatus' || key === 'status') return STATUS_LABELS[value] ?? value
   if (key === 'seminarPaid') return value ? '결제완료' : '미결제'
+  if (key === 'seminarSmsSent') return value ? '발송완료' : '미발송'
   if (key === 'attendanceConfirmed') return value ? '확인' : '미확인'
+  if (key === 'exchangeJoined' || key === 'depositStatus' || key === 'alumniJoined' || key === 'clubAssigned' || key === 'discordAuthorized' || key === 'cafeUpgraded' || key === 'lectureAccess') return value ? '완료' : '미완료'
+  if (key === 'marketingConsent' || key === 'termsConsent' || key === 'privacyConsent') return value ? '동의' : '미동의'
+  if (key === 'isActive') return value ? '활성' : '비활성'
+  if (key === 'isAssignable') return value ? '가능' : '불가'
+  if (key === 'membershipStatus') {
+    const ms: Record<string, string> = { NONE: '없음', FIRST_PAYMENT: '첫결제', ACTIVE: '활성', EXPIRED: '만료' }
+    return ms[value] ?? value
+  }
+  if (typeof value === 'object') return JSON.stringify(value)
   return String(value)
 }
 
@@ -126,13 +140,13 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
 
   return (
     <div className="glass-card overflow-hidden">
-      <table className="w-full text-sm">
+      <table className="w-full text-[15px]">
         <thead>
           <tr style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border-strong)' }}>
-            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colTime')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colType')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colActor')}</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colContent')}</th>
+            <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colTime')}</th>
+            <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colType')}</th>
+            <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colActor')}</th>
+            <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colContent')}</th>
           </tr>
         </thead>
         <tbody>
@@ -148,8 +162,9 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
               <tr
                 key={log.id}
                 onClick={() => setExpandedId(isExpanded ? null : log.id)}
+                role="button"
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setExpandedId(isExpanded ? null : log.id)
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedId(isExpanded ? null : log.id) }
                 }}
                 tabIndex={0}
                 className="cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
@@ -160,27 +175,27 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
                 onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-3)' }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
               >
-                <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap align-top" style={{ color: 'var(--aurora-text-muted)' }}>
+                <td className="px-4 py-3 text-[15px] tabular-nums whitespace-nowrap align-top" style={{ color: 'var(--aurora-text-muted)' }}>
                   {new Date(log.createdAt).toLocaleString('ko-KR', {
                     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
                   })}
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full"
+                  <span className="text-[15px] font-medium px-2 py-0.5 rounded-full"
                     style={{ background: actionColor.bg, color: actionColor.color }}>
                     {ACTION_LABELS[log.action] ?? log.action}
                   </span>
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <span className="text-xs font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.actor.name}</span>
+                  <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{log.actor.name}</span>
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <div className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{description || '—'}</div>
+                  <div className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{description || '—'}</div>
 
                   {changes && (
                     <div className="mt-2 space-y-1">
                       {Object.entries(changes).map(([field, { from, to }]) => (
-                        <div key={field} className="flex items-center gap-2 text-xs">
+                        <div key={field} className="flex items-center gap-2 text-[15px]">
                           <span className="font-medium min-w-[80px]" style={{ color: 'var(--aurora-text-muted)' }}>{FIELD_LABELS[field] ?? field}</span>
                           <span className="line-through" style={{ color: 'var(--aurora-rose)' }}>{formatValue(field, from)}</span>
                           <span style={{ color: 'var(--aurora-text-muted)' }}>→</span>
@@ -194,7 +209,7 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
                     <div className="mt-2 p-3 rounded-lg" style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)' }}>
                       <div className="space-y-1">
                         {Object.entries(log.meta).map(([key, value]) => (
-                          <div key={key} className="flex gap-2 text-xs">
+                          <div key={key} className="flex gap-2 text-[15px]">
                             <span className="font-medium min-w-[80px]" style={{ color: 'var(--aurora-text-muted)' }}>{FIELD_LABELS[key] ?? key}</span>
                             <span style={{ color: 'var(--aurora-text-secondary)' }}>{formatValue(key, value)}</span>
                           </div>
@@ -203,7 +218,7 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
                     </div>
                   )}
                   {isExpanded && !log.meta && (
-                    <p className="mt-2 text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t('noDetail')}</p>
+                    <p className="mt-2 text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('noDetail')}</p>
                   )}
                 </td>
               </tr>

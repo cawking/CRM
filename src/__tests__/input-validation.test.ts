@@ -540,6 +540,188 @@ describe('고객 PATCH API 입력 검증', () => {
   })
 
   // ──────────────────────────────────────────────────────────────────────────
+  // 5-1. 탭2 준비사항 필드 검증
+  // ──────────────────────────────────────────────────────────────────────────
+
+  describe('탭2 준비사항 필드 검증', () => {
+    it('exchangeJoined 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { exchangeJoined: '완료' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('exchangeJoined', '완료')
+    })
+
+    it('depositStatus 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { depositStatus: '입금완료' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('depositStatus', '입금완료')
+    })
+
+    it('discordNickname 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { discordNickname: 'user#1234' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('discordNickname', 'user#1234')
+    })
+
+    it('cafeNickname 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { cafeNickname: '카페닉네임' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('cafeNickname', '카페닉네임')
+    })
+
+    it('linkcellId 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { linkcellId: 'LC12345' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('linkcellId', 'LC12345')
+    })
+
+    it('lectureAccess 문자열 저장 (ADMIN)', async () => {
+      const res = await callPatch('cust-1', { lectureAccess: '개방' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('lectureAccess', '개방')
+    })
+
+    it('clubAssigned 문자열 저장 (ADMIN)', async () => {
+      const res = await callPatch('cust-1', { clubAssigned: 'A동아리' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('clubAssigned', 'A동아리')
+    })
+  })
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 5-2. 탭3 특이사항 필드 검증
+  // ──────────────────────────────────────────────────────────────────────────
+
+  describe('탭3 특이사항 필드 검증', () => {
+    it('tradingItem 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { tradingItem: '국내주식,해외주식' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('tradingItem', '국내주식,해외주식')
+    })
+
+    it('investPeriod 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { investPeriod: '3년 이상' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('investPeriod', '3년 이상')
+    })
+
+    it('investmentIndicator 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { investmentIndicator: 'RSI,MACD' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('investmentIndicator', 'RSI,MACD')
+    })
+
+    it('currentConcern 텍스트 저장', async () => {
+      const res = await callPatch('cust-1', { currentConcern: '투자 시기가 고민됩니다' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('currentConcern', '투자 시기가 고민됩니다')
+    })
+
+    it('consultAvailDate/Time/Slot 문자열 저장', async () => {
+      const res = await callPatch('cust-1', {
+        consultAvailDate: '평일',
+        consultAvailTime: '10~12시',
+        consultAvailSlot: '오전',
+      })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('consultAvailDate', '평일')
+      expect(updateCall.data).toHaveProperty('consultAvailTime', '10~12시')
+      expect(updateCall.data).toHaveProperty('consultAvailSlot', '오전')
+    })
+
+    it('acquisitionChannel 문자열 저장', async () => {
+      const res = await callPatch('cust-1', { acquisitionChannel: 'YouTube' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('acquisitionChannel', 'YouTube')
+    })
+
+    it('membershipStatus 유효값 FIRST_PAYMENT 수락', async () => {
+      const res = await callPatch('cust-1', { membershipStatus: 'FIRST_PAYMENT' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('membershipStatus', 'FIRST_PAYMENT')
+    })
+
+    it('membershipStatus 유효하지 않은 값 → 무시', async () => {
+      const res = await callPatch('cust-1', {
+        membershipStatus: 'INVALID_STATUS',
+        consultMemo: 'valid field',
+      })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).not.toHaveProperty('membershipStatus')
+      expect(updateCall.data).toHaveProperty('consultMemo')
+    })
+
+    it('membershipStartDate 날짜 변환', async () => {
+      const res = await callPatch('cust-1', { membershipStartDate: '2026-04-01' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data.membershipStartDate).toBeInstanceOf(Date)
+    })
+
+    it('membershipExpireDate 날짜 변환', async () => {
+      const res = await callPatch('cust-1', { membershipExpireDate: '2027-04-01' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data.membershipExpireDate).toBeInstanceOf(Date)
+    })
+
+    it('membershipStartDate 빈 값 → null', async () => {
+      const res = await callPatch('cust-1', { membershipStartDate: '' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data.membershipStartDate).toBeNull()
+    })
+  })
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 5-3. 탭4 비고 필드 검증
+  // ──────────────────────────────────────────────────────────────────────────
+
+  describe('탭4 비고 필드 검증', () => {
+    it('note 텍스트 저장', async () => {
+      const res = await callPatch('cust-1', { note: '참고사항 메모' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('note', '참고사항 메모')
+    })
+
+    it('remarks 텍스트 저장', async () => {
+      const res = await callPatch('cust-1', { remarks: '비고란 내용' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('remarks', '비고란 내용')
+    })
+
+    it('suggestion 텍스트 저장', async () => {
+      const res = await callPatch('cust-1', { suggestion: '건의사항' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('suggestion', '건의사항')
+    })
+
+    it('consultNote 텍스트 저장', async () => {
+      const res = await callPatch('cust-1', { consultNote: '상담 관련 비고' })
+      expect(res.status).toBe(200)
+      const updateCall = mockPrisma.customer.update.mock.calls[0][0]
+      expect(updateCall.data).toHaveProperty('consultNote', '상담 관련 비고')
+    })
+  })
+
+  // ──────────────────────────────────────────────────────────────────────────
   // 6. 복합 시나리오: 여러 필드가 섞여 있는 경우
   // ──────────────────────────────────────────────────────────────────────────
 

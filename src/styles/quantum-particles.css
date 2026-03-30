@@ -150,7 +150,7 @@
   backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
-  transition: all var(--quantum-fast) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform var(--quantum-fast) cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow var(--quantum-fast) cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color var(--quantum-fast) cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .quantum-card::before {
@@ -215,7 +215,7 @@
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  transition: all var(--quantum-fast);
+  transition: transform var(--quantum-fast), background-color var(--quantum-fast), color var(--quantum-fast), box-shadow var(--quantum-fast);
 }
 
 .quantum-button::before {
@@ -349,7 +349,7 @@
   border-radius: 4px;
   box-shadow: var(--glow-cyan);
   pointer-events: none;
-  transition: all var(--quantum-fast) cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transition: transform var(--quantum-fast) cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity var(--quantum-fast) cubic-bezier(0.68, -0.55, 0.265, 1.55);
   opacity: 0;
 }
 
@@ -369,7 +369,7 @@
   opacity: 1;
   transform: translateY(0) scale(1);
   filter: blur(0);
-  transition: all var(--quantum-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: opacity var(--quantum-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275), transform var(--quantum-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275), filter var(--quantum-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .quantum-transition-exit {
@@ -382,7 +382,7 @@
   opacity: 0;
   transform: translateY(-20px) scale(1.05);
   filter: blur(10px);
-  transition: all var(--quantum-medium) cubic-bezier(0.6, -0.28, 0.735, 0.045);
+  transition: opacity var(--quantum-medium) cubic-bezier(0.6, -0.28, 0.735, 0.045), transform var(--quantum-medium) cubic-bezier(0.6, -0.28, 0.735, 0.045), filter var(--quantum-medium) cubic-bezier(0.6, -0.28, 0.735, 0.045);
 }
 
 /* 📱 Responsive Quantum */
@@ -394,6 +394,12 @@
   .quantum-grid {
     background-size: 30px 30px;
   }
+}
+
+/* Focus States */
+*:focus-visible {
+  outline: 2px solid var(--quantum-cyan);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,7 @@ export default function PaymentSuccessPage() {
         </p>
         <a
           href="/"
-          className="inline-block font-medium py-2.5 px-6 rounded-xl transition-all text-sm"
+          className="inline-block font-medium py-2.5 px-6 rounded-xl transition text-sm hover:opacity-80"
           style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff', boxShadow: '0 2px 12px rgba(99,102,241,0.3)' }}
         >
           홈으로 이동

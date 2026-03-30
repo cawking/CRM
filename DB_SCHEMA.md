@@ -1,8 +1,8 @@
 # 📊 CRM 시스템 데이터베이스 스키마
 
-> **최신 업데이트**: 2026-03-18 (v2.0.0 GAS CRM 필드 추가)
+> **최신 업데이트**: 2026-03-30 (v2.6.0 종합 테스트 체계 + 정산 UI)
 > **데이터베이스**: PostgreSQL 16+
-> **ORM**: Prisma 5.x
+> **ORM**: Prisma 7.x (PrismaPg adapter)
 
 이 문서는 CRM 시스템의 PostgreSQL 데이터베이스 스키마 구조와 테이블 간의 관계(ERD)를 설명합니다.
 
@@ -34,6 +34,9 @@ erDiagram
         String email UK
         String name
         String password
+        String phone "휴대전화번호"
+        String bankName "은행명"
+        String bankAccount "계좌번호"
         Role role "ADMIN, CONSULTANT"
         Boolean isActive
         Boolean isAssignable
@@ -53,9 +56,48 @@ erDiagram
         DateTime deletedAt
         String version "GAS CRM 버전"
         Boolean seminarPaid "세미나 결제 여부"
+        Boolean seminarSmsSent "세미나 안내 문자 발송"
         Boolean attendanceConfirmed "출석 확인"
+        String callStatus "통화상태"
+        DateTime seminarDate "세미나 참석일"
+        String consultMemo "상담 메모 (Text)"
+        String adminMemo "관리자 메모 (Text)"
+        String suggestion "건의사항 (Text)"
+        String tradingItem "거래종목"
+        String futuresExperience "선물경험"
+        String investPeriod "투자기간"
+        String seed "시드"
+        String investmentStyle "투자성향"
+        String investmentIndicator "투자지표"
+        String currentConcern "현재 고민 (Text)"
+        Int age "나이 (1-99)"
+        String exchangeEmail "거래소 이메일"
+        String exchangeJoined "거래소 가입"
+        String depositStatus "입금여부"
+        String alumniJoined "동문회 가입"
+        String discordNickname "디스코드 닉네임"
+        String discordAuthorized "디스코드 권한"
+        String cafeNickname "카페 닉네임"
+        String cafeUpgraded "카페 등업"
+        String linkcellId "링크셀 아이디"
+        String lectureAccess "강의개방"
+        String clubAssigned "동아리편성"
+        String note "참고사항 (Text)"
+        String remarks "비고 (Text)"
+        String marketingConsent "마케팅동의"
+        String termsConsent "이용약관동의"
+        String privacyConsent "개인정보동의"
+        String utmSource "UTM 소스"
+        String consultAvailDate "상담가능일정"
+        String consultAvailTime "상담가능시간"
+        String consultAvailSlot "상담가능 시간대"
+        String consultNote "상담 관련 비고 (Text)"
+        String acquisitionChannel "유입경로"
         MembershipStatus membershipStatus "멤버십 상태"
+        DateTime membershipStartDate "멤버십 시작일"
+        DateTime membershipExpireDate "멤버십 만료일"
         DateTime createdAt
+        DateTime updatedAt
     }
 
     Assignment {
@@ -73,9 +115,10 @@ erDiagram
         String id PK
         String customerId FK
         String authorId FK
-        String content
+        String content "Text"
         LogSource source "MANUAL, SYSTEM, WEBHOOK"
-        String supersedesLogId
+        String logType "이력 유형"
+        String supersedesLogId "정정 대상 로그 ID"
         DateTime createdAt
     }
 
@@ -102,7 +145,7 @@ erDiagram
 
     Referral {
         String id PK
-        String consultantId FK, UK
+        String consultantId FK_UK
         String code UK
         DateTime createdAt
     }
@@ -126,7 +169,7 @@ erDiagram
     Settlement {
         String id PK
         String consultantId FK
-        String paymentId FK, UK
+        String paymentId FK_UK
         Int amount
         SettlementStatus status "PENDING, CONFIRMED, PAID, CANCELLED"
         String settleMonth
@@ -144,9 +187,11 @@ erDiagram
 *   **`User` (사용자/조교/관리자)**
     *   시스템에 로그인하는 주체입니다.
     *   `role`: `ADMIN` (관리자) 또는 `CONSULTANT` (조교) 역할을 가집니다.
-    *   `isActive`: 계정 정지 여부.
+    *   `isActive`: 계정 정지 여부. `false` 설정 시 활성 배정 자동 해제.
     *   `isAssignable`: 신규 고객이 자동 배정될 수 있는 상태인지 여부 (휴가/업무과다 시 휴식 처리).
     *   `mustChangePassword`: 초기 비밀번호 발급 후 강제 변경 여부 플래그.
+    *   `phone`: 휴대전화번호 (한국 형식: 010/011/016~019 + 7~8자리)
+    *   `bankName`, `bankAccount`: 정산 지급용 은행 정보
 
 *   **`Account`, `Session`, `VerificationToken`**
     *   NextAuth.js v4의 표준 어댑터 모델입니다. OAuth 로그인(Google 등) 연동을 위해 존재합니다. 현재는 주로 세션(`Session`) 관리에 사용됩니다.
@@ -158,8 +203,9 @@ erDiagram
     *   `status`: 상태 전이(`PENDING`대기 → `ACTIVE`상담중 → `CLOSED`종료/ `UNASSIGNED`미배정).
     *   `externalCustomerId` + `provider` 조합으로 외부 연동 시 중복 생성을 방지합니다.
     *   소프트 삭제 로직(`deletedAt`)을 사용합니다.
-    *   **v2.0.0 추가**: GAS CRM 이전 필드 30개+ (상담메모, 투자정보, 커뮤니티, 마케팅 관련)
+    *   **GAS CRM 필드 40+개**: 상담메모, 투자정보, 커뮤니티, 마케팅 관련 (상세는 ERD 참조)
     *   **멤버십 관리**: `membershipStatus`, `membershipStartDate`, `membershipExpireDate`
+    *   **ADMIN_ONLY 필드**: `adminMemo`, `status`, `exchangeJoined`, `depositStatus`, `alumniJoined`, `clubAssigned`, `discordAuthorized`, `cafeUpgraded`, `lectureAccess`, `marketingConsent`, `utmSource`, `name`, `phone`, `email`, `version`, `termsConsent`, `privacyConsent`, 멤버십 필드
 
 *   **`Assignment` (배정 내역)**
     *   어떤 고객이 어떤 조교에게 담당되었는지(히스토리 포함) 기록합니다.
@@ -170,6 +216,7 @@ erDiagram
     *   고객 타임라인에 표시되는 메모장 및 작업 기록입니다.
     *   **Append-only**: 한 번 작성된 로그는 UPDATE/DELETE 할 수 없으며 (DB 레벨 차단), 수정을 원할 경우 이전 로그를 무효화(`supersedesLogId`)하고 새 로그를 쓰는 버전 관리 방식을 택합니다.
     *   `source`: 조교 수기 메모(`MANUAL`), 시스템 자동 기록(`SYSTEM`), 외부 결제 연동 등(`WEBHOOK`).
+    *   `logType`: 이력 유형 (선택적 분류)
 
 ### 3. 결제 및 정산 시스템 (Stripe & Settlements)
 
@@ -179,11 +226,15 @@ erDiagram
 *   **`Payment` (결제 내역)**
     *   Stripe 웹훅을 통해 들어온 구매/결제 정보입니다.
     *   `amount`: 결제 금액
-    *   `settleAt`: 환불 방어 기간을 거친 후 '정산 가능' 시점으로 예약된 날짜입니다.
+    *   `settleAt`: 환불 방어 기간을 거친 후 '정산 가능' 시점으로 예약된 날짜입니다 (M+2).
+    *   `membershipMonth`: 멤버십 회차 (1회차: 50,000원, 2회차+: 15,000원 인센티브)
 
 *   **`Settlement` (정산 장부)**
     *   결제 1건(`Payment`)당 1건의 정산 상세 내역이 생성됩니다.
     *   `status`: `PENDING` (정산 대기) → `CONFIRMED` (정산 확정) → `PAID` (지급 완료). 관리자가 일괄로 상태를 변경합니다.
+    *   `settleMonth`: 정산 월 (YYYY-MM 형식)
+    *   `paidAt`: 지급 완료 시 타임스탬프 자동 설정
+    *   **빈 상태 UI**: 정산 내역이 없을 때 조교 현황 테이블 표시 (v2.6.0)
 
 ### 4. 시스템 운영 (System Logistics)
 
@@ -193,6 +244,8 @@ erDiagram
 
 *   **`AuditLog` (관리자 감사 로그)**
     *   누가(Actor), 언제, 어떤 행동(Action)을 어느 대상(Target)에게 했는지 기록합니다. 고객 삭제, 재배정 등 보안 및 책임 추적을 위해 유지됩니다.
+    *   `meta`: 변경사항 상세 (JSON). `CUSTOMER_UPDATED` 시 `{ customerName, changes: { field: { from, to } } }` 구조.
+    *   인덱스: `createdAt(DESC)`, `targetId`
 
 ---
 
@@ -206,4 +259,20 @@ erDiagram
 *   **`LogSource`**: `MANUAL`, `SYSTEM`, `WEBHOOK`
 *   **`WebhookStatus`**: `PROCESSED`, `FAILED`
 *   **`MembershipStatus`**: `FIRST_PAYMENT`, `ACTIVE`, `EXPIRED`
-*   **`AuditAction`**: `CUSTOMER_CREATED`, `CUSTOMER_STATUS_CHANGED`, `CUSTOMER_DELETED`, `CUSTOMER_ASSIGNED`, `CONSULTANT_CREATED`, `CONSULTANT_UPDATED`, `CONSULTATION_LOG_ADDED`, `CONSULTANT_PASSWORD_RESET`, `CONSULTANT_EMAIL_CHANGED`
+*   **`AuditAction`**:
+    *   고객: `CUSTOMER_CREATED`, `CUSTOMER_UPDATED`, `CUSTOMER_STATUS_CHANGED`, `CUSTOMER_DELETED`, `CUSTOMER_ASSIGNED`
+    *   조교: `CONSULTANT_CREATED`, `CONSULTANT_UPDATED`, `CONSULTANT_PASSWORD_RESET`, `CONSULTANT_EMAIL_CHANGED`, `CONSULTANT_PHONE_CHANGED`, `CONSULTANT_BANK_CHANGED`
+    *   상담: `CONSULTATION_LOG_ADDED`
+
+---
+
+## 📌 테스트 데이터 현황 (2026-03-30)
+
+| 모델 | 건수 | 비고 |
+|------|------|------|
+| User (조교) | 747명 | 한글 이름(3~4글자) |
+| User (관리자) | 1명 | admin@google.com |
+| Customer | 50+명 | 한글 이름 + E2E 테스트 생성 고객 |
+| Payment | 5건 | 테스트 정산 데이터 |
+| Settlement | 5건 | PENDING(2), CONFIRMED(2), PAID(1) |
+| Referral | 5건 | 조교별 1개 |

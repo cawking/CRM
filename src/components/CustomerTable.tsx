@@ -13,9 +13,11 @@ type Customer = {
   status: string
   callStatus: string | null
   seminarPaid: boolean
+  seminarSmsSent: boolean
   seminarDate: string | null
   attendanceConfirmed: boolean
   createdAt: string
+  version: string | null
   adminMemo: string | null
   utmSource: string | null
   membershipStatus: string | null
@@ -88,8 +90,11 @@ export default function CustomerTable({
 
   const toggleAttendance = useCallback(async (e: React.MouseEvent, customerId: string) => {
     e.stopPropagation()
-    const newVal = !confirmedMap[customerId]
-    setConfirmedMap((prev) => ({ ...prev, [customerId]: newVal }))
+    let newVal = false
+    setConfirmedMap((prev) => {
+      newVal = !prev[customerId]
+      return { ...prev, [customerId]: newVal }
+    })
     try {
       await fetch(`/api/customers/${customerId}`, {
         method: 'PATCH',
@@ -99,21 +104,22 @@ export default function CustomerTable({
     } catch {
       setConfirmedMap((prev) => ({ ...prev, [customerId]: !newVal }))
     }
-  }, [confirmedMap])
+  }, [])
 
   // Vercel Best Practice: rendering-hoist-jsx - columns 메모이제이션으로 불필요한 재생성 방지
   const columns = useMemo(() => [
-    { key: 'createdAt', label: '등록일' },
-    { key: 'version', label: '버전' },
-    ...(isAdmin ? [{ key: 'consultant', label: '담당조교' }] : []),
+    { key: 'createdAt', label: t.colDate ?? '등록일' },
+    { key: 'version', label: t.colVersion ?? '버전' },
+    ...(isAdmin ? [{ key: 'consultant', label: t.colConsultant ?? '담당조교' }] : []),
     { key: 'name', label: t.colName ?? '고객명' },
     { key: 'phone', label: t.colPhone ?? '연락처' },
-    { key: 'seminarPaid', label: '세미나결제' },
-    { key: 'membershipStatus', label: '멤버십' },
+    { key: 'seminarPaid', label: t.colSeminarPaid ?? '세미나결제' },
+    { key: 'seminarSmsSent', label: t.colSmsSent ?? '문자발송' },
+    { key: 'membershipStatus', label: t.colMembership ?? '멤버십' },
     { key: 'callStatus', label: t.colCallStatus ?? '통화상태' },
-    { key: 'seminarDate', label: t.colSeminarDate ?? '세미나희망일' },
-    { key: 'attendanceConfirmed', label: '참석재확인' },
-    ...(isAdmin ? [{ key: 'adminMemo', label: '관리자메모' }] : []),
+    { key: 'seminarDate', label: t.colSeminarDate ?? '세미나참석일' },
+    { key: 'attendanceConfirmed', label: t.colConfirmed ?? '참석재확인' },
+    ...(isAdmin ? [{ key: 'adminMemo', label: t.colAdminMemo ?? '관리자메모' }] : []),
   ], [isAdmin, t])
 
   const sorted = useMemo(() => {
@@ -199,7 +205,7 @@ export default function CustomerTable({
   }
 
   if (sorted.length === 0) {
-    return <div className="text-center py-16 text-lg" style={{ color: 'var(--aurora-text-muted)' }}>{t.noCustomers ?? '데이터가 없습니다.'}</div>
+    return <div className="text-center py-16" style={{ color: 'var(--aurora-text-muted)', fontSize: '15px' }}>{t.noData ?? t.noCustomers ?? '데이터가 없습니다.'}</div>
   }
 
   const getSortAriaLabel = (column: string) => {
@@ -220,7 +226,7 @@ export default function CustomerTable({
     <>
     <div className="glass-card overflow-hidden">
       <div style={{ maxHeight: '65vh', overflowY: 'auto' }} role="region" aria-label="고객 목록">
-        <table className="w-full text-center table-fixed" role="table" aria-label="고객 정보 테이블" style={{ fontSize: '16px' }}>
+        <table className="w-full text-center table-fixed" role="table" aria-label="고객 정보 테이블" style={{ fontSize: '15px' }}>
           <caption className="sr-only">
             고객 목록 테이블. 각 열 헤더를 클릭하여 정렬할 수 있습니다.
           </caption>
@@ -238,6 +244,7 @@ export default function CustomerTable({
                     col.key === 'createdAt' ? 'text-center w-24 px-0.5' :
                     col.key === 'version'   ? 'text-center w-8 px-0.5' :
                     col.key === 'seminarPaid' ? 'text-center w-20 px-0.5' :
+                    col.key === 'seminarSmsSent' ? 'text-center w-16 px-0.5' :
                     col.key === 'membershipStatus' ? 'text-center w-12 px-0.5' :
                     col.key === 'callStatus' ? 'text-center w-24 px-0.5' :
                     col.key === 'seminarDate' ? 'text-center w-24 px-0.5' :
@@ -252,11 +259,9 @@ export default function CustomerTable({
                   role="columnheader"
                   aria-sort={getSortAriaSort(col.key)}
                   aria-label={getSortAriaLabel(col.key)}
-                  title={`${col.label} 정렬`}
+                  title={`${col.label} ${t.sortLabel ?? '정렬'}`}
                 >
-                  <span className={`flex items-center gap-0.5 ${
-                    col.key === 'name' ? 'justify-start' : 'justify-center'
-                  }`}>
+                  <span className="flex items-center gap-0.5 justify-center">
                     {col.label}
                     <span aria-hidden="true" className="text-[10px]">{sortIcon(col.key)}</span>
                   </span>
@@ -323,10 +328,10 @@ export default function CustomerTable({
                   <td className="px-1 py-1.5 text-center border-l border-r overflow-hidden" style={{ borderColor: 'var(--aurora-border)' }}>
                     <div className="flex items-center justify-center gap-0.5 min-w-0">
                       {c.seminarPaid && (!c.exchangeEmail || !c.discordNickname || !c.cafeNickname || !c.linkcellId) && (
-                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>누락</span>
+                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>{t.badgeMissing ?? '누락'}</span>
                       )}
                       {c.utmSource && (
-                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(129,140,248,0.2)', color: 'var(--aurora-primary-light)' }}>광고</span>
+                        <span className="shrink-0 px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(129,140,248,0.2)', color: 'var(--aurora-primary-light)' }}>{t.badgeAd ?? '광고'}</span>
                       )}
                       <span className="font-bold truncate" style={{ color: 'var(--aurora-primary-light)' }} title={c.name}>{c.name}</span>
                     </div>
@@ -342,15 +347,22 @@ export default function CustomerTable({
                   {/* 6. 세미나결제 */}
                   <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {c.seminarPaid
-                      ? <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>결제완료</span>
-                      : <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>미결제</span>
+                      ? <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{t.paid ?? '결제완료'}</span>
+                      : <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{t.unpaid ?? '미결제'}</span>
+                    }
+                  </td>
+                  {/* 6-1. 문자발송 */}
+                  <td className="px-0.5 py-1.5 text-center overflow-hidden">
+                    {c.seminarSmsSent
+                      ? <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#6366F1' }}>{t.sent ?? '발송'}</span>
+                      : <span className="px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)', border: '1px solid var(--aurora-border)' }}>{t.notSent ?? '미발송'}</span>
                     }
                   </td>
                   {/* 7. 멤버십상태 */}
                   <td className="px-0.5 py-1.5 text-center overflow-hidden">
                     {c.membershipStatus && MEMBERSHIP_BADGE[c.membershipStatus] ? (
                       <span className="px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: MEMBERSHIP_BADGE[c.membershipStatus].bg, color: MEMBERSHIP_BADGE[c.membershipStatus].color }}>
-                        {MEMBERSHIP_BADGE[c.membershipStatus].label}
+                        {c.membershipStatus === 'FIRST_PAYMENT' ? (t.firstPayment ?? '첫결제') : c.membershipStatus === 'ACTIVE' ? (t.active ?? '활성') : (t.expired ?? '만료')}
                       </span>
                     ) : (
                       <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
@@ -363,7 +375,7 @@ export default function CustomerTable({
                       : <span style={{ color: 'var(--aurora-text-muted)' }}>-</span>
                     }
                   </td>
-                  {/* 9. 세미나 희망일 */}
+                  {/* 9. 세미나 참석일 */}
                   <td className="px-0.5 py-1.5 text-center overflow-hidden" style={{ color: 'var(--aurora-rose)', fontWeight: 600 }}>
                     {semDateStr || <span style={{ color: 'var(--aurora-text-muted)', fontWeight: 'normal' }}>-</span>}
                     {getDdayBadge(c.seminarDate)}
@@ -372,7 +384,8 @@ export default function CustomerTable({
                   <td className="px-0.5 py-1.5 text-center overflow-visible">
                     <button
                       onClick={(e) => toggleAttendance(e, c.id)}
-                      className="rounded-full font-medium transition-all hover:opacity-80 cursor-pointer whitespace-nowrap"
+                      aria-label={t.toggleAttendance ?? '참석 재확인 토글'}
+                      className="rounded-full font-medium transition hover:opacity-80 cursor-pointer whitespace-nowrap"
                       style={{
                         background: confirmedMap[c.id] ? 'rgba(56,189,248,0.2)' : 'var(--aurora-surface-4)',
                         color: confirmedMap[c.id] ? 'var(--aurora-sky)' : 'var(--aurora-text-muted)',
@@ -381,9 +394,9 @@ export default function CustomerTable({
                         minWidth: '72px',
                         display: 'inline-block',
                       }}
-                      title="클릭하면 참석 재확인 상태를 변경합니다"
+                      title={t.toggleAttendance ?? '클릭하면 참석 재확인 상태를 변경합니다'}
                     >
-                      {confirmedMap[c.id] ? '✔ 확인' : '미확인'}
+                      {confirmedMap[c.id] ? (t.confirmed ?? '✔ 확인') : (t.unconfirmed ?? '미확인')}
                     </button>
                   </td>
                   {/* 11. 관리자 메모 (admin only) */}

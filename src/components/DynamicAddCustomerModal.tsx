@@ -16,13 +16,13 @@ const DynamicAddCustomerModal = dynamic(
     loading: () => (
       <button
         disabled
-        className="px-4 py-2 rounded-lg text-sm font-medium opacity-50 cursor-not-allowed"
+        className="px-4 py-2 rounded-lg text-[15px] font-medium opacity-50 cursor-not-allowed"
         style={{
           background: 'var(--aurora-primary)',
           color: '#fff',
         }}
       >
-        <svg className="animate-spin h-4 w-4 inline mr-2" viewBox="0 0 24 24">
+        <svg className="animate-spin h-4 w-4 inline mr-2" viewBox="0 0 24 24" aria-hidden="true">
           <circle
             className="opacity-25"
             cx="12"

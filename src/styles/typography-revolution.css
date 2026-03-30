@@ -258,7 +258,7 @@
   position: relative;
   display: inline-block;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, color 0.3s ease;
 }
 
 .text-split-hover::before,
@@ -268,7 +268,7 @@
   top: 0;
   left: 0;
   opacity: 0;
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .text-split-hover:hover::before {
@@ -357,4 +357,13 @@
 @keyframes flip-3d {
   0%, 100% { transform: rotateX(0deg); }
   50% { transform: rotateX(360deg); }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

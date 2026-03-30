@@ -9,7 +9,7 @@ const VALID_MEMBERSHIP_STATUSES = Object.values(MembershipStatus)
 
 const ALLOWED_FIELDS = [
   'name', 'phone', 'email', 'status', 'version',
-  'seminarPaid', 'callStatus', 'seminarDate', 'attendanceConfirmed',
+  'seminarPaid', 'callStatus', 'seminarDate', 'seminarSmsSent', 'attendanceConfirmed',
   'consultMemo', 'adminMemo', 'suggestion',
   'tradingItem', 'futuresExperience', 'seed', 'investmentStyle',
   'exchangeEmail', 'exchangeJoined', 'depositStatus',
@@ -75,7 +75,7 @@ export async function PATCH(
     // 타입 변환
     if (field === 'status') {
       if (!VALID_STATUSES.includes(value)) continue
-    } else if (field === 'seminarPaid' || field === 'attendanceConfirmed') {
+    } else if (field === 'seminarPaid' || field === 'seminarSmsSent' || field === 'attendanceConfirmed') {
       value = value === true || value === 'true' || value === 'TRUE'
     } else if (field === 'age') {
       value = value != null ? parseInt(value, 10) || null : null

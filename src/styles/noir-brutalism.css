@@ -217,11 +217,12 @@
   padding: var(--space-md);
   background: var(--noir-white);
   border: 3px solid var(--noir-black);
-  outline: none;
-  transition: all 0.2s;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
-.noir-input:focus {
+.noir-input:focus-visible {
+  outline: 2px solid var(--noir-black);
+  outline-offset: 2px;
   background: var(--noir-gray-8);
   transform: translate(-2px, -2px);
   box-shadow: 4px 4px 0 var(--noir-black);
@@ -239,7 +240,7 @@
 
 /* 🎭 Hover States - 반전 효과 */
 .noir-invert-hover {
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
   cursor: pointer;
 }
 
@@ -345,5 +346,14 @@
 
   .noir-headline {
     page-break-after: avoid;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

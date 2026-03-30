@@ -56,7 +56,7 @@ export default function CustomerStatusSelect({
       onChange={handleChange}
       disabled={loading}
       aria-label={t('statusAriaLabel')}
-      className="text-xs font-medium px-2.5 py-1 rounded-full cursor-pointer focus:outline-none focus:ring-2 disabled:opacity-60 transition-colors"
+      className="text-[15px] font-medium px-2.5 py-1 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 disabled:opacity-60 transition-colors"
       style={{
         background: statusStyle.bg,
         color: statusStyle.color,

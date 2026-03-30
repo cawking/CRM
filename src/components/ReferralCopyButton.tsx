@@ -26,7 +26,7 @@ export default function ReferralCopyButton({ url }: { url: string }) {
     <button
       onClick={handleCopy}
       aria-label={copied ? '링크 복사됨' : '링크 복사'}
-      className="shrink-0 text-sm font-medium px-4 py-2 rounded-lg transition-all"
+      className="shrink-0 text-[15px] font-medium px-4 py-2 rounded-lg transition"
       style={copied
         ? { background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }
         : { background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }

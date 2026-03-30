@@ -4,6 +4,30 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [2.6.0] - 2026-03-30
+
+### 🧪 종합 테스트 체계 구축
+
+#### 추가됨
+- **Vitest 단위 테스트 대폭 확장** (123개 → 246개, +123개)
+  - `consultants.test.ts`: 조교 CRUD 단위테스트 (32개)
+  - `customer-create.test.ts`: 고객 생성 API 테스트 (16개)
+  - `csv-export.test.ts`: CSV 내보내기 테스트 (18개)
+  - `settlement-status.test.ts`: 정산 상태 전이 테스트 (11개)
+  - `consultant-customers.test.ts`: 조교별 고객 목록 테스트 (8개)
+  - `input-validation.test.ts` 보강: 탭2/3/4 필드 검증 추가 (+31개)
+- **Playwright E2E 관통 테스트 대폭 확장** (+48개)
+  - `customer-modal-tabs.spec.ts`: 모달 4탭 각 필드 저장 → 감사로그 확인 (22개)
+  - `consultant-inline-edit.spec.ts`: 조교 인라인 편집 → 감사로그 확인 (12개)
+  - `complex-scenarios.spec.ts`: 다중 필드 동시 수정, 전체 관통 플로우 (11개)
+  - 기존 E2E 보강: `customers.spec.ts`, `audit-log.spec.ts` 감사로그 검증 추가
+- **정산 테스트 데이터 5건 생성**: 조교 5명 × Payment + Settlement (PENDING/CONFIRMED/PAID)
+- **정산 빈 상태 UI 개선**: 정산 내역 없을 때 조교 현황 테이블 표시
+
+#### 변경됨
+- **감사로그 관통 검증 패턴**: 모든 저장 테스트에서 `GET /api/audit-logs` → `meta.changes` 구조 확인
+- **기존 E2E 버그 수정**: `audit-log.spec.ts` 조교 생성 시 phone 필드 누락 수정
+
 ## [2.5.0] - 2026-03-27
 
 ### 🎯 고객 상담 및 관리자 권한 개선

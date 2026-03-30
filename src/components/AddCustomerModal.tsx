@@ -139,13 +139,13 @@ export default function AddCustomerModal() {
     '--tw-ring-color': 'var(--aurora-primary)',
   } as any)
 
-  const inputCls = 'w-full rounded-xl px-3 py-2.5 text-sm transition-all focus:outline-none focus:ring-2'
+  const inputCls = 'w-full rounded-xl px-3 py-2.5 text-[15px] transition focus:outline-none focus-visible:ring-2'
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-xl transition-all"
+        className="inline-flex items-center gap-1.5 text-[15px] font-medium px-3.5 py-2 rounded-xl transition"
         style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff', boxShadow: '0 2px 12px rgba(99,102,241,0.3)' }}
         aria-label="새 고객 추가"
       >
@@ -189,7 +189,7 @@ export default function AddCustomerModal() {
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
-                <label htmlFor="add-cust-name" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                <label htmlFor="add-cust-name" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {t('nameLabel')} <span aria-label="필수 항목" style={{ color: 'var(--aurora-rose)' }}>*</span>
                 </label>
                 <input
@@ -213,14 +213,14 @@ export default function AddCustomerModal() {
                   maxLength={50}
                 />
                 {nameError && (
-                  <p id="name-error" role="alert" className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>
+                  <p id="name-error" role="alert" className="text-[15px] mt-1" style={{ color: 'var(--aurora-rose)' }}>
                     {nameError}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="add-cust-phone" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                <label htmlFor="add-cust-phone" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {t('phoneLabel')}
                 </label>
                 <input
@@ -244,14 +244,14 @@ export default function AddCustomerModal() {
                   aria-describedby={phoneError ? 'phone-error' : undefined}
                 />
                 {phoneError && (
-                  <p id="phone-error" role="alert" className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>
+                  <p id="phone-error" role="alert" className="text-[15px] mt-1" style={{ color: 'var(--aurora-rose)' }}>
                     {phoneError}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="add-cust-email" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                <label htmlFor="add-cust-email" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {t('emailLabel')}
                 </label>
                 <input
@@ -275,14 +275,14 @@ export default function AddCustomerModal() {
                   aria-describedby={emailError ? 'email-error' : undefined}
                 />
                 {emailError && (
-                  <p id="email-error" role="alert" className="text-xs mt-1" style={{ color: 'var(--aurora-rose)' }}>
+                  <p id="email-error" role="alert" className="text-[15px] mt-1" style={{ color: 'var(--aurora-rose)' }}>
                     {emailError}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="consultant-select" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                <label htmlFor="consultant-select" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {t('consultantLabel' as any) ?? '담당조교'}
                 </label>
                 <select
@@ -302,7 +302,7 @@ export default function AddCustomerModal() {
               </div>
 
               <fieldset>
-                <legend className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+                <legend className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {t('seminarPaidLabel' as any) ?? '세미나결제'}
                 </legend>
                 <div className="flex gap-4 mt-1" role="radiogroup" aria-describedby="seminar-desc">
@@ -315,7 +315,7 @@ export default function AddCustomerModal() {
                       className="w-4 h-4 accent-[var(--aurora-primary)]"
                       aria-label="세미나 미결제"
                     />
-                    <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>
+                    <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>
                       {t('unpaid' as any) ?? '미결제'}
                     </span>
                   </label>
@@ -328,7 +328,7 @@ export default function AddCustomerModal() {
                       className="w-4 h-4 accent-[var(--aurora-emerald)]"
                       aria-label="세미나 결제완료"
                     />
-                    <span className="text-sm font-medium" style={{ color: 'var(--aurora-emerald)' }}>
+                    <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-emerald)' }}>
                       {t('paid' as any) ?? '결제완료'}
                     </span>
                   </label>
@@ -338,7 +338,7 @@ export default function AddCustomerModal() {
 
               {error && (
                 <div role="alert" aria-live="assertive">
-                  <p className="text-xs rounded-lg px-3 py-2" style={{
+                  <p className="text-[15px] rounded-lg px-3 py-2" style={{
                     background: 'var(--aurora-rose-glow)',
                     color: 'var(--aurora-rose)',
                     border: '1px solid rgba(251,113,133,0.2)'
@@ -352,7 +352,7 @@ export default function AddCustomerModal() {
                 <button
                   type="submit"
                   disabled={loading || !!nameError || !!phoneError || !!emailError}
-                  className="flex-1 text-sm font-medium py-2.5 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="flex-1 text-[15px] font-medium py-2.5 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                   style={{
                     background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
                     color: '#fff'
@@ -374,7 +374,7 @@ export default function AddCustomerModal() {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="flex-1 text-sm font-medium py-2.5 rounded-xl transition-colors hover:opacity-80"
+                  className="flex-1 text-[15px] font-medium py-2.5 rounded-xl transition-colors hover:opacity-80"
                   style={{
                     background: 'var(--aurora-surface-4)',
                     color: 'var(--aurora-text-secondary)'

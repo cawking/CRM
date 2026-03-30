@@ -48,7 +48,7 @@ export default function HolographicLayout({
   return (
     <div ref={containerRef} className="holographic-layout">
       {/* 배경 그리드 패턴 */}
-      <div className="holo-grid-bg">
+      <div className="holo-grid-bg" aria-hidden="true">
         {variant === 'matrix' && (
           <div className="matrix-rain">
             {gridPattern.map((line, i) => (

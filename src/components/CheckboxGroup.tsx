@@ -71,7 +71,7 @@ export default function CheckboxGroup({
             disabled={disabled}
             className="w-4 h-4 rounded accent-[var(--aurora-primary)]"
           />
-          <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>{opt}</span>
+          <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{opt}</span>
         </label>
       ))}
       {hasOther && (
@@ -90,7 +90,7 @@ export default function CheckboxGroup({
               disabled={disabled}
               className="w-4 h-4 rounded accent-[var(--aurora-primary)]"
             />
-            <span className="text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>{otherLabel}</span>
+            <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{otherLabel}</span>
           </label>
           {otherActive && (
             <input
@@ -99,7 +99,7 @@ export default function CheckboxGroup({
               onChange={(e) => setOtherValue(e.target.value)}
               disabled={disabled}
               placeholder="직접 입력..."
-              className="rounded-md px-2 py-1 text-xs w-32 md:w-48 focus:outline-none focus:ring-2"
+              className="rounded-md px-2 py-1 text-[15px] w-32 md:w-48 focus:outline-none focus-visible:ring-2"
               style={{
                 background: 'var(--aurora-surface-3)',
                 border: '1px solid var(--aurora-border-strong)',

@@ -26,7 +26,7 @@ export default function PasswordChangeCheck() {
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white dark:bg-gray-900 rounded-xl p-6 max-w-md w-full">
           <h2 className="text-lg font-bold mb-2">비밀번호 변경 필요</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-[15px] text-gray-600 dark:text-gray-400 mb-4">
             보안을 위해 초기 비밀번호를 변경해야 합니다.
             변경 전까지 다른 기능을 사용할 수 없습니다.
           </p>

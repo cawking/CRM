@@ -20,7 +20,7 @@ export default function IncentiveToggle({
   return (
     <div>
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{label}</span>
+        <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{label}</span>
         <button
           type="button"
           role="switch"
@@ -39,7 +39,7 @@ export default function IncentiveToggle({
             style={{ background: visible ? '#fff' : 'var(--aurora-text-muted)' }}
           />
         </button>
-        <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{visible ? showLabel : hideLabel}</span>
+        <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{visible ? showLabel : hideLabel}</span>
       </div>
       <div className={visible ? '' : '[&_.incentive-amount]:invisible'}>
         {children}

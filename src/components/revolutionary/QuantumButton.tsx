@@ -109,7 +109,7 @@ export default function QuantumButton({
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.1em;
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .quantum-btn-sm {
@@ -138,7 +138,7 @@ export default function QuantumButton({
           );
           background-size: 200% 200%;
           opacity: 0.1;
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease;
           animation: quantum-flow 3s linear infinite;
         }
 
@@ -154,7 +154,7 @@ export default function QuantumButton({
           opacity: 0;
           transform: scaleX(0);
           transform-origin: left;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .quantum-button:hover .quantum-bg-layer {
@@ -171,7 +171,7 @@ export default function QuantumButton({
           width: 10px;
           height: 10px;
           border: 2px solid var(--btn-color);
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, opacity 0.3s ease;
         }
 
         .quantum-corner-1 {
@@ -211,7 +211,7 @@ export default function QuantumButton({
           position: relative;
           z-index: 2;
           color: var(--btn-color);
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, opacity 0.3s ease;
         }
 
         .quantum-glitch-1,

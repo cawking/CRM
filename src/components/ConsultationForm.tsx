@@ -36,7 +36,7 @@ export default function ConsultationForm({ customerId }: { customerId: string })
 
   return (
     <form onSubmit={handleSubmit} className="glass-card p-5">
-      <p className="text-sm font-medium mb-3" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newMemo')}</p>
+      <p className="text-[15px] font-medium mb-3" style={{ color: 'var(--aurora-text-secondary)' }}>{t('newMemo')}</p>
       <textarea
         name="content"
         aria-label={t('newMemo')}
@@ -44,7 +44,7 @@ export default function ConsultationForm({ customerId }: { customerId: string })
         onChange={(e) => setContent(e.target.value)}
         rows={3}
         placeholder={t('placeholder')}
-        className="w-full rounded-lg px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2"
+        className="w-full rounded-lg px-4 py-2.5 text-[15px] resize-none focus:outline-none focus-visible:ring-2"
         style={{
           background: 'var(--aurora-surface-3)',
           border: '1px solid var(--aurora-border-strong)',
@@ -54,14 +54,14 @@ export default function ConsultationForm({ customerId }: { customerId: string })
       />
       <div aria-live="polite">
         {error && (
-          <p className="text-sm mt-2" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
+          <p className="text-[15px] mt-2" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
         )}
       </div>
       <div className="flex justify-end mt-3">
         <button
           type="submit"
           disabled={loading || !content.trim()}
-          className="text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+          className="text-[15px] font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
           style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {loading ? t('adding') : t('addButton')}

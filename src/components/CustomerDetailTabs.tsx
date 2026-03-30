@@ -34,7 +34,7 @@ const LECTURE_OPTIONS = ['NO', 'YES', '1주차', '2주차 완료']
 
 const FIELD_LABELS: Record<string, string> = {
   name: '고객명', phone: '연락처', email: '이메일', status: '상태', version: '버전',
-  callStatus: '통화상태', seminarPaid: '세미나결제', seminarDate: '세미나 희망일',
+  callStatus: '통화상태', seminarPaid: '세미나결제', seminarDate: '세미나 참석일', seminarSmsSent: '문자발송',
   attendanceConfirmed: '참석재확인', consultMemo: '상담 메모', adminMemo: '관리자 메모',
   suggestion: '조교단 건의', tradingItem: '거래종목', futuresExperience: '선물경험 (V1)',
   seed: '시드', investmentStyle: '투자성향', currentConcern: '현재 고민',
@@ -255,7 +255,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
     { label: t.tabNote ?? '비고', icon: '⚙️', color: 'var(--aurora-text-secondary)' },
   ]
 
-  const inputCls = 'rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 transition-colors'
+  const inputCls = 'rounded-lg px-3 py-2 text-[15px] w-full focus:outline-none focus-visible:ring-2 transition-colors'
   const inputStyle = {
     background: 'var(--aurora-surface-3)',
     border: '1px solid var(--aurora-border-strong)',
@@ -268,7 +268,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
     color: 'var(--aurora-text-muted)',
     cursor: 'not-allowed',
   } as any
-  const labelCls = 'block text-xs font-semibold mb-1'
+  const labelCls = 'block text-[15px] font-semibold mb-1'
   const labelStyle = { color: 'var(--aurora-text-secondary)' }
 
   const selectPlaceholder = t.selectPlaceholder ?? '선택'
@@ -283,26 +283,26 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             <h2 className="text-lg font-bold" style={{ color: 'var(--aurora-primary)' }}>
               📝 고객 상세 정보
             </h2>
-            <h6 className="font-bold text-sm" style={{ color: 'var(--aurora-primary)' }}>
+            <h6 className="font-bold text-[15px]" style={{ color: 'var(--aurora-primary)' }}>
               {isAdmin ? '🔒 기본 정보 (관리자 수정 가능)' : '🔒 기본 정보 (관리자만 수정 가능)'}
             </h6>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-7 gap-3 items-center">
             <div className="col-span-1">
               <label htmlFor="cd-customer-id" className={labelCls} style={labelStyle}>고객 ID</label>
-              <input id="cd-customer-id" className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={readonlyStyle} value={customerId.substring(0, 8)} readOnly aria-label="고객 ID (읽기 전용)" />
+              <input id="cd-customer-id" className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={readonlyStyle} value={customerId.substring(0, 8)} readOnly aria-label="고객 ID (읽기 전용)" />
             </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldVersion ?? '버전'}</label>
-              <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.version ?? ''} readOnly={!isAdmin} onChange={(e) => set('version', e.target.value)} />
+              <input className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.version ?? ''} readOnly={!isAdmin} onChange={(e) => set('version', e.target.value)} />
             </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldName ?? '고객명'}</label>
-              <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.name ?? ''} readOnly={!isAdmin} onChange={(e) => set('name', e.target.value)} />
+              <input className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.name ?? ''} readOnly={!isAdmin} onChange={(e) => set('name', e.target.value)} />
             </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldPhone ?? '연락처'}</label>
-              <input className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.phone ?? ''} readOnly={!isAdmin} onChange={(e) => set('phone', formatPhone(e.target.value))} />
+              <input className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.phone ?? ''} readOnly={!isAdmin} onChange={(e) => set('phone', formatPhone(e.target.value))} />
             </div>
             <div className="col-span-1">
               <label className={labelCls} style={labelStyle}>{t.fieldSeminarPaid ?? '세미나결제'}</label>
@@ -314,12 +314,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   aria-label="세미나 결제 토글"
                   disabled={!isAdmin}
                   onClick={() => set('seminarPaid', !(form.seminarPaid ?? false))}
-                  className="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ background: form.seminarPaid ? 'var(--aurora-primary)' : 'var(--aurora-surface-4)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 >
                   <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-in-out ${form.seminarPaid ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
-                <span className="text-xs font-bold" style={{ color: form.seminarPaid ? 'var(--aurora-emerald)' : 'var(--aurora-rose)' }}>
+                <span className="text-[15px] font-bold" style={{ color: form.seminarPaid ? 'var(--aurora-emerald)' : 'var(--aurora-rose)' }}>
                   {form.seminarPaid ? (t.fieldPaid ?? '결제완료') : (t.fieldUnpaid ?? '미결제')}
                 </span>
               </div>
@@ -328,7 +328,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               <label className={labelCls} style={{ color: 'var(--aurora-emerald)' }}>
                 {t.fieldMembershipStatus ?? '멤버십 상태'}
               </label>
-              <select className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipStatus ?? ''} disabled={!isAdmin} onChange={(e) => set('membershipStatus', e.target.value || null)}>
+              <select className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipStatus ?? ''} disabled={!isAdmin} onChange={(e) => set('membershipStatus', e.target.value || null)}>
                 {MEMBERSHIP_OPTIONS.map((o) => <option key={o} value={o}>{o ? (MEMBERSHIP_MAP[o] || o) : selectPlaceholder}</option>)}
               </select>
             </div>
@@ -336,7 +336,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               <label className={labelCls} style={{ color: 'var(--aurora-rose)' }}>
                 {t.fieldMembershipExpireDate ?? '멤버십 만료일'}
               </label>
-              <input type="date" className="rounded-lg px-2 py-1.5 text-xs w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipExpireDate ? new Date(form.membershipExpireDate).toISOString().split('T')[0] : ''} readOnly={!isAdmin} onChange={(e) => set('membershipExpireDate', e.target.value || null)} />
+              <input type="date" className="rounded-lg px-2 py-1.5 text-[15px] w-full focus:outline-none" style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipExpireDate ? new Date(form.membershipExpireDate).toISOString().split('T')[0] : ''} readOnly={!isAdmin} onChange={(e) => set('membershipExpireDate', e.target.value || null)} />
             </div>
           </div>
         </div>
@@ -351,7 +351,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               aria-controls={`tabpanel-${i}`}
               id={`tab-${i}`}
               onClick={() => setActiveTab(i)}
-              className="px-4 py-3 text-xs font-bold whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-inset rounded-t-lg mx-1"
+              className="px-4 py-3 text-[15px] font-bold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset rounded-t-lg mx-1"
               style={{
                 color: activeTab === i ? tab.color : 'var(--aurora-text-muted)',
                 borderTop: activeTab === i ? `1px solid var(--aurora-border)` : '1px solid transparent',
@@ -382,7 +382,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             {/* 상담 일정 / 시간 */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-12 mb-1">
-                <span className="text-sm font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-primary)', color: '#fff' }}>
+                <span className="text-[15px] font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-primary)', color: '#fff' }}>
                   ⏰ 상담 가능 일정/시간 (V2)
                 </span>
               </div>
@@ -414,6 +414,36 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 />
               </div>
 
+              {/* 세미나 안내 문자 발송 완료 토글 */}
+              <div className="md:col-span-12 mt-1">
+                <div
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg border-2"
+                  style={{ borderColor: 'var(--aurora-info, #38BDF8)', background: 'var(--aurora-surface-2)' }}
+                >
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!!form.seminarSmsSent}
+                    aria-label="세미나 안내 문자 발송 완료"
+                    className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                    style={{
+                      backgroundColor: form.seminarSmsSent ? 'var(--aurora-primary, #6366F1)' : 'var(--aurora-border, #374151)',
+                      focusRingColor: 'var(--aurora-primary)',
+                    }}
+                    onClick={() => set('seminarSmsSent', !form.seminarSmsSent)}
+                  >
+                    <span
+                      className="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                      style={{ transform: form.seminarSmsSent ? 'translateX(1.25rem)' : 'translateX(0)' }}
+                    />
+                  </button>
+                  <span className="flex items-center gap-2 text-[15px] font-medium" style={{ color: 'var(--aurora-text-primary, #E5E7EB)' }}>
+                    <span>📁</span>
+                    세미나 안내 문자 발송 완료
+                  </span>
+                </div>
+              </div>
+
               <div className="md:col-span-12 my-2"><hr style={{ borderColor: 'var(--aurora-border)' }} /></div>
 
               <div className="md:col-span-6">
@@ -423,7 +453,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 </select>
               </div>
               <div className="md:col-span-6">
-                <label className={labelCls} style={{ color: 'var(--aurora-rose)' }}>{t.fieldSeminarDate ?? '세미나 희망일'}</label>
+                <label className={labelCls} style={{ color: 'var(--aurora-rose)' }}>{t.fieldSeminarDate ?? '세미나 참석일'}</label>
                 <input type="date" className={inputCls} style={inputStyle} value={form.seminarDate ? new Date(form.seminarDate).toISOString().split('T')[0] : ''} onChange={(e) => set('seminarDate', e.target.value || null)} />
               </div>
               <div className="md:col-span-6">
@@ -442,7 +472,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               <div className="md:col-span-12 mt-2 mb-1"><hr style={{ borderTop: '2px dashed var(--aurora-border)' }} /></div>
               
               <div className="md:col-span-12 mb-1">
-                <span className="text-sm font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-amber)', color: '#fff' }}>
+                <span className="text-[15px] font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-amber)', color: '#fff' }}>
                   트레이딩 성향
                 </span>
               </div>
@@ -501,7 +531,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   <button
                     type="button"
                     onClick={() => setShowMemoHistory((v) => !v)}
-                    className="text-xs px-2.5 py-1 rounded-full transition-colors font-bold shadow-sm z-20"
+                    className="text-[15px] px-2.5 py-1 rounded-full transition-colors font-bold shadow-sm z-20"
                     style={showMemoHistory
                       ? { background: 'var(--aurora-primary)', color: '#fff' }
                       : { background: 'var(--aurora-surface-4)', color: 'var(--aurora-amber)', border: '1px solid var(--aurora-border)' }}
@@ -516,12 +546,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                       style={{ background: 'var(--aurora-surface-1)', border: '1px solid var(--aurora-border)' }}
                     >
                       <div className="flex items-center justify-between mb-3 border-b pb-2" style={{ borderColor: 'var(--aurora-border)' }}>
-                        <h3 className="text-sm font-bold" style={{ color: 'var(--aurora-text)' }}>
+                        <h3 className="text-[15px] font-bold" style={{ color: 'var(--aurora-text)' }}>
                           📝 전체 상담이력 확인
                         </h3>
                         <button 
                           onClick={() => setShowMemoHistory(false)}
-                          className="text-xs w-6 h-6 rounded-full font-bold hover:bg-opacity-50 transition-colors"
+                          className="text-[15px] w-6 h-6 rounded-full font-bold hover:bg-opacity-50 transition-colors"
                           style={{ background: 'var(--aurora-surface-3)' }}
                         >✕</button>
                       </div>
@@ -540,13 +570,13 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                                   })} | 작성: {item.author?.name ?? '시스템'}
                                 </span>
                               </div>
-                              <p className="text-xs whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--aurora-text)' }}>
+                              <p className="text-[15px] whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--aurora-text)' }}>
                                 {item.content ?? '(내용 없음)'}
                               </p>
                             </div>
                           ))
                         ) : (
-                          <div className="py-6 text-xs text-center font-medium" style={{ color: 'var(--aurora-text-muted)' }}>
+                          <div className="py-6 text-[15px] text-center font-medium" style={{ color: 'var(--aurora-text-muted)' }}>
                             저장된 상담 이력이 아직 없습니다.
                           </div>
                         )}
@@ -559,19 +589,19 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
               {/* 1) 상담메모 화면 (최종 수정한것만 보여주고 수정한 년월일,시,분초 표기) */}
               {memoHistory.length > 0 ? (
                 <div className="mb-4 bg-amber-50/10 p-3.5 rounded-xl border border-amber-500/30 relative z-10">
-                  <div className="text-xs font-bold mb-2 tracking-wide font-mono inline-flex items-center px-2 py-1 rounded-md" style={{ color: 'var(--aurora-amber)', background: 'var(--aurora-amber-glow)' }}>
+                  <div className="text-[15px] font-bold mb-2 tracking-wide font-mono inline-flex items-center px-2 py-1 rounded-md" style={{ color: 'var(--aurora-amber)', background: 'var(--aurora-amber-glow)' }}>
                     최종 이력: {new Date(memoHistory[memoHistory.length - 1].createdAt).toLocaleString('ko-KR', {
                         year: 'numeric', month: '2-digit', day: '2-digit',
                         hour: '2-digit', minute: '2-digit', second: '2-digit',
                       })}
                   </div>
-                  <div className="text-sm whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--aurora-text)' }}>
+                  <div className="text-[15px] whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--aurora-text)' }}>
                     {memoHistory[memoHistory.length - 1].content}
                   </div>
                 </div>
               ) : (
                 /* 2) 최초 입력시에는 날짜 정보 불필요 */
-                <div className="mb-4 text-sm text-center py-4 rounded-xl border border-dashed relative z-10" style={{ background: 'var(--aurora-surface-3)', borderColor: 'var(--aurora-border-strong)', color: 'var(--aurora-text-muted)' }}>
+                <div className="mb-4 text-[15px] text-center py-4 rounded-xl border border-dashed relative z-10" style={{ background: 'var(--aurora-surface-3)', borderColor: 'var(--aurora-border-strong)', color: 'var(--aurora-text-muted)' }}>
                   등록된 상담 이력이 없습니다. 하단에서 최초 메모를 입력하세요.
                 </div>
               )}
@@ -599,7 +629,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-12 mb-1">
-                <span className="text-sm font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-rose)', color: '#fff' }}>
+                <span className="text-[15px] font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-rose)', color: '#fff' }}>
                   관리자 전용 항목
                 </span>
               </div>
@@ -661,7 +691,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   >
                     <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-in-out ${form.attendanceConfirmed ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>
-                  <label className="ml-3 font-bold text-sm mb-0 cursor-pointer" style={{ color: 'var(--aurora-primary)' }} onClick={() => set('attendanceConfirmed', !(form.attendanceConfirmed ?? false))}>
+                  <label className="ml-3 font-bold text-[15px] mb-0 cursor-pointer" style={{ color: 'var(--aurora-primary)' }} onClick={() => set('attendanceConfirmed', !(form.attendanceConfirmed ?? false))}>
                     {t.fieldAttendanceConfirmed ?? '참석 재확인 (세미나 안내 완료)'}
                   </label>
                 </div>
@@ -693,7 +723,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className={labelCls} style={{ color: isAdmin ? 'var(--aurora-primary)' : 'var(--aurora-text-muted)', fontWeight: 'bold' }}>
-                  📢 {t.fieldAdminMemo ?? '관리자 메모 (관리자 전용)'} {!isAdmin && <span className="text-xs font-normal" style={{ color: 'var(--aurora-rose)' }}>{t.adminOnlyField ?? '(읽기 전용 - 관리자만 수정 가능)'}</span>}
+                  📢 {t.fieldAdminMemo ?? '관리자 메모 (관리자 전용)'} {!isAdmin && <span className="text-[15px] font-normal" style={{ color: 'var(--aurora-rose)' }}>{t.adminOnlyField ?? '(읽기 전용 - 관리자만 수정 가능)'}</span>}
                 </label>
                 <textarea
                   className={`${inputCls} min-h-[100px] ${!isAdmin ? 'cursor-not-allowed' : ''} ${isAdmin ? 'font-medium' : ''}`}
@@ -735,7 +765,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-12 mb-1">
-                <span className="text-sm font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}>
+                <span className="text-[15px] font-extrabold px-3 py-1.5 rounded-md shadow-sm tracking-wide" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}>
                   기타 시스템 정보
                 </span>
               </div>
@@ -760,7 +790,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                     <button
                       type="button"
                       onClick={() => setShowConsultantModal(true)}
-                      className="px-3 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap"
+                      className="px-3 py-2 rounded-lg text-[15px] font-bold transition-colors whitespace-nowrap"
                       style={{ background: 'var(--aurora-primary)', color: '#fff' }}
                     >
                       🔍 검색
@@ -810,7 +840,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
            style={{ background: 'var(--aurora-surface-3)', borderColor: 'var(--aurora-border)' }}>
 
         {saveMsg && (
-          <span className="text-xs font-bold animate-pulse mr-auto" style={{ color: 'var(--aurora-rose)' }}>
+          <span className="text-[15px] font-bold animate-pulse mr-auto" style={{ color: 'var(--aurora-rose)' }}>
             {saveMsg}
           </span>
         )}
@@ -819,7 +849,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           <button
             onClick={onClose}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-opacity-80 active:scale-95 disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl text-[15px] font-bold transition hover:bg-opacity-80 active:scale-95 disabled:opacity-50"
             style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
           >
             {t.confirmCancel ?? '닫기'}
@@ -831,7 +861,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             <button
               onClick={() => setShowConfirm(false)}
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-opacity-80 active:scale-95"
+              className="px-6 py-2.5 rounded-xl text-[15px] font-bold transition hover:bg-opacity-80 active:scale-95"
               style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
             >
               {t.confirmCancel ?? '취소'}
@@ -839,7 +869,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95 shadow-lg flex items-center gap-2"
+              className="px-6 py-2.5 rounded-xl text-[15px] font-bold transition hover:scale-105 active:scale-95 shadow-lg flex items-center gap-2"
               style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
             >
               {saving ? (t.saving ?? '저장 중…') : '✅ 저장 확정'}
@@ -849,7 +879,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
           <button
             onClick={handleSaveClick}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold transition-all hover:scale-105 hover:shadow-xl active:scale-95 shadow-md flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl text-[15px] font-bold transition hover:scale-105 hover:shadow-xl active:scale-95 shadow-md flex items-center gap-2"
             style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
           >
             <span>💾</span>
@@ -863,7 +893,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
         <div className="absolute inset-x-0 bottom-[72px] px-6 z-50 animate-slide-up pointer-events-none">
           <div className="glass-card p-4 rounded-2xl border shadow-2xl w-full max-w-[420px] ml-auto pointer-events-auto"
                style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-primary)', backdropFilter: 'blur(12px)' }}>
-            <h3 className="text-xs font-extrabold mb-3" style={{ color: 'var(--aurora-primary)' }}>
+            <h3 className="text-[15px] font-extrabold mb-3" style={{ color: 'var(--aurora-primary)' }}>
               ⚠️ {t.confirmTitle ?? '변경 사항 확인'}
             </h3>
             <div className="max-h-[45vh] overflow-y-auto space-y-1.5 p-2.5 rounded-xl shadow-inner scrollbar-hide" style={{ background: 'var(--aurora-surface-1)' }}>
@@ -872,7 +902,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   <span className="font-extrabold text-[11px] mb-0.5" style={{ color: 'var(--aurora-text)' }}>
                     {FIELD_LABELS[field] ?? t[`field${field.charAt(0).toUpperCase()}${field.slice(1)}`] ?? field}
                   </span>
-                  <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2 text-[15px]">
                     <div className="flex-1 text-rose-400 line-through break-words whitespace-pre-wrap opacity-80 pl-1 border-l-2 border-rose-400/30">
                       {from === null || from === undefined || from === '' ? '(없음)' : String(from)}
                     </div>
@@ -926,7 +956,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                 id="consultant-search"
                 type="text"
                 placeholder="조교 이름 또는 이메일로 검색..."
-                className="w-full px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2"
+                className="w-full px-4 py-3 rounded-lg text-[15px] focus:outline-none focus-visible:ring-2"
                 style={{
                   background: 'var(--aurora-surface-3)',
                   border: '1px solid var(--aurora-border-strong)',
@@ -947,7 +977,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   <button
                     key={consultant.id}
                     onClick={() => handleConsultantChange(consultant.id)}
-                    className="w-full p-3 rounded-lg text-left transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="w-full p-3 rounded-lg text-left transition hover:scale-[1.02] active:scale-[0.98]"
                     style={{
                       background: selectedConsultantId === consultant.id ? 'var(--aurora-primary-glow)' : 'var(--aurora-surface-3)',
                       border: selectedConsultantId === consultant.id ? '2px solid var(--aurora-primary)' : '1px solid var(--aurora-border)',
@@ -955,10 +985,10 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-bold text-sm" style={{ color: selectedConsultantId === consultant.id ? 'var(--aurora-primary)' : 'var(--aurora-text)' }}>
+                        <div className="font-bold text-[15px]" style={{ color: selectedConsultantId === consultant.id ? 'var(--aurora-primary)' : 'var(--aurora-text)' }}>
                           {consultant.name}
                         </div>
-                        <div className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                        <div className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>
                           {consultant.email}
                         </div>
                       </div>
@@ -969,7 +999,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   </button>
                 ))
               ) : (
-                <div className="text-center py-8 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>
+                <div className="text-center py-8 text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>
                   {consultantSearchTerm ? '검색 결과가 없습니다.' : '조교 목록이 없습니다.'}
                 </div>
               )}
@@ -982,7 +1012,7 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
                   setShowConsultantModal(false)
                   setConsultantSearchTerm('')
                 }}
-                className="px-6 py-2 rounded-lg text-sm font-bold transition-colors"
+                className="px-6 py-2 rounded-lg text-[15px] font-bold transition-colors"
                 style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text)' }}
               >
                 닫기

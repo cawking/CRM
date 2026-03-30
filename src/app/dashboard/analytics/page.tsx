@@ -75,7 +75,7 @@ function StatCard({ label, value, color, href, badge }: { label: string; value: 
   const content = (
     <div className="glass-card p-5 card-hover stat-accent">
       <div className="flex items-start justify-between">
-        <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{label}</p>
+        <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{label}</p>
         {badge}
       </div>
       <p className={`text-3xl font-bold mt-2 tabular-nums tracking-tight ${color ?? ''}`} style={{ fontFamily: 'var(--font-display)', color: color ? undefined : 'var(--aurora-text)' }}>
@@ -107,7 +107,7 @@ export default async function AnalyticsPage() {
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('adminTitle')}</h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('adminSubtitle')}</p>
+            <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('adminSubtitle')}</p>
           </div>
           <DashboardPoller />
         </div>
@@ -122,7 +122,7 @@ export default async function AnalyticsPage() {
             color={unassignedCount > 0 ? 'var(--aurora-rose)' : undefined}
             href="/dashboard/customers?status=UNASSIGNED"
             badge={unassignedCount > 0 ? (
-              <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}>
+              <span className="text-[15px] px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}>
                 {t('unassignedAlert')}
               </span>
             ) : undefined}
@@ -133,46 +133,46 @@ export default async function AnalyticsPage() {
         {/* Conversion + incentive */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="glass-card p-5 card-hover stat-accent">
-            <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('conversionRate')}</p>
+            <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('conversionRate')}</p>
             <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-teal)' }}>
               {conversionRate}<span className="text-lg" style={{ color: 'var(--aurora-text-muted)' }}>%</span>
             </p>
-            <p className="text-xs mt-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('conversionRateDesc', { paid: seminarPaidCount, total: totalCustomers })}</p>
+            <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('conversionRateDesc', { paid: seminarPaidCount, total: totalCustomers })}</p>
           </div>
           <Link href="/dashboard/customers?seminarPaid=true">
             <div className="glass-card p-5 card-hover stat-accent h-full">
-              <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('seminarPaid')}</p>
+              <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('seminarPaid')}</p>
               <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-emerald)' }}>
                 {seminarPaidCount.toLocaleString()}<span className="text-lg ml-0.5" style={{ color: 'var(--aurora-text-muted)' }}>{t('personUnit')}</span>
               </p>
-              <p className="text-xs mt-1" style={{ color: 'var(--aurora-text-muted)' }}>
+              <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-muted)' }}>
                 {totalCustomers > 0 ? `${((seminarPaidCount / totalCustomers) * 100).toFixed(1)}%` : '0%'} {t('ofTotal')}
               </p>
             </div>
           </Link>
           <Link href="/dashboard/settlements">
             <div className="glass-card p-5 card-hover stat-accent h-full">
-              <p className="text-sm font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalIncentive')}</p>
+              <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalIncentive')}</p>
               <p className="text-3xl font-bold mt-2 tabular-nums tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-primary-light)' }}>
                 {totalIncentive.toLocaleString()}<span className="text-lg ml-0.5" style={{ color: 'var(--aurora-text-muted)' }}>{t('currencyUnit')}</span>
               </p>
-              <p className="text-xs mt-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('totalIncentiveDesc')}</p>
+              <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('totalIncentiveDesc')}</p>
             </div>
           </Link>
         </div>
 
         {/* Call status */}
         <div className="glass-card p-5 mb-8">
-          <h2 className="text-sm font-semibold mb-4" style={{ color: 'var(--aurora-text)' }}>{t('callStatusTitle')}</h2>
+          <h2 className="text-[15px] font-semibold mb-4" style={{ color: 'var(--aurora-text)' }}>{t('callStatusTitle')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Waiting */}
             <div className="rounded-xl p-4" style={{ background: 'var(--aurora-surface-3)' }}>
               <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('callGroupWaiting')}</p>
+                <p className="text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('callGroupWaiting')}</p>
                 <p className="text-2xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text-secondary)' }}>{noCallCount}</p>
               </div>
               <Link href="/dashboard/customers?callStatus=__none__" className="block">
-                <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg transition-colors" style={{ color: 'var(--aurora-text-muted)' }}>
+                <div className="flex items-center justify-between text-[15px] py-1.5 px-2 rounded-lg transition-colors" style={{ color: 'var(--aurora-text-muted)' }}>
                   <span>{t('callNoCall')}</span>
                   <span className="font-semibold tabular-nums" style={{ color: 'var(--aurora-text-secondary)' }}>{noCallCount}</span>
                 </div>
@@ -182,7 +182,7 @@ export default async function AnalyticsPage() {
             {/* In progress */}
             <div className="rounded-xl p-4" style={{ background: 'rgba(52, 211, 153, 0.06)', border: '1px solid rgba(52, 211, 153, 0.1)' }}>
               <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold" style={{ color: 'var(--aurora-emerald)' }}>{t('callGroupInProgress')}</p>
+                <p className="text-[15px] font-semibold" style={{ color: 'var(--aurora-emerald)' }}>{t('callGroupInProgress')}</p>
                 <p className="text-2xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-emerald)' }}>
                   {(callStatusMap['성공(3분 이상)'] ?? 0) + (callStatusMap['재통화'] ?? 0) + (callStatusMap['세미나결제'] ?? 0)}
                 </p>
@@ -193,7 +193,7 @@ export default async function AnalyticsPage() {
                 { label: t('callSeminarPaid'), value: callStatusMap['세미나결제'] ?? 0, href: '/dashboard/customers?callStatus=%EC%84%B8%EB%AF%B8%EB%82%98%EA%B2%B0%EC%A0%9C' },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className="block">
-                  <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <div className="flex items-center justify-between text-[15px] py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
                     <span style={{ color: 'rgba(52, 211, 153, 0.7)' }}>{item.label}</span>
                     <span className="font-semibold tabular-nums" style={{ color: 'var(--aurora-emerald)' }}>{item.value}</span>
                   </div>
@@ -204,7 +204,7 @@ export default async function AnalyticsPage() {
             {/* Ended */}
             <div className="rounded-xl p-4" style={{ background: 'rgba(251, 113, 133, 0.06)', border: '1px solid rgba(251, 113, 133, 0.1)' }}>
               <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold" style={{ color: 'var(--aurora-rose)' }}>{t('callGroupEnded')}</p>
+                <p className="text-[15px] font-semibold" style={{ color: 'var(--aurora-rose)' }}>{t('callGroupEnded')}</p>
                 <p className="text-2xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-rose)' }}>
                   {(callStatusMap['부재'] ?? 0) + (callStatusMap['거절'] ?? 0)}
                 </p>
@@ -214,7 +214,7 @@ export default async function AnalyticsPage() {
                 { label: t('callRejected'), value: callStatusMap['거절'] ?? 0, href: '/dashboard/customers?callStatus=%EA%B1%B0%EC%A0%88' },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className="block">
-                  <div className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <div className="flex items-center justify-between text-[15px] py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
                     <span style={{ color: 'rgba(251, 113, 133, 0.7)' }}>{item.label}</span>
                     <span className="font-semibold tabular-nums" style={{ color: 'var(--aurora-rose)' }}>{item.value}</span>
                   </div>
@@ -229,12 +229,12 @@ export default async function AnalyticsPage() {
           {/* Consultant load */}
           <div className="lg:col-span-2 glass-card">
             <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('consultantLoad')}</h2>
-              <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t('assignmentBasis')}</span>
+              <h2 className="text-[15px] font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('consultantLoad')}</h2>
+              <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('assignmentBasis')}</span>
             </div>
 
             {consultants.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('noConsultants')}</div>
+              <div className="px-5 py-8 text-center text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('noConsultants')}</div>
             ) : (
               <div>
                 {consultants.map((c, i) => {
@@ -243,16 +243,16 @@ export default async function AnalyticsPage() {
                     <div key={c.id} className="px-5 py-3.5" style={{ borderBottom: i < consultants.length - 1 ? '1px solid var(--aurora-border)' : 'none' }}>
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium" style={{ color: 'var(--aurora-text)' }}>{c.name}</span>
-                          <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{c.email}</span>
+                          <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text)' }}>{c.name}</span>
+                          <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{c.email}</span>
                           {!c.isActive && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-full" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{t('inactive')}</span>
+                            <span className="text-[15px] px-1.5 py-0.5 rounded-full" style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}>{t('inactive')}</span>
                           )}
                           {c.isActive && !c.isAssignable && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-full" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>{t('assignmentPaused')}</span>
+                            <span className="text-[15px] px-1.5 py-0.5 rounded-full" style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>{t('assignmentPaused')}</span>
                           )}
                         </div>
-                        <span className="text-sm font-bold tabular-nums" style={{ color: c.activeCount > 0 ? 'var(--aurora-primary-light)' : 'var(--aurora-text-muted)' }}>
+                        <span className="text-[15px] font-bold tabular-nums" style={{ color: c.activeCount > 0 ? 'var(--aurora-primary-light)' : 'var(--aurora-text-muted)' }}>
                           {t('persons', { count: c.activeCount })}
                         </span>
                       </div>
@@ -267,8 +267,8 @@ export default async function AnalyticsPage() {
 
             {consultants.length > 0 && (
               <div className="px-5 py-3 rounded-b-2xl flex justify-between" style={{ background: 'var(--aurora-surface-1)', borderTop: '1px solid var(--aurora-border)' }}>
-                <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>{t('totalConsultants', { count: consultants.length })}</span>
-                <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('totalConsultants', { count: consultants.length })}</span>
+                <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>
                   {t('avgPerConsultant', { avg: consultants.length > 0 ? (consultants.reduce((s, c) => s + c.activeCount, 0) / consultants.length).toFixed(1) : '0' })}
                 </span>
               </div>
@@ -278,23 +278,23 @@ export default async function AnalyticsPage() {
           {/* Recent webhooks */}
           <div className="glass-card">
             <div className="px-5 py-4" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('recentWebhooks')}</h2>
+              <h2 className="text-[15px] font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('recentWebhooks')}</h2>
             </div>
 
             {recentWebhooks.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm" style={{ color: 'var(--aurora-text-muted)' }}>{t('noWebhooks')}</div>
+              <div className="px-5 py-8 text-center text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>{t('noWebhooks')}</div>
             ) : (
               <div>
                 {recentWebhooks.map((evt, i) => (
                   <div key={evt.id} className="px-5 py-3.5" style={{ borderBottom: i < recentWebhooks.length - 1 ? '1px solid var(--aurora-border)' : 'none' }}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-medium truncate" style={{ color: 'var(--aurora-text)' }}>
+                        <p className="text-[15px] font-medium truncate" style={{ color: 'var(--aurora-text)' }}>
                           {evt.customer?.name ?? t('unknownCustomer')}
                         </p>
-                        <p className="text-xs mt-0.5 truncate" style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text-muted)' }}>{evt.eventType}</p>
+                        <p className="text-[15px] mt-0.5 truncate" style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text-muted)' }}>{evt.eventType}</p>
                       </div>
-                      <span className="shrink-0 text-xs px-2 py-0.5 rounded-full font-medium" style={{
+                      <span className="shrink-0 text-[15px] px-2 py-0.5 rounded-full font-medium" style={{
                         background: evt.status === 'PROCESSED' ? 'var(--aurora-emerald-glow)' : 'var(--aurora-rose-glow)',
                         color: evt.status === 'PROCESSED' ? 'var(--aurora-emerald)' : 'var(--aurora-rose)',
                         border: `1px solid ${evt.status === 'PROCESSED' ? 'rgba(52,211,153,0.2)' : 'rgba(251,113,133,0.2)'}`,
@@ -302,7 +302,7 @@ export default async function AnalyticsPage() {
                         {evt.status === 'PROCESSED' ? t('webhookProcessed') : t('webhookFailed')}
                       </span>
                     </div>
-                    <p className="text-xs mt-1" style={{ color: 'var(--aurora-text-muted)' }}>
+                    <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-muted)' }}>
                       {new Date(evt.processedAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
@@ -323,7 +323,7 @@ export default async function AnalyticsPage() {
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('consultantTitle')}</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('consultantSubtitle', { name: user.name ?? user.email })}</p>
+          <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('consultantSubtitle', { name: user.name ?? user.email })}</p>
         </div>
         <DashboardPoller />
       </div>
@@ -334,11 +334,11 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="glass-card p-5">
-        <p className="text-sm font-medium mb-3" style={{ color: 'var(--aurora-text)' }}>{t('quickNav')}</p>
+        <p className="text-[15px] font-medium mb-3" style={{ color: 'var(--aurora-text)' }}>{t('quickNav')}</p>
         <div className="flex gap-3">
           <Link
             href="/dashboard/customers"
-            className="text-sm px-4 py-2 rounded-lg transition-colors font-medium"
+            className="text-[15px] px-4 py-2 rounded-lg transition-colors font-medium"
             style={{ background: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)', border: '1px solid rgba(129,140,248,0.2)' }}
           >
             {t('goToCustomers')}

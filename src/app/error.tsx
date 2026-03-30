@@ -54,7 +54,7 @@ export default function Error({
           <div className="flex gap-3">
             <button
               onClick={() => reset()}
-              className="flex-1 px-4 py-2 rounded-xl text-sm font-medium transition-all active:scale-[0.98]"
+              className="flex-1 px-4 py-2 rounded-xl text-sm font-medium transition active:scale-[0.98]"
               style={{
                 background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
                 color: '#fff'

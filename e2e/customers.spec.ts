@@ -188,6 +188,26 @@ test.describe('수동 고객 등록', () => {
     expect(body.provider).toBe('manual')
     expect(body.status).toBe('PENDING')
   })
+
+  test('고객 등록 후 CUSTOMER_CREATED 감사로그 확인', async ({ request }) => {
+    const uniqueName = `감사로그테스트_${Date.now()}`
+    const createRes = await request.post('/api/customers', {
+      data: { name: uniqueName },
+    })
+    expect(createRes.status()).toBe(201)
+    const customer = await createRes.json()
+
+    // 감사로그 확인
+    const auditRes = await request.get('/api/audit-logs?limit=5')
+    expect(auditRes.status()).toBe(200)
+    const { logs } = await auditRes.json()
+    const log = logs.find(
+      (l: any) => l.targetId === customer.id && l.action === 'CUSTOMER_CREATED',
+    )
+    expect(log).toBeDefined()
+    expect(log.meta.source).toBe('manual')
+    expect(log.meta.name).toContain('감사로그테스트')
+  })
 })
 
 test.describe('대시보드 자동 갱신', () => {

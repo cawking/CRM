@@ -77,12 +77,12 @@ export default function SettlementFilter({
   return (
     <div className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end">
       <div>
-        <label htmlFor="sf-status" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
+        <label htmlFor="sf-status" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
         <select
           id="sf-status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2"
+          className="text-[15px] rounded-lg px-3 py-1.5 focus:outline-none focus-visible:ring-2"
           style={inputStyle}
         >
           <option value="">{t('filterAll')}</option>
@@ -93,18 +93,18 @@ export default function SettlementFilter({
         </select>
       </div>
       <div>
-        <label htmlFor="sf-month" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterSettleMonth')}</label>
+        <label htmlFor="sf-month" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterSettleMonth')}</label>
         <input
           id="sf-month"
           type="month"
           value={settleMonth}
           onChange={(e) => setSettleMonth(e.target.value)}
-          className="text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2"
+          className="text-[15px] rounded-lg px-3 py-1.5 focus:outline-none focus-visible:ring-2"
           style={inputStyle}
         />
       </div>
       <div className="relative" ref={dropdownRef}>
-        <label htmlFor="sf-consultant" className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterConsultant')}</label>
+        <label htmlFor="sf-consultant" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterConsultant')}</label>
         <input
           id="sf-consultant"
           type="text"
@@ -116,7 +116,7 @@ export default function SettlementFilter({
           }}
           onFocus={() => setShowDropdown(true)}
           placeholder={t('filterConsultantSearch')}
-          className="text-sm rounded-lg px-3 py-1.5 w-40 focus:outline-none focus:ring-2"
+          className="text-[15px] rounded-lg px-3 py-1.5 w-40 focus:outline-none focus-visible:ring-2"
           style={inputStyle}
         />
         {showDropdown && (
@@ -125,7 +125,7 @@ export default function SettlementFilter({
             <button
               type="button"
               onClick={() => selectConsultant(null)}
-              className="w-full text-left px-3 py-2 text-sm transition-colors"
+              className="w-full text-left px-3 py-2 text-[15px] transition-colors"
               style={{ color: 'var(--aurora-text-muted)' }}
               onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--aurora-surface-4)' }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
@@ -133,14 +133,14 @@ export default function SettlementFilter({
               {t('filterAll')}
             </button>
             {filtered.length === 0 ? (
-              <div className="px-3 py-2 text-sm" style={{ color: 'var(--aurora-text-muted)' }}>—</div>
+              <div className="px-3 py-2 text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>—</div>
             ) : (
               filtered.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => selectConsultant(c)}
-                  className="w-full text-left px-3 py-2 text-sm transition-colors"
+                  className="w-full text-left px-3 py-2 text-[15px] transition-colors"
                   style={{
                     color: consultantId === c.id ? 'var(--aurora-primary-light)' : 'var(--aurora-text)',
                     background: consultantId === c.id ? 'rgba(129,140,248,0.1)' : 'transparent',
@@ -159,7 +159,7 @@ export default function SettlementFilter({
       <button
         type="button"
         onClick={handleSubmit}
-        className="text-sm px-4 py-1.5 rounded-lg font-medium transition-all"
+        className="text-[15px] px-4 py-1.5 rounded-lg font-medium transition"
         style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
       >
         {t('filterSearch')}

@@ -20,14 +20,15 @@ export default function NavLink({
     <Link
       href={href}
       aria-current={isActive ? 'page' : undefined}
-      className={`flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 group relative ${
+      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition duration-200 group relative whitespace-nowrap shrink-0 ${
         isActive
-          ? 'font-medium nav-active-bar'
+          ? 'font-semibold'
           : ''
       }`}
       style={{
-        background: isActive ? 'rgba(129, 140, 248, 0.1)' : 'transparent',
-        color: isActive ? 'var(--aurora-text)' : 'var(--aurora-text-muted)',
+        background: isActive ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+        color: isActive ? '#fff' : 'var(--aurora-text-muted)',
+        borderBottom: isActive ? '2px solid var(--aurora-primary-light)' : '2px solid transparent',
       }}
       onMouseEnter={(e) => {
         if (!isActive) {

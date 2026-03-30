@@ -134,7 +134,7 @@
     2px 2px 0 var(--note-a),
     4px 4px 0 var(--note-b),
     6px 6px 12px rgba(0, 0, 0, 0.5);
-  transition: all var(--tempo-allegro) cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transition: transform var(--tempo-allegro) cubic-bezier(0.68, -0.55, 0.265, 1.55), text-shadow var(--tempo-allegro) cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .heading-percussion:hover {
@@ -174,7 +174,7 @@
   padding: var(--beat-3);
   position: relative;
   overflow: hidden;
-  transition: all var(--tempo-moderato) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform var(--tempo-moderato) cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow var(--tempo-moderato) cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color var(--tempo-moderato) cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .instrument-card::before {
@@ -216,7 +216,7 @@
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  transition: all var(--tempo-allegro) ease;
+  transition: transform var(--tempo-allegro) ease, background-color var(--tempo-allegro) ease, color var(--tempo-allegro) ease, box-shadow var(--tempo-allegro) ease;
 }
 
 .string-button::after {
@@ -257,7 +257,7 @@
 
 .drum-table tbody tr {
   background: var(--layer-pianissimo);
-  transition: all var(--tempo-allegro) ease;
+  transition: transform var(--tempo-allegro) ease, background var(--tempo-allegro) ease, box-shadow var(--tempo-allegro) ease;
   cursor: pointer;
 }
 
@@ -316,12 +316,13 @@
   border: 2px solid var(--layer-piano);
   border-radius: var(--beat-1);
   color: var(--layer-forte);
-  transition: all var(--tempo-allegro) ease;
+  transition: border-color var(--tempo-allegro) ease, background var(--tempo-allegro) ease, transform var(--tempo-allegro) ease, box-shadow var(--tempo-allegro) ease;
   position: relative;
 }
 
-.fret-input:focus {
-  outline: none;
+.fret-input:focus-visible {
+  outline: 2px solid var(--note-g);
+  outline-offset: 2px;
   border-color: var(--note-g);
   background: rgba(78, 205, 196, 0.1);
   transform: translateX(2px);

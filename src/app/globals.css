@@ -115,6 +115,7 @@ body {
   background: var(--aurora-bg);
   color: var(--aurora-text);
   font-family: var(--font-sans);
+  font-size: 15px;
   line-height: 1.6;
   overflow-x: hidden; /* 전역 좌우 스크롤 차단 */
 }
@@ -133,6 +134,9 @@ body::before {
 }
 
 ::selection { background: rgba(129,140,248,0.3); color: #fff; }
+
+/* ── 15px 강제 적용 ── */
+.text-15 { font-size: 15px !important; }
 
 /* ── Scrollbar — 심플 thin 디자인 ── */
 ::-webkit-scrollbar { width: 3px; height: 3px; }
@@ -167,7 +171,7 @@ body::before {
   border: 1px solid var(--aurora-border);
   border-radius: 16px;
   box-shadow: var(--aurora-card-shadow);
-  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s cubic-bezier(0.4,0,0.2,1), border-color 0.3s cubic-bezier(0.4,0,0.2,1);
 }
 .glass-card:hover { border-color: var(--aurora-border-strong); box-shadow: var(--aurora-card-shadow-hover); }
 

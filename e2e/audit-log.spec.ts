@@ -40,7 +40,7 @@ test.describe('감사 로그', () => {
 
     // 조교 생성
     const createRes = await request.post('/api/consultants', {
-      data: { name: '감사테스트조교', email, password: 'Test1234!' },
+      data: { name: '감사테스트조교', email, phone: '010-9999-0000', password: 'Test1234!' },
     })
     expect(createRes.status()).toBe(201)
 
@@ -100,7 +100,43 @@ test.describe('감사 로그', () => {
     expect(body.error).toMatch(/unauthorized/i)
   })
 
-  // ── 5. 대시보드 감사 로그 페이지 렌더링 확인 ─────────────────────────────
+  // ── 5. CUSTOMER_UPDATED 감사로그 meta.changes 구조 검증 ───────────────
+  test('고객 PATCH 후 CUSTOMER_UPDATED 감사로그의 meta.changes 구조 검증', async ({ request }) => {
+    // 고객 목록에서 첫 번째 고객 가져오기
+    const customersRes = await request.get('/api/customers?limit=1')
+    const customersBody = await customersRes.json()
+    const customers = customersBody.data ?? customersBody.customers ?? customersBody
+    if (!Array.isArray(customers) || customers.length === 0) {
+      test.skip(true, '테스트용 고객 없음')
+      return
+    }
+    const customer = customers[0]
+
+    // 필드 수정
+    const patchRes = await request.patch(`/api/customers/${customer.id}`, {
+      data: { callStatus: '재통화', seminarPaid: true },
+    })
+    expect(patchRes.status()).toBe(200)
+
+    // 감사로그 조회
+    const auditRes = await request.get('/api/audit-logs?limit=10')
+    const { logs } = await auditRes.json()
+    const log = logs.find(
+      (l: any) => l.targetId === customer.id && l.action === 'CUSTOMER_UPDATED',
+    )
+    expect(log).toBeDefined()
+
+    // meta.changes 구조 확인: { field: { from, to } }
+    expect(log.meta).toHaveProperty('changes')
+    expect(log.meta).toHaveProperty('customerName')
+    // changes 내 각 필드에 from/to가 있어야 함
+    for (const [, change] of Object.entries(log.meta.changes) as [string, any][]) {
+      expect(change).toHaveProperty('from')
+      expect(change).toHaveProperty('to')
+    }
+  })
+
+  // ── 6. 대시보드 감사 로그 페이지 렌더링 확인 ─────────────────────────────
   test('/dashboard/audit 페이지 테이블 렌더링', async ({ page }) => {
     await page.goto('/dashboard/audit')
     await page.waitForLoadState('networkidle')

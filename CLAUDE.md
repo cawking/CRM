@@ -1,7 +1,7 @@
 # 🤖 CRM System - Claude Code Instructions
 
-> **버전**: v2.0.0 (GAS CRM UI 대규모 업데이트)
-> **최종 수정일**: 2026-03-18
+> **버전**: v2.6.0 (종합 테스트 체계 + 정산 UI 개선)
+> **최종 수정일**: 2026-03-30
 > **🚨 중요**: 시스템 프롬프트 및 모든 답변, 주석 생성을 포함하여 사용자와의 모든 상호작용은 반드시 "한국어(Korean)"로만 진행하세요.
 
 ## 🎯 프로젝트 개요
@@ -85,8 +85,28 @@ crm-system/
 │   │   ├── audit.ts                   # logAudit() 헬퍼
 │   │   └── settlement.ts              # calcSettleAt, calcIncentiveAmount
 │   ├── i18n/                          # next-intl 설정
-│   └── __tests__/                     # Vitest 단위 테스트
-├── e2e/                               # Playwright E2E 테스트
+│   └── __tests__/                     # Vitest 단위 테스트 (246개)
+│       ├── consultants.test.ts        # 조교 CRUD (32개)
+│       ├── customer-create.test.ts    # 고객 생성 (16개)
+│       ├── input-validation.test.ts   # 고객 PATCH 검증 (56개)
+│       ├── csv-export.test.ts         # CSV 내보내기 (18개)
+│       ├── settlement-status.test.ts  # 정산 상태 전이 (11개)
+│       ├── consultant-customers.test.ts # 조교별 고객 (8개)
+│       ├── webhook-security.test.ts   # 웹훅 보안 (56개)
+│       ├── consultation-logs.test.ts  # 상담 로그 (8개)
+│       ├── auth-guard.test.ts         # 인증 가드 (11개)
+│       ├── idor-prevention.test.ts    # IDOR 방지 (14개)
+│       ├── audit-log.test.ts          # 감사 로그 (5개)
+│       └── settlement.test.ts         # 정산 유틸 (10개)
+├── e2e/                               # Playwright E2E 테스트 (100+개)
+│   ├── customer-modal-tabs.spec.ts    # 모달 4탭 저장→감사로그 관통 (22개)
+│   ├── consultant-inline-edit.spec.ts # 조교 편집→감사로그 관통 (12개)
+│   ├── complex-scenarios.spec.ts      # 복합 시나리오 (11개)
+│   ├── customers.spec.ts             # 고객 관리 UI
+│   ├── consultants.spec.ts           # 조교 관리 UI
+│   ├── audit-log.spec.ts             # 감사 로그
+│   ├── auth.spec.ts                  # 인증 플로우
+│   └── webhook.spec.ts              # 웹훅
 ├── prisma/
 │   ├── schema.prisma                  # 모델: User, Customer, Assignment, ConsultationLog, AuditLog, Referral, Payment, Settlement
 │   └── migrations/
@@ -128,6 +148,25 @@ crm-system/
 - **4탭 모달 구조**: 고객 상세 정보 재구성
 - **멤버십 상태 관리**: FIRST_PAYMENT/ACTIVE/EXPIRED
 - **테이블 컬럼 확장**: ID, 버전, 멤버십 표시
+
+### v2.1.0 변경사항 (2026-03-30)
+- **상단 수평 네비게이션**: 좌측 사이드바(w-44) 제거 → 상단 header(h-12) 수평 탭 바
+- **전체 글자크기 15px 통일**: `body { font-size: 15px }` + `.text-15 { font-size: 15px !important }`
+- **세미나 문자 발송**: `seminarSmsSent` 필드 추가 (DB, API, 테이블, 필터, 토글)
+- **전체화면 고객 모달**: 95vw×92vh, 드래그 이동, 닫기 버튼 (조교관리에서도 동일)
+- **페이징 제거**: 고객 목록 전체 결과 한번에 노출
+- **통계카드 한줄**: 8개 카드 grid-cols-8, 높이 86px
+- **감사로그 한글화**: FIELD_LABELS 전체 매핑, boolean/enum 한글 변환
+- **다국어 확장**: en.json/ko.json에 테이블 헤더/필터/뱃지 번역 키 대폭 추가
+- **세미나 희망일 → 세미나 참석일**: 전체 변경 (6개 파일)
+- **DB 테스트 데이터**: 조교 747명 + 고객 50명 한글 이름(3~4글자)
+
+### v2.6.0 변경사항 (2026-03-30)
+- **종합 테스트 체계 구축**:
+  - Vitest 단위테스트 123 → 246개 (13개 파일): 조교 CRUD, 고객 생성, CSV, 정산 상태, 탭2/3/4 필드 검증
+  - Playwright E2E +48개 (3개 신규 + 2개 보강): 모달 4탭 저장→감사로그 관통, 조교 편집→감사로그, 복합 시나리오
+- **정산 테스트 데이터**: Payment + Settlement 5건 (조교 5명, PENDING/CONFIRMED/PAID)
+- **정산 빈 상태 UI 개선**: 정산 없을 때 조교 현황 테이블(이름+정산 내역 없음) 표시
 
 ### 성능 최적화
 - **Promise.all()**: 병렬 데이터 페칭
@@ -293,6 +332,6 @@ docker compose -f docker-compose.prod.ssl.yml up -d
 
 ---
 
-> **마지막 업데이트**: 2026-03-18
-> **버전**: v2.0.0 (GAS CRM UI)
+> **마지막 업데이트**: 2026-03-30
+> **버전**: v2.6.0 (종합 테스트 체계 + 정산 UI 개선)
 > **담당**: Claude AI Assistant

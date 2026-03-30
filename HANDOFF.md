@@ -6,16 +6,23 @@
 > - *운영 환경의 경우 `.env.prod` 파일의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 참조*
 > - *최초 로그인 시 보안을 위해 비밀번호 변경 페이지로 강제 리다이렉트됩니다.*
 
-> **마지막 정리일**: 2026-03-18 (GAS CRM UI 대규모 업데이트 완료)
+> **마지막 정리일**: 2026-03-30 (종합 테스트 체계 구축 + 정산 UI 개선)
 > **프로젝트 경로**: `/Users/MACPRO/chatbot/crm-system`
 > **스택**: Next.js 16 (App Router) · PostgreSQL 16 · Prisma 7 · NextAuth v4 · Tailwind CSS 4 · TypeScript 5
 
-## 🎨 최근 주요 변경사항 (v2.0.0)
+## 🎨 최근 주요 변경사항 (v2.6.0)
+- **종합 테스트 체계**: Vitest 246개 + Playwright E2E 100+개
+- **정산 UI 개선**: 빈 상태에서 조교 현황 테이블 표시
+- **정산 테스트 데이터**: Payment+Settlement 5건 (PENDING/CONFIRMED/PAID)
+- **감사로그 관통 테스트**: 모든 저장 → meta.changes 구조 검증
+
+### 이전 변경사항
 - **Aurora Dark Theme**: Glassmorphic 효과와 세련된 다크 테마
 - **GAS CRM UI**: 2×4 그리드 통계 카드, 드롭다운 필터
 - **4탭 고객 상세 모달**: 기존 5탭에서 4탭으로 재구성
-- **테이블 컬럼 추가**: ID, 버전, 멤버십상태
-- **성능 최적화**: Promise.all, React.cache, 동적 임포트
+- **상단 수평 네비게이션**: 좌측 사이드바 제거 → 상단 탭 바
+- **전체 글자크기 15px 통일**
+- **다국어 지원**: 한국어/영어 (next-intl)
 
 ---
 

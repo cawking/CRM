@@ -1,8 +1,33 @@
 # 📋 CRM 시스템 전체 테스트 계획서
 
-> 작성일: 2026-03-19
-> 버전: v2.3.0
+> 작성일: 2026-03-19 (최종 갱신: 2026-03-30)
+> 버전: v2.6.0
 > 작성자: QA Team
+
+## 📌 테스트 현황 요약 (2026-03-30)
+
+| 구분 | 도구 | 테스트 수 | 파일 수 |
+|------|------|----------|--------|
+| 단위 테스트 | Vitest | **246개** | 13개 |
+| E2E 테스트 | Playwright | **100+개** | 13개 |
+| **합계** | | **346+개** | 26개 |
+
+### 신규 추가 (2026-03-30)
+**Vitest (+123개)**:
+- `consultants.test.ts` (32): 조교 생성/수정, 감사로그 6종 확인
+- `customer-create.test.ts` (16): 고객 생성, 배정, 롤백
+- `csv-export.test.ts` (18): CSV 형식, BOM, 권한별 컬럼
+- `settlement-status.test.ts` (11): PENDING→CONFIRMED→PAID 전이
+- `consultant-customers.test.ts` (8): 조교별 고객 목록
+- `input-validation.test.ts` (+31): 탭2 준비사항, 탭3 특이사항, 탭4 비고 필드
+
+**Playwright E2E (+48개)**:
+- `customer-modal-tabs.spec.ts` (22): 4탭 각 필드 수정 → 저장 → 감사로그 관통
+- `consultant-inline-edit.spec.ts` (12): 조교 편집 → 감사로그 관통
+- `complex-scenarios.spec.ts` (11): 다중 필드 동시 수정, CREATED+UPDATED 체인
+- 기존 파일 보강 (+3): customers.spec.ts, audit-log.spec.ts
+
+---
 
 ## 📌 목차
 1. [테스트 개요](#1-테스트-개요)

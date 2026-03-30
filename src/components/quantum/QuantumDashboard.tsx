@@ -159,7 +159,7 @@ export default function QuantumDashboard({ stats, translations: t }: any) {
           padding: 2rem;
           overflow: hidden;
           cursor: pointer;
-          transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+          transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
           opacity: 0;
           transform: translateY(30px) rotateX(-10deg);
         }

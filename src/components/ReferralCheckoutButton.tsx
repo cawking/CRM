@@ -35,13 +35,13 @@ export default function ReferralCheckoutButton({ code }: { code: string }) {
       <button
         onClick={handleClick}
         disabled={loading}
-        className="w-full font-semibold py-3 px-6 rounded-xl text-lg transition-all disabled:opacity-50"
+        className="w-full font-semibold py-3 px-6 rounded-xl text-lg transition disabled:opacity-50"
         style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff', boxShadow: '0 4px 16px rgba(99,102,241,0.3)' }}
       >
         {loading ? '처리 중…' : '결제하기'}
       </button>
       {error && (
-        <p className="text-sm mt-2 text-center" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
+        <p className="text-[15px] mt-2 text-center" style={{ color: 'var(--aurora-rose)' }}>{error}</p>
       )}
     </div>
   )

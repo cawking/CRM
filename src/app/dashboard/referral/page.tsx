@@ -61,14 +61,14 @@ export default async function ReferralPage() {
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('subtitle')}</p>
+        <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('subtitle')}</p>
       </div>
 
       {/* 링크 카드 */}
       <div className="glass-card rounded-xl p-5 mb-6" style={{ border: '1px solid var(--aurora-border)' }}>
-        <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: 'var(--aurora-text-secondary)' }}>{t('urlLabel')}</p>
+        <p className="text-[15px] font-semibold mb-2 uppercase tracking-wide" style={{ color: 'var(--aurora-text-secondary)' }}>{t('urlLabel')}</p>
         <div className="flex items-center gap-3">
-          <code className="flex-1 rounded-lg px-3 py-2 text-sm break-all font-mono truncate" style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-primary-light)' }}>
+          <code className="flex-1 min-w-0 rounded-lg px-3 py-2 text-[15px] font-mono truncate" style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-primary-light)' }}>
             {referralUrl}
           </code>
           <ReferralCopyButton url={referralUrl} />
@@ -84,10 +84,10 @@ export default async function ReferralPage() {
           { label: t('paidAmount'), value: (summaryMap['PAID'] ?? 0).toLocaleString(), unit: t('won'), color: 'var(--aurora-text-secondary)' },
         ].map((stat) => (
           <div key={stat.label} className="glass-card rounded-xl p-4" style={{ border: '1px solid var(--aurora-border)' }}>
-            <p className="text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{stat.label}</p>
+            <p className="text-[15px] mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{stat.label}</p>
             <p className="text-xl font-bold tabular-nums" style={{ color: stat.color }}>
               {stat.value}
-              <span className="text-sm font-normal ml-1" style={{ color: 'var(--aurora-text-muted)' }}>{stat.unit}</span>
+              <span className="text-[15px] font-normal ml-1" style={{ color: 'var(--aurora-text-muted)' }}>{stat.unit}</span>
             </p>
           </div>
         ))}
@@ -95,8 +95,8 @@ export default async function ReferralPage() {
 
       {/* 인센티브 안내 */}
       <div className="rounded-xl p-4 mb-6" style={{ background: 'rgba(234, 179, 8, 0.1)', border: '1px solid rgba(234, 179, 8, 0.25)' }}>
-        <p className="text-sm font-semibold mb-2" style={{ color: 'var(--aurora-text)' }}>{t('incentiveTitle')}</p>
-        <div className="flex gap-4 text-sm" style={{ color: 'var(--aurora-text-secondary)' }}>
+        <p className="text-[15px] font-semibold mb-2" style={{ color: 'var(--aurora-text)' }}>{t('incentiveTitle')}</p>
+        <div className="flex gap-4 text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>
           <div className="flex items-center gap-2">
             <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>{t('firstMonth')}</span>
             <span>{t('firstMonthDesc')} <strong>{t('firstMonthAmount')}</strong></span>
@@ -106,46 +106,46 @@ export default async function ReferralPage() {
             <span>{t('subsequentMonthDesc')} <strong>{t('subsequentMonthAmount')}</strong></span>
           </div>
         </div>
-        <p className="text-xs mt-2" style={{ color: 'var(--aurora-text-muted)' }}>{t('incentiveNote')}</p>
+        <p className="text-[15px] mt-2" style={{ color: 'var(--aurora-text-muted)' }}>{t('incentiveNote')}</p>
       </div>
 
       {/* 최근 레퍼럴 결제 */}
       <div className="glass-card rounded-xl overflow-hidden" style={{ border: '1px solid var(--aurora-border)' }}>
         <div className="px-5 py-4" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('recentPayments')}</h2>
+          <h2 className="text-[15px] font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('recentPayments')}</h2>
         </div>
         {referral.payments.length === 0 ? (
           <div className="text-center py-12" style={{ color: 'var(--aurora-text-muted)' }}>
             <p>{t('noPayments')}</p>
-            <p className="text-sm mt-1">{t('noPaymentsHint')}</p>
+            <p className="text-[15px] mt-1">{t('noPaymentsHint')}</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-[15px]">
             <thead>
               <tr style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border)' }}>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colPaidAt')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colCustomer')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colMonth')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colIncentive')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colSettleMonth')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colStatus')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colPaidAt')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colCustomer')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colMonth')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colIncentive')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colSettleMonth')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colStatus')}</th>
               </tr>
             </thead>
             <tbody style={{ borderColor: 'var(--aurora-border)' }}>
               {referral.payments.map((p) => (
                 <tr key={p.id} className="transition-colors" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-                  <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap" style={{ color: 'var(--aurora-text-secondary)' }}>
-                    {new Date(p.paidAt).toLocaleDateString('ko-KR')}
+                  <td className="px-4 py-3 text-[15px] tabular-nums whitespace-nowrap" style={{ color: 'var(--aurora-text-secondary)' }}>
+                    {new Date(p.paidAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text)' }}>{p.customer?.name ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{p.membershipMonth}{t('monthSuffix')}</td>
-                  <td className="px-4 py-3 text-xs font-semibold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text)' }}>{p.customer?.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{p.membershipMonth}{t('monthSuffix')}</td>
+                  <td className="px-4 py-3 text-[15px] font-semibold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
                     {p.settlement ? `${p.settlement.amount.toLocaleString()}${t('won')}` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{p.settlement?.settleMonth ?? '—'}</td>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{p.settlement?.settleMonth ?? '—'}</td>
                   <td className="px-4 py-3">
                     {p.settlement ? (
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[p.settlement.status] ?? 'bg-gray-100/10 text-gray-400'}`}>
+                      <span className={`text-[15px] px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[p.settlement.status] ?? 'bg-gray-100/10 text-gray-400'}`}>
                         {t(STATUS_KEYS[p.settlement.status] as any) ?? p.settlement.status}
                       </span>
                     ) : '—'}

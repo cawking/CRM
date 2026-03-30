@@ -33,7 +33,7 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/dashboard"
-            className="px-6 py-3 rounded-xl text-sm font-medium transition-all inline-block active:scale-[0.98]"
+            className="px-6 py-3 rounded-xl text-sm font-medium transition inline-block active:scale-[0.98]"
             style={{
               background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
               color: '#fff',

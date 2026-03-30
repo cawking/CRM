@@ -4,7 +4,7 @@ import { requireAuth } from '@/lib/auth-guard'
 
 const CSV_HEADERS_BASE = [
   '고객명', '연락처', '이메일', '상태', '통화상태', '세미나결제',
-  '세미나 희망일', '참석재확인', '거래종목', '선물경험', '시드', '투자성향',
+  '세미나 참석일', '참석재확인', '거래종목', '선물경험', '시드', '투자성향',
   '상담 메모',
 ]
 const CSV_HEADERS_ADMIN_ONLY = ['관리자 메모']

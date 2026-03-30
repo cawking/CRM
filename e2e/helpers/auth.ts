@@ -16,6 +16,6 @@ export async function loginAs(
 }
 
 export const ADMIN_CREDENTIALS = {
-  email: process.env.ADMIN_SEED_EMAIL ?? 'admin@crm.local',
+  email: process.env.ADMIN_SEED_EMAIL ?? 'admin@google.com',
   password: process.env.ADMIN_SEED_PASSWORD ?? 'Admin1234!',
 }

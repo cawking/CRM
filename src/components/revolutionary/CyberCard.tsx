@@ -65,7 +65,7 @@ export default function CyberCard({
           <span className="cyber-title-glitch" data-text={title}>{title}</span>
         </div>
         <div className="cyber-card-status">
-          <span className="cyber-status-dot" />
+          <span className="cyber-status-dot" aria-hidden="true" />
           <span className="cyber-status-text">ACTIVE</span>
         </div>
       </div>
@@ -121,7 +121,7 @@ export default function CyberCard({
             10px 100%,
             0 calc(100% - 10px)
           );
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
 
         .cyber-card:hover {

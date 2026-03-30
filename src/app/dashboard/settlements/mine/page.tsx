@@ -69,7 +69,7 @@ export default async function MySettlementsPage({
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight gradient-text" style={{ fontFamily: 'var(--font-display)' }}>{t('title')}</h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('subtitle')}</p>
+        <p className="text-[15px] mt-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('subtitle')}</p>
       </div>
 
       <IncentiveToggle label={t('amountToggle')} showLabel={t('amountShow')} hideLabel={t('amountHide')}>
@@ -82,10 +82,10 @@ export default async function MySettlementsPage({
           { label: t('statusCancelled'), value: summaryMap['CANCELLED'] ?? 0, color: 'var(--aurora-text-secondary)' },
         ].map((stat) => (
           <div key={stat.label} className="glass-card rounded-xl p-4" style={{ border: '1px solid var(--aurora-border)' }}>
-            <p className="text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{stat.label}</p>
+            <p className="text-[15px] mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{stat.label}</p>
             <p className="incentive-amount text-xl font-bold tabular-nums" style={{ color: stat.color }}>
               {stat.value.toLocaleString()}
-              <span className="text-sm font-normal ml-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('won')}</span>
+              <span className="text-[15px] font-normal ml-1" style={{ color: 'var(--aurora-text-muted)' }}>{t('won')}</span>
             </p>
           </div>
         ))}
@@ -94,11 +94,11 @@ export default async function MySettlementsPage({
       {/* 필터 */}
       <form className="glass-card rounded-xl p-4 mb-4 flex gap-3 items-end" style={{ border: '1px solid var(--aurora-border)' }}>
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
+          <label className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
           <select
             name="status"
             defaultValue={status ?? ''}
-            className="text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2"
+            className="text-[15px] rounded-lg px-3 py-1.5 focus:outline-none focus-visible:ring-2"
             style={{ background: 'var(--aurora-surface-3)', border: '1px solid var(--aurora-border)', color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
           >
             <option value="">{t('filterAll')}</option>
@@ -110,7 +110,7 @@ export default async function MySettlementsPage({
         </div>
         <button
           type="submit"
-          className="text-sm px-4 py-1.5 rounded-lg font-medium transition-colors"
+          className="text-[15px] px-4 py-1.5 rounded-lg font-medium transition-colors"
           style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {t('filterSearch')}
@@ -122,34 +122,34 @@ export default async function MySettlementsPage({
         {settlements.length === 0 ? (
           <div className="text-center py-12" style={{ color: 'var(--aurora-text-muted)' }}>
             <p>{t('noSettlements')}</p>
-            <p className="text-sm mt-1">{t('noSettlementsHint')}</p>
+            <p className="text-[15px] mt-1">{t('noSettlementsHint')}</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-[15px]">
             <thead>
               <tr style={{ background: 'var(--aurora-surface-3)', borderBottom: '1px solid var(--aurora-border)' }}>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colPaidAt')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colCustomer')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colMonth')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colIncentive')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colSettleMonth')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colStatus')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colPaidAt')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colCustomer')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colMonth')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colIncentive')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colSettleMonth')}</th>
+                <th className="text-left px-4 py-3 text-[15px] font-semibold" style={{ color: 'var(--aurora-text-secondary)' }}>{t('colStatus')}</th>
               </tr>
             </thead>
             <tbody>
               {settlements.map((s) => (
                 <tr key={s.id} className="transition-colors" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-                  <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap" style={{ color: 'var(--aurora-text-secondary)' }}>
-                    {new Date(s.payment.paidAt).toLocaleDateString('ko-KR')}
+                  <td className="px-4 py-3 text-[15px] tabular-nums whitespace-nowrap" style={{ color: 'var(--aurora-text-secondary)' }}>
+                    {new Date(s.payment.paidAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text)' }}>{s.payment.customer?.name ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{s.payment.membershipMonth}{t('monthSuffix')}</td>
-                  <td className="px-4 py-3 text-xs font-semibold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text)' }}>{s.payment.customer?.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{s.payment.membershipMonth}{t('monthSuffix')}</td>
+                  <td className="px-4 py-3 text-[15px] font-semibold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
                     <span className="incentive-amount">{s.amount.toLocaleString()}{t('won')}</span>
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{s.settleMonth}</td>
+                  <td className="px-4 py-3 text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{s.settleMonth}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[s.status] ?? 'bg-gray-100/10 text-gray-400'}`}>
+                    <span className={`text-[15px] px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[s.status] ?? 'bg-gray-100/10 text-gray-400'}`}>
                       {t(STATUS_KEYS[s.status] as any) ?? s.status}
                     </span>
                   </td>
@@ -163,16 +163,16 @@ export default async function MySettlementsPage({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4">
-          <p className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalItems', { count: total })}</p>
+          <p className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{t('totalItems', { count: total })}</p>
           <div className="flex gap-2">
             {page > 1 && (
-              <a href={`?status=${status ?? ''}&page=${page - 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>
+              <a href={`?status=${status ?? ''}&page=${page - 1}`} aria-label={`${t('prevPage')} - ${page - 1}`} className="text-[15px] px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>
                 {t('prevPage')}
               </a>
             )}
-            <span className="text-xs px-3 py-1.5" style={{ color: 'var(--aurora-text-secondary)' }}>{page} / {totalPages}</span>
+            <span className="text-[15px] px-3 py-1.5" style={{ color: 'var(--aurora-text-secondary)' }}>{page} / {totalPages}</span>
             {page < totalPages && (
-              <a href={`?status=${status ?? ''}&page=${page + 1}`} className="text-xs px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>
+              <a href={`?status=${status ?? ''}&page=${page + 1}`} aria-label={`${t('nextPage')} - ${page + 1}`} className="text-[15px] px-3 py-1.5 rounded-lg transition-colors" style={{ border: '1px solid var(--aurora-border)', color: 'var(--aurora-text-secondary)' }}>
                 {t('nextPage')}
               </a>
             )}

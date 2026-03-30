@@ -4,6 +4,7 @@ import { useState, useReducer, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import DynamicCustomerDetailModal from '@/components/DynamicCustomerDetailModal'
 
 type Consultant = {
   id: string
@@ -188,10 +189,10 @@ function Toggle({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={label || '토글'}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 disabled:opacity-40 disabled:cursor-not-allowed"
+      className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 disabled:opacity-40 disabled:cursor-not-allowed"
       style={{
         background: checked ? 'var(--aurora-primary)' : 'var(--aurora-surface-4)',
         '--tw-ring-color': 'var(--aurora-primary)',
@@ -209,7 +210,7 @@ function Toggle({
 
 // ─── 조교 카드 ────────────────────────────────────────────────────────────────
 
-function ConsultantCard({ consultant }: { consultant: Consultant }) {
+function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { consultant: Consultant; detailTranslations?: Record<string, string>; onSelectCustomer?: (id: string) => void }) {
   const router = useRouter()
   const t = useTranslations('consultants')
   const DEFAULT_PASSWORD = 'whry1234!' // 초기 패스워드 설정
@@ -467,7 +468,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   onChange={(e) => dispatch({ type: 'SET_NAME_INPUT', value: e.target.value })}
                   onKeyDown={handleNameKeyDown}
                   autoFocus
-                  className="text-sm font-semibold rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                  className="text-[15px] font-semibold rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
                   style={inputStyle}
                   placeholder={t('editName') ?? 'ID 입력'}
                 />
@@ -493,7 +494,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   }}
                   onCompositionStart={(e) => e.preventDefault()}
                   autoFocus
-                  className="text-sm rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                  className="text-[15px] rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
                   style={inputStyle}
                   placeholder={t('editEmail') ?? 'example@email.com'}
                   pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
@@ -517,7 +518,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   }
                 }}
                 disabled={state.saving}
-                className="text-xs px-3 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                className="text-[15px] px-3 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
                 {state.isEditingName ?
@@ -531,7 +532,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               <p
                 role="button"
                 tabIndex={0}
-                className="text-sm font-semibold cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                className="text-[15px] font-semibold cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
                 style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editName')}
                 onClick={() => dispatch({ type: 'START_EDIT_NAME' })}
@@ -543,11 +544,11 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               >
                 {state.name}
               </p>
-              <span className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>•</span>
+              <span className="text-[15px]" style={{ color: 'var(--aurora-text-muted)' }}>•</span>
               <p
                 role="button"
                 tabIndex={0}
-                className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+                className="text-[15px] font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
                 style={{ color: 'var(--aurora-text)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
                 title={t('editEmail')}
                 onClick={() => dispatch({ type: 'START_EDIT_EMAIL' })}
@@ -560,7 +561,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 {state.email}
               </p>
               {state.mustChangePw && (
-                <span className="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium"
+                <span className="shrink-0 text-[15px] px-1.5 py-0.5 rounded-full font-medium"
                   style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
                   초기PW
                 </span>
@@ -581,7 +582,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <span className="text-xl font-bold tabular-nums" style={{ color: 'var(--aurora-primary-light)' }}>
             {consultant._count.assignments}
           </span>
-          <span className="text-xs whitespace-nowrap" style={{ color: 'var(--aurora-text-muted)' }}>{t('managedCustomers')}</span>
+          <span className="text-[15px] whitespace-nowrap" style={{ color: 'var(--aurora-text-muted)' }}>{t('managedCustomers')}</span>
         </button>
       </div>
 
@@ -589,7 +590,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       <div className="mt-3 pt-3 space-y-2" style={{ borderTop: '1px solid var(--aurora-border)' }}>
         {/* 휴대전화 */}
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>휴대전화:</span>
+          <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>휴대전화:</span>
           {state.isEditingPhone ? (
             <div className="flex items-center gap-1.5 flex-1"
               onBlur={(e) => {
@@ -607,7 +608,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 onKeyDown={handlePhoneKeyDown}
                 autoFocus
                 placeholder="010-0000-0000"
-                className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                className="text-[15px] rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
                 style={inputStyle}
               />
               <button
@@ -620,7 +621,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   }
                 }}
                 disabled={state.saving}
-                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                className="text-[15px] px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
                 {state.phoneInput.trim() === state.phone ? '취소' : '변경'}
@@ -630,7 +631,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <p
               role="button"
               tabIndex={0}
-              className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+              className="text-[15px] font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
               style={{ color: state.phone ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
               title="휴대전화 편집"
               onClick={() => dispatch({ type: 'START_EDIT_PHONE' })}
@@ -647,7 +648,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
         {/* 은행 정보 */}
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>은행정보:</span>
+          <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>은행정보:</span>
           {state.isEditingBank ? (
             <div className="flex items-center gap-1.5 flex-1"
               onBlur={(e) => {
@@ -664,7 +665,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 onKeyDown={handleBankKeyDown}
                 autoFocus
                 placeholder="은행명"
-                className="text-xs rounded-lg px-2 py-1 w-24 focus:outline-none focus:ring-2"
+                className="text-[15px] rounded-lg px-2 py-1 w-24 focus:outline-none focus-visible:ring-2"
                 style={inputStyle}
               />
               <input
@@ -674,7 +675,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                 onChange={(e) => dispatch({ type: 'SET_BANK_ACCOUNT_INPUT', value: e.target.value })}
                 onKeyDown={handleBankKeyDown}
                 placeholder="계좌번호"
-                className="text-xs rounded-lg px-2 py-1 flex-1 focus:outline-none focus:ring-2"
+                className="text-[15px] rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
                 style={inputStyle}
               />
               <button
@@ -687,7 +688,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                   }
                 }}
                 disabled={state.saving}
-                className="text-xs px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
+                className="text-[15px] px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
                 style={{ background: 'var(--aurora-primary)', color: '#fff' }}
               >
                 {(state.bankNameInput.trim() === state.bankName && state.bankAccountInput.trim() === state.bankAccount) ? '취소' : '변경'}
@@ -697,7 +698,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <p
               role="button"
               tabIndex={0}
-              className="text-sm font-medium cursor-pointer transition-colors focus:outline-none focus:ring-2 rounded hover:brightness-110"
+              className="text-[15px] font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
               style={{ color: (state.bankName && state.bankAccount) ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
               title="은행정보 편집"
               onClick={() => dispatch({ type: 'START_EDIT_BANK' })}
@@ -721,7 +722,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             label={t('toggleActive')}
             disabled={state.saving}
           />
-          <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('active')}</span>
+          <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{t('active')}</span>
         </div>
 
         <div className="flex items-center gap-2 select-none">
@@ -731,11 +732,11 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             label={t('toggleAssignable')}
             disabled={state.saving || !state.isActive}
           />
-          <span className="text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>{t('assignable')}</span>
+          <span className="text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>{t('assignable')}</span>
         </div>
 
         {state.saving && (
-          <span className="text-xs ml-auto" style={{ color: 'var(--aurora-text-muted)' }}>{t('saving')}</span>
+          <span className="text-[15px] ml-auto" style={{ color: 'var(--aurora-text-muted)' }}>{t('saving')}</span>
         )}
       </div>
 
@@ -748,7 +749,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             dispatch({ type: 'TOGGLE_PW_RESET' });
             if (state.showPwChange) dispatch({ type: 'TOGGLE_PW_CHANGE' });
           }}
-          className="text-xs px-2.5 py-1 rounded-lg transition-colors font-medium"
+          className="text-[15px] px-2.5 py-1 rounded-lg transition-colors font-medium"
           style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}
         >
           비밀번호 초기화
@@ -759,12 +760,12 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             dispatch({ type: 'TOGGLE_PW_CHANGE' });
             if (state.showPwReset) dispatch({ type: 'TOGGLE_PW_RESET' });
           }}
-          className="text-xs px-2.5 py-1 rounded-lg transition-colors font-medium"
+          className="text-[15px] px-2.5 py-1 rounded-lg transition-colors font-medium"
           style={{ background: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' }}
         >
           비밀번호 변경
         </button>
-        <span className="text-xs self-center ml-auto font-medium"
+        <span className="text-[15px] self-center ml-auto font-medium"
           style={{ color: state.mustChangePw ? 'var(--aurora-amber)' : 'var(--aurora-emerald)' }}>
           {state.mustChangePw ? '초기PW 사용중' : '변경완료'}
         </span>
@@ -775,7 +776,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         <div className="mt-2 p-3 rounded-lg space-y-2"
           style={{ background: 'var(--aurora-amber-glow)', border: '1px solid rgba(251,191,36,0.2)' }}>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium" style={{ color: 'var(--aurora-amber)' }}>비밀번호 초기화</p>
+            <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-amber)' }}>비밀번호 초기화</p>
             <span className="text-[10px] px-2 py-0.5 rounded-full font-bold"
               style={{ background: 'rgba(251,191,36,0.2)', color: 'var(--aurora-amber)' }}>
               초기PW: {DEFAULT_PASSWORD}
@@ -792,7 +793,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             placeholder="초기 비밀번호"
             minLength={8}
             readOnly
-            className="w-full rounded-lg px-3 py-1.5 text-sm focus:outline-none"
+            className="w-full rounded-lg px-3 py-1.5 text-[15px] focus:outline-none"
             style={{ ...inputStyle, background: 'var(--aurora-surface-4)', cursor: 'not-allowed' }}
           />
           <div className="flex gap-2">
@@ -800,7 +801,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               type="button"
               onClick={handlePwReset}
               disabled={state.saving || state.newPassword.length < 8}
-              className="text-xs px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
+              className="text-[15px] px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
               style={{ background: 'var(--aurora-amber)', color: '#000' }}
             >
               초기화 확정
@@ -808,7 +809,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <button
               type="button"
               onClick={() => { dispatch({ type: 'TOGGLE_PW_RESET' }); dispatch({ type: 'SET_NEW_PASSWORD', value: DEFAULT_PASSWORD }) }}
-              className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+              className="text-[15px] px-3 py-1.5 rounded-lg transition-colors"
               style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
             >
               취소
@@ -821,7 +822,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       {state.showPwChange && (
         <div className="mt-2 p-3 rounded-lg space-y-2"
           style={{ background: 'rgba(129,140,248,0.08)', border: '1px solid rgba(129,140,248,0.2)' }}>
-          <p className="text-xs font-medium" style={{ color: 'var(--aurora-primary-light)' }}>새 비밀번호 설정</p>
+          <p className="text-[15px] font-medium" style={{ color: 'var(--aurora-primary-light)' }}>새 비밀번호 설정</p>
           <input
             type="password"
             name="change-password"
@@ -832,7 +833,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             onChange={(e) => dispatch({ type: 'SET_CHANGE_PW', value: e.target.value })}
             placeholder="새 비밀번호 (8자 이상)"
             minLength={8}
-            className="w-full rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2"
+            className="w-full rounded-lg px-3 py-1.5 text-[15px] focus:outline-none focus-visible:ring-2"
             style={inputStyle}
           />
           <div className="flex gap-2">
@@ -840,7 +841,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
               type="button"
               onClick={handlePwChange}
               disabled={state.saving || state.changePw.length < 8}
-              className="text-xs px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
+              className="text-[15px] px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 transition-colors"
               style={{ background: 'var(--aurora-primary)', color: '#fff' }}
             >
               변경 확정
@@ -848,7 +849,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             <button
               type="button"
               onClick={() => { dispatch({ type: 'TOGGLE_PW_CHANGE' }); dispatch({ type: 'SET_CHANGE_PW', value: '' }) }}
-              className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+              className="text-[15px] px-3 py-1.5 rounded-lg transition-colors"
               style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
             >
               취소
@@ -859,11 +860,11 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 
       <div aria-live="polite">
         {state.error && (
-          <p className="text-xs mt-2 px-2 py-1 rounded-lg"
+          <p className="text-[15px] mt-2 px-2 py-1 rounded-lg"
             style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)' }}>{state.error}</p>
         )}
         {state.successMsg && (
-          <p className="text-xs mt-2 px-2 py-1 rounded-lg"
+          <p className="text-[15px] mt-2 px-2 py-1 rounded-lg"
             style={{ background: 'var(--aurora-emerald-glow)', color: 'var(--aurora-emerald)' }}>{state.successMsg}</p>
         )}
       </div>
@@ -871,16 +872,17 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
       {state.showCustomers && (
         <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--aurora-border)' }}>
           {state.loadingCustomers ? (
-            <p className="text-xs text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>로딩 중…</p>
+            <p className="text-[15px] text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>로딩 중…</p>
           ) : state.customers.length === 0 ? (
-            <p className="text-xs text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>담당 고객이 없습니다.</p>
+            <p className="text-[15px] text-center py-2" style={{ color: 'var(--aurora-text-muted)' }}>담당 고객이 없습니다.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {state.customers.map((c) => (
-                <Link
+                <button
                   key={c.id}
-                  href={`/dashboard/customers/${c.id}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors text-xs"
+                  type="button"
+                  onClick={() => onSelectCustomer?.(c.id)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors text-[15px] cursor-pointer"
                   style={{
                     background: 'rgba(129,140,248,0.08)',
                     border: '1px solid rgba(129,140,248,0.15)'
@@ -902,12 +904,13 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
                       {c.phone}
                     </span>
                   )}
-                </Link>
+                </button>
               ))}
             </div>
           )}
         </div>
       )}
+
     </div>
   )
 }
@@ -970,7 +973,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
+        className="w-full flex items-center justify-center gap-2 text-[15px] font-medium px-4 py-2.5 rounded-xl transition-colors"
         style={{
           background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))',
           color: '#fff',
@@ -990,10 +993,10 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
       onSubmit={handleSubmit}
       className="glass-card p-5 space-y-3"
     >
-      <p className="text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('newTitle')}</p>
+      <p className="text-[15px] font-semibold" style={{ color: 'var(--aurora-text)' }}>{t('newTitle')}</p>
 
       <div>
-        <label htmlFor="create-consultant-name" className="block text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('nameLabel')}</label>
+        <label htmlFor="create-consultant-name" className="block text-[15px] mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('nameLabel')}</label>
         <input
           id="create-consultant-name"
           type="text"
@@ -1003,13 +1006,13 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('namePlaceholder')}
-          className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+          className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
           style={inputStyle}
         />
       </div>
 
       <div>
-        <label htmlFor="create-consultant-email" className="block text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('emailLabel')}</label>
+        <label htmlFor="create-consultant-email" className="block text-[15px] mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('emailLabel')}</label>
         <input
           id="create-consultant-email"
           type="email"
@@ -1031,14 +1034,14 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
           }}
           onCompositionStart={(e) => e.preventDefault()}
           placeholder={t('emailPlaceholder') ?? 'example@email.com'}
-          className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+          className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
           style={inputStyle}
           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
         />
       </div>
 
       <div>
-        <label htmlFor="create-consultant-phone" className="block text-xs mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>휴대전화 (선택)</label>
+        <label htmlFor="create-consultant-phone" className="block text-[15px] mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>휴대전화 (선택)</label>
         <input
           id="create-consultant-phone"
           type="tel"
@@ -1047,14 +1050,14 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="010-0000-0000"
-          className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
+          className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none focus-visible:ring-2"
           style={inputStyle}
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label htmlFor="create-consultant-pw" className="block text-xs" style={{ color: 'var(--aurora-text-secondary)' }}>초기 비밀번호</label>
+          <label htmlFor="create-consultant-pw" className="block text-[15px]" style={{ color: 'var(--aurora-text-secondary)' }}>초기 비밀번호</label>
           <span className="text-[10px] px-2 py-0.5 rounded-full font-bold"
             style={{ background: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' }}>
             {DEFAULT_PASSWORD}
@@ -1070,14 +1073,14 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
           value={password}
           readOnly
           placeholder="초기 비밀번호"
-          className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none"
+          className="w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none"
           style={{ ...inputStyle, background: 'var(--aurora-surface-4)', cursor: 'not-allowed' }}
         />
       </div>
 
       <div aria-live="polite">
         {error && (
-          <p className="text-xs rounded-lg px-3 py-2"
+          <p className="text-[15px] rounded-lg px-3 py-2"
             style={{ background: 'var(--aurora-rose-glow)', color: 'var(--aurora-rose)', border: '1px solid rgba(251,113,133,0.2)' }}>
             {error}
           </p>
@@ -1088,7 +1091,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
         <button
           type="submit"
           disabled={loading}
-          className="flex-1 text-sm font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
+          className="flex-1 text-[15px] font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
           style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
         >
           {loading ? t('creating') : t('createButton')}
@@ -1096,7 +1099,7 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
         <button
           type="button"
           onClick={() => { setOpen(false); setError(null) }}
-          className="flex-1 text-sm font-medium py-2 rounded-lg transition-colors"
+          className="flex-1 text-[15px] font-medium py-2 rounded-lg transition-colors"
           style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-secondary)' }}
         >
           {t('cancelButton')}
@@ -1108,9 +1111,10 @@ function CreateConsultantForm({ onCreated }: { onCreated: () => void }) {
 
 // ─── 메인 내보내기 ────────────────────────────────────────────────────────────
 
-export default function ConsultantList({ initialConsultants }: { initialConsultants: Consultant[] }) {
+export default function ConsultantList({ initialConsultants, detailTranslations }: { initialConsultants: Consultant[]; detailTranslations?: Record<string, string> }) {
   const router = useRouter()
   const t = useTranslations('consultants')
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
 
   return (
     <div>
@@ -1121,14 +1125,23 @@ export default function ConsultantList({ initialConsultants }: { initialConsulta
       {initialConsultants.length === 0 ? (
         <div className="text-center py-16" style={{ color: 'var(--aurora-text-muted)' }}>
           <p className="text-lg">{t('noConsultants')}</p>
-          <p className="text-sm mt-1">{t('noConsultantsHint')}</p>
+          <p className="text-[15px] mt-1">{t('noConsultantsHint')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {initialConsultants.map((c) => (
-            <ConsultantCard key={c.id} consultant={c} />
+            <ConsultantCard key={c.id} consultant={c} detailTranslations={detailTranslations} onSelectCustomer={setSelectedCustomerId} />
           ))}
         </div>
+      )}
+
+      {detailTranslations && (
+        <DynamicCustomerDetailModal
+          customerId={selectedCustomerId}
+          isAdmin={true}
+          detailTranslations={detailTranslations}
+          onClose={() => setSelectedCustomerId(null)}
+        />
       )}
     </div>
   )

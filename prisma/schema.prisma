@@ -161,6 +161,7 @@ model Customer {
   seminarPaid         Boolean   @default(false)
   callStatus          String?
   seminarDate         DateTime?
+  seminarSmsSent      Boolean   @default(false)
   attendanceConfirmed Boolean   @default(false)
   consultMemo         String?   @db.Text
   adminMemo           String?   @db.Text

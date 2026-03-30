@@ -240,7 +240,7 @@
   color: var(--aurora-primary-light);
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-neon::before {
@@ -377,7 +377,7 @@
   inset: 2px;
   background: var(--aurora-bg);
   border-radius: 48px;
-  transition: all 0.3s;
+  transition: background 0.3s, border-radius 0.3s;
 }
 
 .btn-liquid::after {

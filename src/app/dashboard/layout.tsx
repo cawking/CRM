@@ -117,80 +117,65 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <OrchestraLayout>
       <PasswordChangeCheck />
-      <div className="min-h-screen flex overflow-x-hidden" style={{ background: 'var(--aurora-bg)' }}>
+      <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ background: 'var(--aurora-bg)' }}>
         {/* Skip link */}
         <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-44 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2"
-        style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-primary-light)' }}
-      >
-        본문으로 건너뛰기
-      </a>
-        {/* Sidebar */}
-        <aside
-          className="w-44 h-screen shrink-0 hidden md:flex md:flex-col overflow-y-auto relative sticky top-0"
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:outline-none focus-visible:ring-2"
+          style={{ background: 'var(--aurora-surface-3)', color: 'var(--aurora-primary-light)' }}
+        >
+          본문으로 건너뛰기
+        </a>
+
+        {/* Top Navigation Bar */}
+        <header
+          className="w-full shrink-0 sticky top-0 z-40"
           style={{
-            background: 'linear-gradient(180deg, var(--crm-sidebar-from), var(--crm-sidebar-to))',
-            borderRight: '1px solid var(--aurora-border)',
+            background: 'linear-gradient(90deg, var(--crm-sidebar-from), var(--crm-sidebar-to))',
+            borderBottom: '1px solid var(--aurora-border)',
           }}
         >
-          <div className="flex-1">
-            {/* Brand */}
-            <div className="px-5 pt-6 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }} aria-hidden="true">
-                  <svg className="w-4.5 h-4.5" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="flex items-center justify-between px-4 h-12">
+            {/* Left: Brand + Nav */}
+            <div className="flex items-center gap-4 min-w-0">
+              {/* Brand */}
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.15))' }} aria-hidden="true">
+                  <svg className="w-4 h-4" style={{ color: 'var(--aurora-primary-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 </div>
-                <span className="text-sm font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'rgba(255,255,255,0.95)' }}>CRM System</span>
+                <span className="font-bold tracking-tight hidden sm:inline" style={{ fontFamily: 'var(--font-display)', color: 'rgba(255,255,255,0.95)' }}>CRM</span>
               </div>
+
+              <div className="h-5 shrink-0" style={{ borderLeft: '1px solid rgba(255,255,255,0.1)' }} />
+
+              {/* Nav tabs */}
+              <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar" aria-label="메인 메뉴">
+                {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && (!item.consultantOnly || !isAdmin)).map((item) => (
+                  <NavLink key={item.href} href={item.href} icon={item.icon} label={item.label} />
+                ))}
+              </nav>
             </div>
 
-            <div className="mx-4 mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
-
-            <nav className="px-3 space-y-0.5" aria-label="메인 메뉴" style={{ fontSize: '25px' }}>
-              {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && (!item.consultantOnly || !isAdmin)).map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon} label={item.label} />
-              ))}
-            </nav>
-          </div>
-
-          {/* User panel - 화면 하단에 고정 */}
-          <div
-            className="px-3 pb-4 pt-3 sticky bottom-0"
-            style={{
-              background: 'linear-gradient(180deg, transparent, var(--crm-sidebar-to) 20%)',
-              borderTop: '1px solid rgba(255,255,255,0.06)'
-            }}
-          >
-            {/* Language switcher */}
-            <div className="mb-2">
+            {/* Right: User info + actions */}
+            <div className="flex items-center gap-3 shrink-0 ml-4">
               <SidebarLocaleSwitcher locale={locale} />
-            </div>
-
-            {/* User info */}
-            <div className="px-3 py-3 rounded-xl mb-2" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.04)' }}>
-              <div>
-                <p className="text-xs font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>
+              <div className="hidden sm:flex items-center gap-2">
+                <span className="font-medium" style={{ color: 'var(--aurora-text-secondary)' }}>
                   {user.name || 'User'}
-                </p>
-                <p className="text-xs break-all" style={{ color: 'var(--aurora-text-muted)' }}>
-                  {user.email}
-                </p>
+                </span>
               </div>
+              <SidebarLogoutButton />
             </div>
-
-            {/* Logout button */}
-            <SidebarLogoutButton />
           </div>
-        </aside>
+        </header>
 
         {/* Main */}
-        <main id="main-content" className="flex-1 overflow-y-auto overflow-x-hidden p-6">
+        <main id="main-content" className="flex-1 overflow-y-auto overflow-x-hidden p-4">
           {children}
         </main>
-    </div>
+      </div>
     </OrchestraLayout>
   )
 }

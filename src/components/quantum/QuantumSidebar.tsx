@@ -189,7 +189,7 @@ export default function QuantumSidebar({ user, translations: t }: any) {
           padding: 1rem 2rem;
           color: rgba(255, 255, 255, 0.6);
           text-decoration: none;
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, opacity 0.3s ease;
           position: relative;
           overflow: hidden;
         }
@@ -216,7 +216,7 @@ export default function QuantumSidebar({ user, translations: t }: any) {
             transparent 100%);
           opacity: 0;
           transform: translateX(-100%);
-          transition: all 0.5s ease;
+          transition: transform 0.5s ease, opacity 0.5s ease;
         }
 
         .nav-link:hover {
@@ -281,7 +281,7 @@ export default function QuantumSidebar({ user, translations: t }: any) {
           text-transform: uppercase;
           letter-spacing: 0.1em;
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: background-color 0.3s ease, color 0.3s ease;
           position: relative;
           overflow: hidden;
         }
@@ -322,7 +322,7 @@ export default function QuantumSidebar({ user, translations: t }: any) {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
 
         @media (min-width: 1024px) {

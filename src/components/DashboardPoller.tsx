@@ -28,7 +28,7 @@ export default function DashboardPoller() {
 
   return (
     <p
-      className="text-xs tabular-nums"
+      className="text-[15px] tabular-nums"
       style={{ color: 'var(--aurora-text-muted)' }}
       aria-label={t('lastUpdatedLabel')}
       data-testid="dashboard-poller"

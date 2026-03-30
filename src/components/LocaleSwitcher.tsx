@@ -10,7 +10,7 @@ export default function LocaleSwitcher({ locale }: { locale: string }) {
   return (
     <button
       onClick={switchLocale}
-      className="text-xs rounded-lg px-2.5 py-1.5 transition-all font-medium focus:outline-none focus-visible:ring-2"
+      className="text-[15px] rounded-lg px-2.5 py-1.5 transition font-medium focus:outline-none focus-visible:ring-2"
       style={{
         color: 'var(--aurora-text-muted)',
         border: '1px solid var(--aurora-border)',
