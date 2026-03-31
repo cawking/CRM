@@ -263,7 +263,7 @@ describe('고객 생성 API (POST /api/customers)', () => {
       expect(logAudit).toHaveBeenCalledWith(
         'admin-1',
         'CUSTOMER_CREATED',
-        'Customer',
+        'customer',
         'new-cust-1',
         expect.objectContaining({ source: 'manual' }),
       )

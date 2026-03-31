@@ -458,6 +458,8 @@
     "actionConsultationLogAdded": "상담 이력 추가",
     "actionConsultantPasswordReset": "비밀번호 초기화",
     "actionConsultantEmailChanged": "이메일 변경",
+    "actionConsultantPhoneChanged": "휴대폰 변경",
+    "actionConsultantBankChanged": "은행계좌 변경",
     "totalItems": "총 {count}건",
     "prevPage": "← 이전",
     "nextPage": "다음 →"

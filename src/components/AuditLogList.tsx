@@ -24,6 +24,8 @@ const ACTION_COLORS: Record<string, { bg: string; color: string }> = {
   CONSULTATION_LOG_ADDED: { bg: 'rgba(129,140,248,0.15)', color: 'var(--aurora-primary-light)' },
   CONSULTANT_PASSWORD_RESET: { bg: 'var(--aurora-amber-glow)', color: 'var(--aurora-amber)' },
   CONSULTANT_EMAIL_CHANGED: { bg: 'var(--aurora-teal-glow)', color: 'var(--aurora-teal)' },
+  CONSULTANT_PHONE_CHANGED: { bg: 'var(--aurora-teal-glow)', color: 'var(--aurora-teal)' },
+  CONSULTANT_BANK_CHANGED: { bg: 'var(--aurora-teal-glow)', color: 'var(--aurora-teal)' },
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -51,6 +53,10 @@ const FIELD_LABELS: Record<string, string> = {
   // 이메일 변경 관련
   oldemail: '이전 이메일', newemail: '새 이메일',
   oldEmail: '이전 이메일', newEmail: '새 이메일',
+  // 휴대폰/은행계좌 변경 관련
+  oldPhone: '이전 휴대폰', newPhone: '새 휴대폰',
+  oldBankName: '이전 은행', newBankName: '새 은행',
+  oldBankAccount: '이전 계좌', newBankAccount: '새 계좌',
   // 필드명 관련
   field: '변경 필드', oldValue: '이전 값', newValue: '새 값',
   // 조교 관련
@@ -71,8 +77,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 function formatValue(key: string, value: any): string {
   if (value === null || value === undefined || value === '') return '(없음)'
-  if (value === true) return 'YES'
-  if (value === false) return 'NO'
+  if (value === true) return '예'
+  if (value === false) return '아니오'
   if (key === 'oldStatus' || key === 'newStatus' || key === 'status') return STATUS_LABELS[value] ?? value
   if (key === 'seminarPaid') return value ? '결제완료' : '미결제'
   if (key === 'seminarSmsSent') return value ? '발송완료' : '미발송'
@@ -116,6 +122,10 @@ function describeMeta(action: string, meta: Record<string, any> | null): string 
       return meta.consultantName ? `${meta.consultantName} 비밀번호 초기화` : '비밀번호 초기화'
     case 'CONSULTANT_EMAIL_CHANGED':
       return meta.consultantName ? `${meta.consultantName} 이메일 변경` : '이메일 변경'
+    case 'CONSULTANT_PHONE_CHANGED':
+      return meta.consultantName ? `${meta.consultantName} 휴대폰 변경` : '휴대폰 변경'
+    case 'CONSULTANT_BANK_CHANGED':
+      return meta.consultantName ? `${meta.consultantName} 은행계좌 변경` : '은행계좌 변경'
     default:
       return ''
   }
@@ -136,6 +146,8 @@ export default function AuditLogList({ logs }: { logs: AuditLog[] }) {
     CONSULTATION_LOG_ADDED: t('actionConsultationLogAdded'),
     CONSULTANT_PASSWORD_RESET: t('actionConsultantPasswordReset'),
     CONSULTANT_EMAIL_CHANGED: t('actionConsultantEmailChanged'),
+    CONSULTANT_PHONE_CHANGED: t('actionConsultantPhoneChanged'),
+    CONSULTANT_BANK_CHANGED: t('actionConsultantBankChanged'),
   }
 
   return (

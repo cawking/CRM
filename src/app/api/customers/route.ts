@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    await logAudit(user.id, 'CUSTOMER_CREATED', 'Customer', customer.id, { name: customer.name, source: 'manual' })
+    await logAudit(user.id, 'CUSTOMER_CREATED', 'customer', customer.id, { name: customer.name, source: 'manual' })
 
     return NextResponse.json(customer, { status: 201 })
   } catch (err) {

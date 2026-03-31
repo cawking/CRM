@@ -458,6 +458,8 @@
     "actionConsultationLogAdded": "Consultation Log Added",
     "actionConsultantPasswordReset": "Password Reset",
     "actionConsultantEmailChanged": "Email Changed",
+    "actionConsultantPhoneChanged": "Phone Changed",
+    "actionConsultantBankChanged": "Bank Account Changed",
     "totalItems": "Total {count}",
     "prevPage": "← Prev",
     "nextPage": "Next →"
