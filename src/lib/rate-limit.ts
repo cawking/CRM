@@ -16,10 +16,16 @@ export class RateLimiter {
   private store = new Map<string, RateLimitEntry>()
   private maxRequests: number
   private windowMs: number
+  private cleanupTimer: ReturnType<typeof setInterval> | null = null
 
   constructor(options: RateLimiterOptions) {
     this.maxRequests = options.maxRequests
     this.windowMs = options.windowMs
+    this.cleanupTimer = setInterval(() => this.cleanup(), 5 * 60_000)
+  }
+
+  get storeSize(): number {
+    return this.store.size
   }
 
   check(key: string): RateLimitResult {
@@ -43,6 +49,24 @@ export class RateLimiter {
     const retryAfterMs = oldestInWindow + this.windowMs - now
 
     return { allowed: false, retryAfterMs: Math.max(retryAfterMs, 0) }
+  }
+
+  cleanup(): void {
+    const now = Date.now()
+    const windowStart = now - this.windowMs
+    for (const [key, entry] of this.store.entries()) {
+      entry.timestamps = entry.timestamps.filter((t) => t > windowStart)
+      if (entry.timestamps.length === 0) {
+        this.store.delete(key)
+      }
+    }
+  }
+
+  destroy(): void {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer)
+      this.cleanupTimer = null
+    }
   }
 }
 
