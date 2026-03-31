@@ -1,20 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { requireAdmin } from '@/lib/auth-guard'
 import { prisma } from '@/lib/prisma'
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const [session, { id: consultantId }] = await Promise.all([
-    getServerSession(authOptions),
+  const [{ error }, { id: consultantId }] = await Promise.all([
+    requireAdmin(),
     params,
   ])
-  const user = session?.user as any
-  if (!user || user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+  if (error) return error
 
   const assignments = await prisma.assignment.findMany({
     where: { consultantId, activeTo: null },

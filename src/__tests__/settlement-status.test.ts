@@ -222,14 +222,14 @@ describe('정산 상태 변경 API (PATCH /api/settlements/[id])', () => {
   // ──────────────────────────────────────────────────────────────────────────
 
   describe('권한 제어', () => {
-    it('비ADMIN (CONSULTANT) 접근 → 401', async () => {
+    it('비ADMIN (CONSULTANT) 접근 → 403', async () => {
       mockGetServerSession.mockResolvedValue(consultantSession)
 
       const res = await callPatch('settle-1', { status: 'CONFIRMED' })
 
-      expect(res.status).toBe(401)
+      expect(res.status).toBe(403)
       const body = await res.json()
-      expect(body.error).toBe('Unauthorized')
+      expect(body.error).toBe('Forbidden')
       expect(mockPrisma.settlement.findUnique).not.toHaveBeenCalled()
     })
 
