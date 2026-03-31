@@ -48,8 +48,13 @@ export default async function SettlementsPage({
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
-      include: {
-        consultant: { select: { id: true, name: true, email: true } },
+      select: {
+        id: true,
+        amount: true,
+        status: true,
+        settleMonth: true,
+        createdAt: true,
+        consultant: { select: { id: true, name: true } },
         payment: {
           select: {
             membershipMonth: true,
