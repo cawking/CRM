@@ -211,6 +211,13 @@ model Customer {
   payments         Payment[]
 
   @@unique([provider, externalCustomerId])
+  @@index([deletedAt])
+  @@index([status])
+  @@index([callStatus])
+  @@index([seminarPaid])
+  @@index([membershipStatus])
+  @@index([createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
 }
 
 model Assignment {
