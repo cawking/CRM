@@ -58,52 +58,69 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const customers = await prisma.customer.findMany({
-    where,
-    take: 10000,
-    orderBy: { createdAt: 'desc' },
-    include: {
-      assignments: {
-        where: { activeTo: null },
-        include: {
-          consultant: { select: { name: true } },
-        },
-        take: 1,
-      },
+  const isAdmin = user.role === 'ADMIN'
+  const BATCH_SIZE = 500
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const encoder = new TextEncoder()
+      const BOM = '\uFEFF'
+      const headers = [...CSV_HEADERS_BASE, ...(isAdmin ? CSV_HEADERS_ADMIN_ONLY : []), ...CSV_HEADERS_TAIL]
+      controller.enqueue(encoder.encode(BOM + headers.join(',')))
+
+      let cursor: string | undefined
+      let hasMore = true
+
+      while (hasMore) {
+        const batch = await prisma.customer.findMany({
+          where,
+          take: BATCH_SIZE,
+          ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+          orderBy: { createdAt: 'desc' },
+          include: {
+            assignments: {
+              where: { activeTo: null },
+              include: { consultant: { select: { name: true } } },
+              take: 1,
+            },
+          },
+        })
+
+        for (const c of batch) {
+          const consultant = c.assignments[0]?.consultant?.name ?? ''
+          const row = [
+            escapeCsv(c.name),
+            escapeCsv(c.phone),
+            escapeCsv(c.email),
+            escapeCsv(c.status),
+            escapeCsv(c.callStatus),
+            c.seminarPaid ? 'Y' : 'N',
+            escapeCsv(c.seminarDate?.toISOString().split('T')[0]),
+            c.attendanceConfirmed ? 'Y' : 'N',
+            escapeCsv(c.tradingItem),
+            escapeCsv(c.futuresExperience),
+            escapeCsv(c.seed),
+            escapeCsv(c.investmentStyle),
+            escapeCsv(c.consultMemo),
+            ...(isAdmin ? [escapeCsv(c.adminMemo)] : []),
+            escapeCsv(consultant),
+            c.createdAt.toISOString().split('T')[0],
+          ]
+          controller.enqueue(encoder.encode('\n' + row.join(',')))
+        }
+
+        if (batch.length < BATCH_SIZE) {
+          hasMore = false
+        } else {
+          cursor = batch[batch.length - 1].id
+        }
+      }
+
+      controller.close()
     },
   })
 
-  const isAdmin = user.role === 'ADMIN'
-  const headers = [...CSV_HEADERS_BASE, ...(isAdmin ? CSV_HEADERS_ADMIN_ONLY : []), ...CSV_HEADERS_TAIL]
-  const BOM = '\uFEFF'
-  const rows = [headers.join(',')]
-
-  for (const c of customers) {
-    const consultant = c.assignments[0]?.consultant?.name ?? ''
-    const row = [
-      escapeCsv(c.name),
-      escapeCsv(c.phone),
-      escapeCsv(c.email),
-      escapeCsv(c.status),
-      escapeCsv(c.callStatus),
-      c.seminarPaid ? 'Y' : 'N',
-      escapeCsv(c.seminarDate?.toISOString().split('T')[0]),
-      c.attendanceConfirmed ? 'Y' : 'N',
-      escapeCsv(c.tradingItem),
-      escapeCsv(c.futuresExperience),
-      escapeCsv(c.seed),
-      escapeCsv(c.investmentStyle),
-      escapeCsv(c.consultMemo),
-      ...(isAdmin ? [escapeCsv(c.adminMemo)] : []),
-      escapeCsv(consultant),
-      c.createdAt.toISOString().split('T')[0],
-    ]
-    rows.push(row.join(','))
-  }
-
-  const csv = BOM + rows.join('\n')
-
-  return new NextResponse(csv, {
+  return new Response(stream, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="customers_${new Date().toISOString().slice(0, 10)}.csv"`,
