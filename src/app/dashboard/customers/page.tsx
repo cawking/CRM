@@ -4,7 +4,6 @@ import DynamicAddCustomerModal from '@/components/DynamicAddCustomerModal'
 import CustomerTable from '@/components/CustomerTable'
 import CustomerSearchFilter from '@/components/CustomerSearchFilter'
 import CustomerStatCards from '@/components/CustomerStatCards'
-import Pagination from '@/components/Pagination'
 import {
   getCachedSession,
   getCachedTranslations,
@@ -34,9 +33,7 @@ export default async function CustomersPage({
   const consultAvailTime = resolvedParams.consultAvailTime
   const seminarSmsSent = resolvedParams.seminarSmsSent
   const q = resolvedParams.q?.trim()
-  const limit = 50
-  const page = Math.max(1, parseInt(resolvedParams.page ?? '1', 10))
-  const skip = (page - 1) * limit
+  const limit = 10000
 
   // callStatus 필터 조건 (단일 값 또는 그룹)
   const callStatusFilter =
@@ -91,7 +88,6 @@ export default async function CustomersPage({
   // 데이터베이스 쿼리 병렬 실행
   const customersPromise = prisma.customer.findMany({
     where,
-    skip,
     take: limit,
     orderBy: { createdAt: 'desc' },
     include: {
@@ -270,11 +266,7 @@ export default async function CustomersPage({
         detailTranslations={detailTranslations}
       />
 
-      <Pagination
-        page={page}
-        totalPages={Math.ceil(total / limit)}
-        total={total}
-      />
+      {/* 페이징 제거 - 전체 결과 노출 */}
     </div>
   )
 }

@@ -75,7 +75,7 @@ export default function SettlementFilter({
   } as any
 
   return (
-    <div className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end">
+    <div className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end relative z-30">
       <div>
         <label htmlFor="sf-status" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
         <select
