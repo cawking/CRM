@@ -14,7 +14,15 @@ export async function GET(
   const logs = await prisma.consultationLog.findMany({
     where: { customerId },
     orderBy: { createdAt: 'asc' },
-    include: {
+    select: {
+      id: true,
+      customerId: true,
+      authorId: true,
+      content: true,
+      source: true,
+      logType: true,
+      supersedesLogId: true,
+      createdAt: true,
       author: { select: { id: true, name: true, role: true } },
     },
   })
