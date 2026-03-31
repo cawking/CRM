@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from 'crypto'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@prisma/client'
 import { assignCustomer } from '@/lib/assignment'
+import { webhookLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 
 const WEBHOOK_SECRET = process.env.LINKCELL_WEBHOOK_SECRET
 const TIMESTAMP_WINDOW_MS = 5 * 60 * 1000 // 5분
@@ -61,6 +62,10 @@ function verifyTimestamp(timestampHeader: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req)
+  const limit = webhookLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   if (!WEBHOOK_SECRET) {
     return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
   }

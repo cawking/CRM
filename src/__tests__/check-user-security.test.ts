@@ -19,6 +19,12 @@ vi.mock('bcryptjs', () => ({
   default: { compare: vi.fn().mockResolvedValue(false) },
 }))
 
+vi.mock('@/lib/rate-limit', () => ({
+  authLimiter: { check: () => ({ allowed: true, retryAfterMs: 0 }) },
+  getClientIp: () => 'test-ip',
+  rateLimitResponse: () => new Response(JSON.stringify({ error: 'rate limited' }), { status: 429 }),
+}))
+
 import { GET } from '@/app/api/check-user/route'
 
 function makeRequest(email: string, password?: string) {

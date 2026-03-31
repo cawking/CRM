@@ -2,12 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
 import { calcSettleAt, calcSettleMonth, calcIncentiveAmount } from '@/lib/settlement'
+import { webhookLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', {
   apiVersion: '2025-02-24.acacia' as any,
 })
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req)
+  const limit = webhookLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   const rawBody = await req.text()
   const sig = req.headers.get('stripe-signature')
 
