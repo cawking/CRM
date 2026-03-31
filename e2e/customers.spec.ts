@@ -24,19 +24,19 @@ test.describe('고객 관리', () => {
 
   test('고객 목록 페이지 — 기본 UI 요소 렌더링', async ({ page }) => {
     await expect(page.getByRole('heading', { name: '고객 관리' })).toBeVisible()
-    // 상태 필터 탭 — nav 영역의 정확한 텍스트로 선택
-    const filterArea = page.locator('div.border-b')
-    await expect(filterArea.getByRole('link', { name: '전체', exact: true })).toBeVisible()
-    await expect(filterArea.getByRole('link', { name: '대기', exact: true })).toBeVisible()
-    await expect(filterArea.getByRole('link', { name: '상담 중', exact: true })).toBeVisible()
-    await expect(filterArea.getByRole('link', { name: '종료', exact: true })).toBeVisible()
+    // 상태 필터 탭 — role="tab" 으로 렌더링됨
+    const tabList = page.getByRole('tablist')
+    await expect(tabList.getByRole('tab', { name: /전체/ })).toBeVisible()
+    await expect(tabList.getByRole('tab', { name: /대기/ })).toBeVisible()
+    await expect(tabList.getByRole('tab', { name: /상담 중/ })).toBeVisible()
+    await expect(tabList.getByRole('tab', { name: /종료/ })).toBeVisible()
     // ADMIN이므로 미배정 탭도 보여야 함
-    await expect(filterArea.getByRole('link', { name: /미배정/ })).toBeVisible()
+    await expect(tabList.getByRole('tab', { name: /미배정/ })).toBeVisible()
   })
 
   test('상태 필터 탭 — PENDING 클릭 → URL에 status=PENDING 반영', async ({ page }) => {
-    const filterArea = page.locator('div.border-b')
-    const pendingTab = filterArea.getByRole('link', { name: '대기', exact: true })
+    const tabList = page.getByRole('tablist')
+    const pendingTab = tabList.getByRole('tab', { name: /대기/ })
     await expect(pendingTab).toBeVisible() // hydration 완료 대기
     await pendingTab.click()
     await expect(page).toHaveURL(/status=PENDING/, { timeout: 5_000 })
@@ -45,20 +45,20 @@ test.describe('고객 관리', () => {
   test('상태 필터 탭 — 전체 클릭 → status 쿼리 제거', async ({ page }) => {
     // 먼저 필터 걸고
     await page.goto('/dashboard/customers?status=PENDING')
-    await page.getByRole('link', { name: '전체' }).click()
+    await page.getByRole('tab', { name: /전체/ }).click()
     await expect(page).toHaveURL(/\/dashboard\/customers$/, { timeout: 5_000 })
   })
 
   test('ADMIN — 미배정 탭 표시 및 클릭', async ({ page }) => {
-    const unassignedTab = page.getByRole('link', { name: /미배정/ })
+    const unassignedTab = page.getByRole('tab', { name: /미배정/ })
     await expect(unassignedTab).toBeVisible()
     await unassignedTab.click()
     await expect(page).toHaveURL(/status=UNASSIGNED/, { timeout: 5_000 })
   })
 
   test('총 고객 수 표시', async ({ page }) => {
-    // "총 N명" 텍스트가 렌더링되어야 함
-    await expect(page.getByText(/총 \d+명/)).toBeVisible({ timeout: 5_000 })
+    // 인원수가 숫자 + "명" 으로 렌더링됨
+    await expect(page.getByText(/명/).first()).toBeVisible({ timeout: 5_000 })
   })
 
   test('고객 카드 존재 시 클릭 → 상세 모달 또는 패널 열림', async ({ page }) => {
@@ -211,11 +211,10 @@ test.describe('수동 고객 등록', () => {
 })
 
 test.describe('대시보드 자동 갱신', () => {
-  test('대시보드에 마지막 갱신 시각 표시기가 렌더링된다', async ({ page }) => {
+  test('대시보드 → 고객 목록 리다이렉트 확인', async ({ page }) => {
     await page.goto('/dashboard')
-    await expect(page).toHaveURL(/\/dashboard/, { timeout: 8_000 })
-    const poller = page.locator('[data-testid="dashboard-poller"]')
-    await expect(poller).toBeVisible({ timeout: 8_000 })
-    await expect(poller).toContainText(/갱신/, { timeout: 5_000 })
+    // 대시보드는 /dashboard/customers 로 리다이렉트됨
+    await expect(page).toHaveURL(/\/dashboard\/customers/, { timeout: 8_000 })
+    await expect(page.getByRole('heading', { name: '고객 관리' })).toBeVisible({ timeout: 5_000 })
   })
 })

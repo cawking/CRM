@@ -89,21 +89,21 @@ test.describe('상담 히스토리 Append-only', () => {
     await page.getByPlaceholder(/상담 내용을 입력/).fill(memo1)
     await expect(page.getByRole('button', { name: '메모 추가' })).toBeEnabled()
     await page.getByRole('button', { name: '메모 추가' }).click()
-    await expect(page.getByText(memo1)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(memo1).first()).toBeVisible({ timeout: 10_000 })
 
     // 페이지를 새로 로드하여 완전히 안정된 상태에서 두 번째 메모 추가
     await page.reload()
     await page.waitForLoadState('networkidle')
     // 첫 번째 메모가 타임라인에 있음을 확인
-    await expect(page.getByText(memo1)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(memo1).first()).toBeVisible({ timeout: 15_000 })
 
     await page.getByPlaceholder(/상담 내용을 입력/).fill(memo2)
     await expect(page.getByRole('button', { name: '메모 추가' })).toBeEnabled({ timeout: 5_000 })
     await page.getByRole('button', { name: '메모 추가' }).click()
-    await expect(page.getByText(memo2)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(memo2).first()).toBeVisible({ timeout: 10_000 })
 
     // 첫 번째 메모도 그대로 남아있어야 한다 (append-only)
-    await expect(page.getByText(memo1)).toBeVisible()
+    await expect(page.getByText(memo1).first()).toBeVisible()
   })
 
   test('수정/삭제 버튼이 없다 (append-only UI)', async ({ page }) => {

@@ -48,7 +48,7 @@ test.describe('조교 관리 API', () => {
   test('POST /api/consultants → 201 + 조교 객체', async ({ request }) => {
     const email = uniqueEmail('create')
     const res = await request.post('/api/consultants', {
-      data: { name: 'API생성조교', email, password: 'Test1234!' },
+      data: { name: 'API생성조교', email, password: 'Test1234!', phone: '010-1234-5678' },
     })
     expect(res.status()).toBe(201)
 
@@ -66,7 +66,7 @@ test.describe('조교 관리 API', () => {
   // ── 3. name 없음 → 400 ───────────────────────────────────────────────────
   test('POST — name 없음 → 400', async ({ request }) => {
     const res = await request.post('/api/consultants', {
-      data: { email: uniqueEmail(), password: 'Test1234!' },
+      data: { email: uniqueEmail(), password: 'Test1234!', phone: '010-1234-5678' },
     })
     expect(res.status()).toBe(400)
     const body = await res.json()
@@ -76,7 +76,7 @@ test.describe('조교 관리 API', () => {
   // ── 4. 짧은 비밀번호 → 400 ──────────────────────────────────────────────
   test('POST — 비밀번호 7자 → 400', async ({ request }) => {
     const res = await request.post('/api/consultants', {
-      data: { name: '테스트', email: uniqueEmail(), password: 'short1' },
+      data: { name: '테스트', email: uniqueEmail(), password: 'short1', phone: '010-1234-5678' },
     })
     expect(res.status()).toBe(400)
     const body = await res.json()
@@ -89,13 +89,13 @@ test.describe('조교 관리 API', () => {
 
     // 첫 번째 생성
     const first = await request.post('/api/consultants', {
-      data: { name: '첫조교', email, password: 'Test1234!' },
+      data: { name: '첫조교', email, password: 'Test1234!', phone: '010-1234-5678' },
     })
     expect(first.status()).toBe(201)
 
     // 중복 시도
     const second = await request.post('/api/consultants', {
-      data: { name: '중복조교', email, password: 'Test1234!' },
+      data: { name: '중복조교', email, password: 'Test1234!', phone: '010-9876-5432' },
     })
     expect(second.status()).toBe(409)
     const body = await second.json()
@@ -107,7 +107,7 @@ test.describe('조교 관리 API', () => {
     // 조교 생성
     const email = uniqueEmail('patch')
     const created = await request.post('/api/consultants', {
-      data: { name: '수정전이름', email, password: 'Test1234!' },
+      data: { name: '수정전이름', email, password: 'Test1234!', phone: '010-1234-5678' },
     })
     const { id } = await created.json()
 
@@ -125,7 +125,7 @@ test.describe('조교 관리 API', () => {
   test('PATCH isActive=false → 200 + isActive false 반환', async ({ request }) => {
     const email = uniqueEmail('deactivate')
     const created = await request.post('/api/consultants', {
-      data: { name: '비활성테스트', email, password: 'Test1234!' },
+      data: { name: '비활성테스트', email, password: 'Test1234!', phone: '010-1234-5678' },
     })
     const { id } = await created.json()
 
@@ -162,7 +162,7 @@ test.describe('조교 관리 API', () => {
   test('PATCH — 업데이트할 필드 없음 → 400', async ({ request }) => {
     const email = uniqueEmail('empty-patch')
     const created = await request.post('/api/consultants', {
-      data: { name: '빈패치테스트', email, password: 'Test1234!' },
+      data: { name: '빈패치테스트', email, password: 'Test1234!', phone: '010-1234-5678' },
     })
     const { id } = await created.json()
 

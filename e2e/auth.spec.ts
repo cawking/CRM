@@ -25,9 +25,10 @@ test.describe('인증 플로우', () => {
   test('로그인 성공 → 대시보드로 이동', async ({ page }) => {
     await loginAs(page, ADMIN_CREDENTIALS)
 
-    await expect(page).toHaveURL(/\/dashboard/)
-    // 대시보드 헤딩 존재 확인
-    await expect(page.getByRole('heading', { name: /대시보드|CRM/i }).first()).toBeVisible({
+    // 대시보드 → /dashboard/customers 리다이렉트
+    await expect(page).toHaveURL(/\/dashboard\/customers/, { timeout: 10_000 })
+    // 고객 관리 헤딩 존재 확인
+    await expect(page.getByRole('heading', { name: /고객 관리/i }).first()).toBeVisible({
       timeout: 8_000,
     })
   })

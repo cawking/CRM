@@ -26,10 +26,10 @@ function uniqueEmail(prefix = 'e2e-consultant') {
 // 조교 생성 헬퍼 (API 직접 호출 — UI 테스트 전 사전 데이터 준비용)
 async function createConsultantViaAPI(
   page: Page,
-  { name, email, password = 'Test1234!' }: { name: string; email: string; password?: string }
+  { name, email, password = 'Test1234!', phone = '010-1111-2222' }: { name: string; email: string; password?: string; phone?: string }
 ) {
   const res = await page.request.post('/api/consultants', {
-    data: { name, email, password },
+    data: { name, email, password, phone },
   })
   return res
 }
@@ -47,10 +47,10 @@ test.describe('조교 관리 UI', () => {
     await expect(page.getByRole('button', { name: '조교 추가' })).toBeVisible()
   })
 
-  // ── 2. 사이드바 링크 ─────────────────────────────────────────────────────
-  test('사이드바에 조교 관리 링크 표시 (ADMIN)', async ({ page }) => {
-    const sidebar = page.locator('aside')
-    await expect(sidebar.getByRole('link', { name: '조교 관리' })).toBeVisible()
+  // ── 2. 상단 네비게이션 링크 ──────────────────────────────────────────────
+  test('상단 네비게이션에 조교 관리 링크 표시 (ADMIN)', async ({ page }) => {
+    const nav = page.locator('header nav')
+    await expect(nav.getByRole('link', { name: '조교 관리' })).toBeVisible()
   })
 
   // ── 3. 생성 폼 열기 ──────────────────────────────────────────────────────
@@ -58,9 +58,9 @@ test.describe('조교 관리 UI', () => {
     await page.getByRole('button', { name: '조교 추가' }).click()
 
     await expect(page.getByText('새 조교 추가')).toBeVisible()
-    await expect(page.getByRole('textbox', { name: '이름', exact: true })).toBeVisible()
-    await expect(page.getByRole('textbox', { name: '이메일', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: '생성' })).toBeVisible()
+    await expect(page.locator('#create-consultant-name')).toBeVisible()
+    await expect(page.locator('#create-consultant-email')).toBeVisible()
+    await expect(page.getByRole('button', { name: '생성', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '취소' })).toBeVisible()
   })
 
@@ -74,10 +74,11 @@ test.describe('조교 관리 UI', () => {
     const beforeCount = parseInt(summaryText?.match(/전체 (\d+)명/)?.[1] ?? '0')
 
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '이름', exact: true }).fill(name)
-    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
-    await page.getByLabel('초기 비밀번호').fill('Test1234!')
-    await page.getByRole('button', { name: '생성' }).click()
+    await page.locator('#create-consultant-name').fill(name)
+    await page.locator('#create-consultant-email').fill(email)
+    await page.locator('#create-consultant-phone').fill('010-1234-5678')
+    // 초기 비밀번호는 readOnly (기본값 whry1234!), 변경 불필요
+    await page.getByRole('button', { name: '생성', exact: true }).click()
 
     // 목록에 새 조교 이름 표시
     await expect(page.getByText(name)).toBeVisible({ timeout: 10_000 })
@@ -99,10 +100,11 @@ test.describe('조교 관리 UI', () => {
     // 페이지 새로고침 후 중복 시도
     await page.reload()
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '이름', exact: true }).fill('중복조교')
-    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
-    await page.getByLabel('초기 비밀번호').fill('Test1234!')
-    await page.getByRole('button', { name: '생성' }).click()
+    await page.locator('#create-consultant-name').fill('중복조교')
+    await page.locator('#create-consultant-email').fill(email)
+    await page.locator('#create-consultant-phone').fill('010-9876-5432')
+    // 초기 비밀번호는 readOnly (기본값 whry1234!)
+    await page.getByRole('button', { name: '생성', exact: true }).click()
 
     // 에러 메시지
     await expect(
@@ -205,16 +207,17 @@ test.describe('조교 관리 UI', () => {
     const email = uniqueEmail('badge')
 
     await page.getByRole('button', { name: '조교 추가' }).click()
-    await page.getByRole('textbox', { name: '이름', exact: true }).fill(name)
-    await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email)
-    await page.getByLabel('초기 비밀번호').fill('Test1234!')
-    await page.getByRole('button', { name: '생성' }).click()
+    await page.locator('#create-consultant-name').fill(name)
+    await page.locator('#create-consultant-email').fill(email)
+    await page.locator('#create-consultant-phone').fill('010-5555-6666')
+    // 초기 비밀번호는 readOnly (기본값 whry1234!)
+    await page.getByRole('button', { name: '생성', exact: true }).click()
 
     await expect(page.getByText(name)).toBeVisible({ timeout: 10_000 })
 
-    // 해당 카드에 "초기 PW" 뱃지
+    // 해당 카드에 "초기PW" 뱃지
     const card = page.locator('div').filter({ hasText: name }).last()
-    await expect(card.getByText('초기 PW')).toBeVisible()
+    await expect(card.getByText('초기PW')).toBeVisible()
   })
 })
 
