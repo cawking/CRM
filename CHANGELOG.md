@@ -4,6 +4,35 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [2.7.0] - 2026-03-31
+
+### 🔒 보안 강화
+- **check-user API 보안**: 패스워드 해시 정보 노출 제거, 응답을 `{ found: boolean }`으로 최소화
+- **Rate Limiter 구현**: 인메모리 슬라이딩 윈도우 방식 (auth 5/분, webhook 30/분, API 60/분)
+- **API 인증 가드 통일**: settlements 4개 + consultants/[id]/customers 라우트의 getServerSession → requireAdmin()/requireAuth()
+- **CSP unsafe-eval 제거**: script-src에서 eval 허용 제거
+- **환경변수 시작 시 검증**: validateEnv() 함수로 필수 변수(DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL) 검증
+- **API 에러 응답 표준화**: apiError() 헬퍼로 내부 에러 상세를 클라이언트에 미노출
+
+### ⚡ 성능 최적화
+- **Customer 테이블 인덱스 7개 추가**: status, callStatus, seminarPaid, membershipStatus, deletedAt, createdAt(DESC), 복합(status+createdAt)
+- **Rate Limiter 메모리 정리**: 5분마다 stale entry 자동 삭제 (cleanup/destroy 메서드)
+- **Settlement 쿼리 최적화**: include → select로 필요 필드만 조회
+- **Consultation logs 최적화**: select로 불필요한 필드 조회 방지
+- **CSV 내보내기 스트리밍**: 10000개 메모리 로드 → 500건씩 cursor 기반 ReadableStream
+
+### 🏗️ 리팩토링
+- **ConsultantList 분할** (1,148줄 → 4개): ConsultantCard, ConsultantPasswordReset, ConsultantCustomerList + React.memo
+- **CustomerDetailTabs 분할** (1,026줄 → 5개): 탭별 독립 컴포넌트 + next/dynamic lazy load
+
+### 🐛 버그 수정
+- **정산 조교 드롭다운**: z-index 수정으로 아래 테이블에 가려지는 문제 해결
+
+### 🧪 테스트 확장
+- Vitest 단위 테스트 246개 → **278개** (+32개)
+  - `check-user-security.test.ts` (7개), `rate-limit.test.ts` (5개), `rate-limit-cleanup.test.ts` (3개)
+  - `env-check.test.ts` (5개), `api-error.test.ts` (4개), `security-headers.test.ts` (4개), `pagination.test.ts` (4개)
+
 ## [2.6.0] - 2026-03-30
 
 ### 🧪 종합 테스트 체계 구축

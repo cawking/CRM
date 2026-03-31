@@ -1,7 +1,7 @@
 # 🤖 CRM System - Claude Code Instructions
 
-> **버전**: v2.6.0 (종합 테스트 체계 + 정산 UI 개선)
-> **최종 수정일**: 2026-03-30
+> **버전**: v2.7.0 (보안 강화 + 성능 최적화 + 컴포넌트 분할)
+> **최종 수정일**: 2026-03-31
 > **🚨 중요**: 시스템 프롬프트 및 모든 답변, 주석 생성을 포함하여 사용자와의 모든 상호작용은 반드시 "한국어(Korean)"로만 진행하세요.
 
 ## 🎯 프로젝트 개요
@@ -66,26 +66,38 @@ crm-system/
 │   │   └── payment/success/page.tsx
 │   ├── components/
 │   │   ├── CustomerDetailModal.tsx    # 고객 상세 슬라이드 패널
-│   │   ├── CustomerDetailTabs.tsx     # 4개 탭 (📞 고객상담/✅ 준비사항/💬 특이사항/⚙️ 비고)
+│   │   ├── CustomerDetailTabs.tsx     # 4개 탭 오케스트레이터 (탭별 dynamic import)
+│   │   ├── tabs/                      # 탭 컴포넌트 (v2.7.0 분할)
+│   │   │   ├── ConsultationTab.tsx    # 📞 고객상담 탭
+│   │   │   ├── PreparationTab.tsx     # ✅ 준비사항 탭
+│   │   │   ├── NotesTab.tsx           # 💬 특이사항 탭
+│   │   │   └── SettingsTab.tsx        # ⚙️ 비고 탭
 │   │   ├── CustomerTable.tsx          # 고객 목록 테이블 (ID/버전/멤버십 컬럼 추가)
 │   │   ├── CustomerSearchFilter.tsx   # 검색·필터 바 (시간대 필터 개선)
-│   │   ├── ConsultantList.tsx         # 조교 카드 목록 (비밀번호·이메일 관리)
-│   │   ├── ConsultantPagination.tsx
+│   │   ├── ConsultantList.tsx         # 조교 목록 레이아웃 + 생성 폼
+│   │   ├── ConsultantCard.tsx         # 개별 조교 카드 (v2.7.0 분할)
+│   │   ├── ConsultantPasswordReset.tsx # 비밀번호 변경 (v2.7.0 분할)
+│   │   ├── ConsultantCustomerList.tsx # 담당 고객 목록 (v2.7.0 분할)
+│   │   ├── Pagination.tsx             # 공통 페이지네이션 컴포넌트
 │   │   ├── AddCustomerModal.tsx       # 고객 수동 등록 모달
 │   │   ├── ConsultationForm.tsx       # 상담이력 입력 폼
 │   │   ├── CheckboxGroup.tsx          # 다중선택 체크박스
 │   │   ├── AuditLogList.tsx           # 감사로그 테이블 (변경내용 인라인)
-│   │   ├── SettlementFilter.tsx       # 정산 필터 (조교·월·상태)
+│   │   ├── SettlementFilter.tsx       # 정산 필터 (조교·월·상태, z-index 수정)
 │   │   ├── SettlementActions.tsx      # 정산 상태 변경 버튼
 │   │   ├── BulkConfirmButton.tsx      # 정산 일괄확정
 │   │   └── ...
 │   ├── lib/
 │   │   ├── prisma.ts                  # Prisma 클라이언트 싱글톤
 │   │   ├── auth.ts                    # NextAuth authOptions
+│   │   ├── auth-guard.ts              # requireAuth/requireAdmin/requireConsultantOwnership
 │   │   ├── audit.ts                   # logAudit() 헬퍼
+│   │   ├── rate-limit.ts              # 인메모리 Rate Limiter (v2.7.0)
+│   │   ├── env-check.ts              # 환경변수 검증 (v2.7.0)
+│   │   ├── api-error.ts              # 표준 에러 응답 헬퍼 (v2.7.0)
 │   │   └── settlement.ts              # calcSettleAt, calcIncentiveAmount
 │   ├── i18n/                          # next-intl 설정
-│   └── __tests__/                     # Vitest 단위 테스트 (246개)
+│   └── __tests__/                     # Vitest 단위 테스트 (278개)
 │       ├── consultants.test.ts        # 조교 CRUD (32개)
 │       ├── customer-create.test.ts    # 고객 생성 (16개)
 │       ├── input-validation.test.ts   # 고객 PATCH 검증 (56개)
@@ -97,7 +109,14 @@ crm-system/
 │       ├── auth-guard.test.ts         # 인증 가드 (11개)
 │       ├── idor-prevention.test.ts    # IDOR 방지 (14개)
 │       ├── audit-log.test.ts          # 감사 로그 (5개)
-│       └── settlement.test.ts         # 정산 유틸 (10개)
+│       ├── settlement.test.ts         # 정산 유틸 (10개)
+│       ├── check-user-security.test.ts # check-user 보안 (7개, v2.7.0)
+│       ├── rate-limit.test.ts         # Rate Limiter (5개, v2.7.0)
+│       ├── rate-limit-cleanup.test.ts # Rate Limiter 메모리 정리 (3개, v2.7.0)
+│       ├── env-check.test.ts          # 환경변수 검증 (5개, v2.7.0)
+│       ├── api-error.test.ts          # 에러 응답 표준화 (4개, v2.7.0)
+│       ├── security-headers.test.ts   # 보안 헤더 (4개, v2.7.0)
+│       └── pagination.test.ts         # 페이지네이션 (4개, v2.7.0)
 ├── e2e/                               # Playwright E2E 테스트 (100+개)
 │   ├── customer-modal-tabs.spec.ts    # 모달 4탭 저장→감사로그 관통 (22개)
 │   ├── consultant-inline-edit.spec.ts # 조교 편집→감사로그 관통 (12개)
@@ -168,13 +187,38 @@ crm-system/
 - **정산 테스트 데이터**: Payment + Settlement 5건 (조교 5명, PENDING/CONFIRMED/PAID)
 - **정산 빈 상태 UI 개선**: 정산 없을 때 조교 현황 테이블(이름+정산 내역 없음) 표시
 
-### 성능 최적화
+### v2.7.0 변경사항 (2026-03-31)
+
+#### 보안 강화
+- **check-user API 패스워드 해시 노출 제거**: 응답을 `{ found: boolean }`으로 최소화
+- **인메모리 Rate Limiter**: 슬라이딩 윈도우 방식, auth 5/분, webhook 30/분, API 60/분
+- **API 인증 가드 통일**: settlements/consultants의 getServerSession 직접 호출 → requireAdmin()/requireAuth() 교체
+- **CSP unsafe-eval 제거**: XSS 공격 벡터 차단
+- **환경변수 시작 시 검증**: DATABASE_URL, NEXTAUTH_SECRET(16자+), NEXTAUTH_URL 필수 검증
+- **API 에러 응답 표준화**: 내부 에러 상세를 클라이언트에 노출하지 않고 서버 로그에만 기록
+- **Vitest 보안 테스트 +32개**: check-user, rate-limit, env-check, api-error, security-headers
+
+#### 성능 최적화
+- **Customer 테이블 인덱스 7개 추가**: status, callStatus, seminarPaid, membershipStatus, deletedAt, createdAt, 복합 인덱스
+- **Rate Limiter 메모리 정리**: 5분마다 stale entry 자동 삭제
+- **Settlement 쿼리 select 최적화**: include → select로 필요 필드만 조회
+- **Consultation logs select 최적화**: 불필요한 필드 조회 방지
+- **CSV 내보내기 스트리밍**: 10000개 메모리 로드 → 500건씩 cursor 기반 배치 스트리밍
+
+#### 컴포넌트 분할
+- **ConsultantList 분할** (1148줄 → 4개): ConsultantCard, ConsultantPasswordReset, ConsultantCustomerList + React.memo
+- **CustomerDetailTabs 분할** (1026줄 → 5개): 탭별 독립 컴포넌트 + next/dynamic lazy load
+
+#### UI 수정
+- **정산 조교 드롭다운 z-index 수정**: 조교 선택 시 드롭다운이 아래 테이블에 가려지지 않도록 수정
+
+### 성능 최적화 (기존)
 - **Promise.all()**: 병렬 데이터 페칭
 - **React.cache()**: 중복 쿼리 방지
 - **동적 임포트**: next/dynamic 코드 스플리팅
 - **Prisma select**: include 대신 필요 필드만 선택
 
-### 보안 강화
+### 보안 강화 (기존)
 - **관리자 계정**: admin@google.com
 - **HMAC 검증**: Linkcell 웹훅 서명
 - **Append-only 로그**: DB 트리거 수정 차단
@@ -332,6 +376,6 @@ docker compose -f docker-compose.prod.ssl.yml up -d
 
 ---
 
-> **마지막 업데이트**: 2026-03-30
-> **버전**: v2.6.0 (종합 테스트 체계 + 정산 UI 개선)
+> **마지막 업데이트**: 2026-03-31
+> **버전**: v2.7.0 (보안 강화 + 성능 최적화 + 컴포넌트 분할)
 > **담당**: Claude AI Assistant
