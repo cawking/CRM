@@ -248,7 +248,7 @@ export default function CustomerTable({
                     col.key === 'membershipStatus' ? 'text-center w-12 px-0.5' :
                     col.key === 'callStatus' ? 'text-center w-24 px-0.5' :
                     col.key === 'seminarDate' ? 'text-center w-24 px-0.5' :
-                    col.key === 'attendanceConfirmed' ? 'text-center w-24 px-0.5' :
+                    col.key === 'attendanceConfirmed' ? 'text-center w-20 px-0.5' :
                     col.key === 'adminMemo' ? 'text-center w-44 px-1' :
                     col.key === 'phone'    ? 'text-center w-28 px-0.5' :
                     'text-center px-0.5'
@@ -385,14 +385,11 @@ export default function CustomerTable({
                     <button
                       onClick={(e) => toggleAttendance(e, c.id)}
                       aria-label={t.toggleAttendance ?? '참석 재확인 토글'}
-                      className="rounded-full font-medium transition hover:opacity-80 cursor-pointer whitespace-nowrap"
+                      className="px-1.5 py-0.5 rounded-full font-medium transition hover:opacity-80 cursor-pointer whitespace-nowrap"
                       style={{
                         background: confirmedMap[c.id] ? 'rgba(56,189,248,0.2)' : 'var(--aurora-surface-4)',
                         color: confirmedMap[c.id] ? 'var(--aurora-sky)' : 'var(--aurora-text-muted)',
                         border: confirmedMap[c.id] ? '1px solid rgba(56,189,248,0.3)' : '1px solid var(--aurora-border)',
-                        padding: '2px 10px',
-                        minWidth: '72px',
-                        display: 'inline-block',
                       }}
                       title={t.toggleAttendance ?? '클릭하면 참석 재확인 상태를 변경합니다'}
                     >
