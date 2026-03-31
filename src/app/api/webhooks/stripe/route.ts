@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
 import { calcSettleAt, calcSettleMonth, calcIncentiveAmount } from '@/lib/settlement'
 import { webhookLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
+import { apiError } from '@/lib/api-error'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', {
   apiVersion: '2025-02-24.acacia' as any,
@@ -161,8 +162,7 @@ export async function POST(req: NextRequest) {
       }
     }
   } catch (err) {
-    console.error('Webhook processing error:', err)
-    return NextResponse.json({ error: 'Processing failed' }, { status: 500 })
+    return apiError(500, '처리 중 오류가 발생했습니다.', `Webhook processing error: ${err}`)
   }
 
   return NextResponse.json({ received: true })

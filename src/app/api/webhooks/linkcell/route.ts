@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@prisma/client'
 import { assignCustomer } from '@/lib/assignment'
 import { webhookLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
+import { apiError } from '@/lib/api-error'
 
 const WEBHOOK_SECRET = process.env.LINKCELL_WEBHOOK_SECRET
 const TIMESTAMP_WINDOW_MS = 5 * 60 * 1000 // 5분
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
   if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
 
   if (!WEBHOOK_SECRET) {
-    return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
+    return apiError(500, '처리 중 오류가 발생했습니다.', 'Webhook secret not configured', 'SERVER_ERROR')
   }
 
   // raw body 읽기 (HMAC 검증에 필요)
@@ -160,8 +161,7 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (err) {
-    console.error('[Webhook] Customer upsert error:', err)
-    return NextResponse.json({ error: 'DB error during customer upsert' }, { status: 500 })
+    return apiError(500, '처리 중 오류가 발생했습니다.', `DB error during customer upsert: ${err}`)
   }
 
   // WebhookEvent 기록 (처리 완료 표시)
