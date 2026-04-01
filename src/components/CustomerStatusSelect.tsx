@@ -33,18 +33,22 @@ export default function CustomerStatusSelect({
     setStatus(newStatus)
     setLoading(true)
 
-    const res = await fetch(`/api/customers/${customerId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: newStatus }),
-    })
+    try {
+      const res = await fetch(`/api/customers/${customerId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      })
 
-    setLoading(false)
-
-    if (!res.ok) {
+      if (!res.ok) {
+        setStatus(prev)
+      } else {
+        router.refresh()
+      }
+    } catch {
       setStatus(prev)
-    } else {
-      router.refresh()
+    } finally {
+      setLoading(false)
     }
   }
 

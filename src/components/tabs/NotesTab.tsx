@@ -1,5 +1,19 @@
 'use client'
 
+import React from 'react'
+
+const hoverProps = {
+  style: { padding: '6px 8px', borderRadius: '8px', transition: 'background-color 0.15s, box-shadow 0.15s', cursor: 'pointer' } as React.CSSProperties,
+  onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = 'rgba(129,140,248,0.12)'
+    e.currentTarget.style.boxShadow = 'inset 0 0 0 1px rgba(129,140,248,0.25)'
+  },
+  onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = ''
+    e.currentTarget.style.boxShadow = ''
+  },
+}
+
 type NotesTabProps = {
   form: Record<string, any>
   set: (field: string, value: any) => void
@@ -22,7 +36,7 @@ export default function NotesTab({
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4">
-        <div>
+        <div {...hoverProps}>
           <label className={labelCls} style={{ color: isAdmin ? 'var(--aurora-primary)' : 'var(--aurora-text-muted)', fontWeight: 'bold' }}>
             📢 {t.fieldAdminMemo ?? '관리자 메모 (관리자 전용)'} {!isAdmin && <span className="text-[15px] font-normal" style={{ color: 'var(--aurora-rose)' }}>{t.adminOnlyField ?? '(읽기 전용 - 관리자만 수정 가능)'}</span>}
           </label>
@@ -45,7 +59,7 @@ export default function NotesTab({
             title={!isAdmin ? '이 필드는 관리자만 수정할 수 있습니다' : ''}
           />
         </div>
-        <div>
+        <div {...hoverProps}>
           <label className={labelCls} style={{ color: 'var(--aurora-emerald)', fontWeight: 'bold' }}>
             🙋‍♂️ {t.fieldSuggestion ?? '조교단 건의'}
           </label>

@@ -57,8 +57,11 @@ export async function PATCH(
       updateData.phone = cleanPhone
     }
 
-    // 은행 정보 변경
-    if (typeof bankName === 'string') updateData.bankName = bankName.trim() || null
+    // 은행 정보 변경 (은행명에 숫자 불허)
+    if (typeof bankName === 'string') {
+      const cleanBankName = bankName.trim().replace(/[0-9]/g, '')
+      updateData.bankName = cleanBankName || null
+    }
     if (typeof bankAccount === 'string') updateData.bankAccount = bankAccount.trim() || null
   }
 

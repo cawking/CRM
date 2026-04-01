@@ -5,6 +5,16 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import ConsultantPasswordReset from '@/components/ConsultantPasswordReset'
 import ConsultantCustomerList from '@/components/ConsultantCustomerList'
+import ConsultantContactEdit from '@/components/ConsultantContactEdit'
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 11)
+  if (digits.length > 7) return `${digits.slice(0, 3)}-${digits.slice(3, digits.length - 4)}-${digits.slice(digits.length - 4)}`
+  if (digits.length > 3) return `${digits.slice(0, 3)}-${digits.slice(3)}`
+  return digits
+}
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -222,7 +232,7 @@ function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { 
     isAssignable: consultant.isAssignable,
     name: consultant.name,
     email: consultant.email,
-    phone: consultant.phone || '',
+    phone: formatPhone(consultant.phone || ''),
     bankName: consultant.bankName || '',
     bankAccount: consultant.bankAccount || '',
     mustChangePw: consultant.mustChangePassword,
@@ -234,7 +244,7 @@ function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { 
     isEditingBank: false,
     nameInput: consultant.name,
     emailInput: consultant.email,
-    phoneInput: consultant.phone || '',
+    phoneInput: formatPhone(consultant.phone || ''),
     bankNameInput: consultant.bankName || '',
     bankAccountInput: consultant.bankAccount || '',
 
@@ -360,7 +370,7 @@ function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { 
 
     const ok = await patch({ phone: trimmedPhone || null })
     if (ok) {
-      dispatch({ type: 'SET_PHONE', value: trimmedPhone })
+      dispatch({ type: 'SET_PHONE', value: formatPhone(trimmedPhone) })
       dispatch({ type: 'CANCEL_EDIT_PHONE' })
       dispatch({ type: 'SET_SUCCESS_MSG', value: '휴대전화가 변경되었습니다.' })
     }
@@ -471,7 +481,7 @@ function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { 
             <div className="flex items-center gap-1.5"
               onBlur={(e) => {
                 // 클릭한 대상이 자식 요소가 아닌 경우에만 취소
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget as Node)) {
                   if (state.isEditingName) cancelNameEdit()
                   if (state.isEditingEmail) cancelEmailEdit()
                 }
@@ -604,133 +614,23 @@ function ConsultantCard({ consultant, detailTranslations, onSelectCustomer }: { 
         </button>
       </div>
 
-      {/* 휴대전화 및 은행 정보 */}
-      <div className="mt-3 pt-3 space-y-2" style={{ borderTop: '1px solid var(--aurora-border)' }}>
-        {/* 휴대전화 */}
-        <div className="flex items-center gap-2">
-          <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>휴대전화:</span>
-          {state.isEditingPhone ? (
-            <div className="flex items-center gap-1.5 flex-1"
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                  dispatch({ type: 'CANCEL_EDIT_PHONE' })
-                }
-              }}
-            >
-              <input
-                type="tel"
-                name="consultant-phone"
-                autoComplete="tel"
-                value={state.phoneInput}
-                onChange={(e) => dispatch({ type: 'SET_PHONE_INPUT', value: e.target.value })}
-                onKeyDown={handlePhoneKeyDown}
-                autoFocus
-                placeholder="010-0000-0000"
-                className="text-[15px] rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
-                style={inputStyle}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (state.phoneInput.trim() === state.phone) {
-                    dispatch({ type: 'CANCEL_EDIT_PHONE' })
-                  } else {
-                    savePhone()
-                  }
-                }}
-                disabled={state.saving}
-                className="text-[15px] px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
-                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-              >
-                {state.phoneInput.trim() === state.phone ? '취소' : '변경'}
-              </button>
-            </div>
-          ) : (
-            <p
-              role="button"
-              tabIndex={0}
-              className="text-[15px] font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
-              style={{ color: state.phone ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
-              title="휴대전화 편집"
-              onClick={() => dispatch({ type: 'START_EDIT_PHONE' })}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_PHONE' })
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = state.phone ? 'var(--aurora-text)' : 'var(--aurora-text-muted)' }}
-            >
-              {state.phone || '미입력'}
-            </p>
-          )}
-        </div>
-
-        {/* 은행 정보 */}
-        <div className="flex items-center gap-2">
-          <span className="text-[15px] font-medium" style={{ color: 'var(--aurora-text-muted)', minWidth: '70px' }}>은행정보:</span>
-          {state.isEditingBank ? (
-            <div className="flex items-center gap-1.5 flex-1"
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                  dispatch({ type: 'CANCEL_EDIT_BANK' })
-                }
-              }}
-            >
-              <input
-                type="text"
-                name="consultant-bank-name"
-                value={state.bankNameInput}
-                onChange={(e) => dispatch({ type: 'SET_BANK_NAME_INPUT', value: e.target.value })}
-                onKeyDown={handleBankKeyDown}
-                autoFocus
-                placeholder="은행명"
-                className="text-[15px] rounded-lg px-2 py-1 w-24 focus:outline-none focus-visible:ring-2"
-                style={inputStyle}
-              />
-              <input
-                type="text"
-                name="consultant-bank-account"
-                value={state.bankAccountInput}
-                onChange={(e) => dispatch({ type: 'SET_BANK_ACCOUNT_INPUT', value: e.target.value })}
-                onKeyDown={handleBankKeyDown}
-                placeholder="계좌번호"
-                className="text-[15px] rounded-lg px-2 py-1 flex-1 focus:outline-none focus-visible:ring-2"
-                style={inputStyle}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (state.bankNameInput.trim() === state.bankName && state.bankAccountInput.trim() === state.bankAccount) {
-                    dispatch({ type: 'CANCEL_EDIT_BANK' })
-                  } else {
-                    saveBank()
-                  }
-                }}
-                disabled={state.saving}
-                className="text-[15px] px-2 py-1 rounded-lg font-medium disabled:opacity-50 transition-colors"
-                style={{ background: 'var(--aurora-primary)', color: '#fff' }}
-              >
-                {(state.bankNameInput.trim() === state.bankName && state.bankAccountInput.trim() === state.bankAccount) ? '취소' : '변경'}
-              </button>
-            </div>
-          ) : (
-            <p
-              role="button"
-              tabIndex={0}
-              className="text-[15px] font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 rounded hover:brightness-110"
-              style={{ color: (state.bankName && state.bankAccount) ? 'var(--aurora-text)' : 'var(--aurora-text-muted)', '--tw-ring-color': 'var(--aurora-primary)' } as any}
-              title="은행정보 편집"
-              onClick={() => dispatch({ type: 'START_EDIT_BANK' })}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') dispatch({ type: 'START_EDIT_BANK' })
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--aurora-primary-light)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = (state.bankName && state.bankAccount) ? 'var(--aurora-text)' : 'var(--aurora-text-muted)' }}
-            >
-              {(state.bankName && state.bankAccount) ? `${state.bankName} ${state.bankAccount}` : '미입력'}
-            </p>
-          )}
-        </div>
-      </div>
+      <ConsultantContactEdit
+        phone={state.phone}
+        bankName={state.bankName}
+        bankAccount={state.bankAccount}
+        isEditingPhone={state.isEditingPhone}
+        isEditingBank={state.isEditingBank}
+        phoneInput={state.phoneInput}
+        bankNameInput={state.bankNameInput}
+        bankAccountInput={state.bankAccountInput}
+        saving={state.saving}
+        inputStyle={inputStyle}
+        onDispatch={dispatch}
+        onSavePhone={savePhone}
+        onSaveBank={saveBank}
+        onPhoneKeyDown={handlePhoneKeyDown}
+        onBankKeyDown={handleBankKeyDown}
+      />
 
       <div className="mt-4 pt-4 flex items-center gap-6" style={{ borderTop: '1px solid var(--aurora-border)' }}>
         <div className="flex items-center gap-2 select-none">

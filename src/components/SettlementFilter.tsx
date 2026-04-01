@@ -75,7 +75,7 @@ export default function SettlementFilter({
   } as any
 
   return (
-    <div className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end relative z-30">
+    <form className="glass-card p-4 mb-4 flex flex-wrap gap-3 items-end relative z-30" onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
       <div>
         <label htmlFor="sf-status" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterStatus')}</label>
         <select
@@ -157,13 +157,12 @@ export default function SettlementFilter({
         )}
       </div>
       <button
-        type="button"
-        onClick={handleSubmit}
+        type="submit"
         className="text-[15px] px-4 py-1.5 rounded-lg font-medium transition"
         style={{ background: 'linear-gradient(135deg, var(--aurora-primary-dark), var(--aurora-primary))', color: '#fff' }}
       >
         {t('filterSearch')}
       </button>
-    </div>
+    </form>
   )
 }

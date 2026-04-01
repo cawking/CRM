@@ -6,11 +6,11 @@
 > - *운영 환경의 경우 `.env.prod` 파일의 `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 참조*
 > - *최초 로그인 시 보안을 위해 비밀번호 변경 페이지로 강제 리다이렉트됩니다.*
 
-> **마지막 정리일**: 2026-03-31 (보안 강화 + 성능 최적화 + 컴포넌트 분할)
+> **마지막 정리일**: 2026-04-01 (보안 강화 + 성능 최적화 + CRUD 관통 테스트 + 테스트 데이터 정리)
 > **프로젝트 경로**: `/Users/MACPRO/chatbot/crm-system`
 > **스택**: Next.js 16 (App Router) · PostgreSQL 16 · Prisma 7 · NextAuth v4 · Tailwind CSS 4 · TypeScript 5
 
-## 🎨 최근 주요 변경사항 (v2.7.0)
+## 🎨 최근 주요 변경사항 (v2.8.0)
 
 ### 보안 강화
 - **check-user API 보안**: 패스워드 해시 노출 제거
@@ -19,15 +19,24 @@
 - **CSP 강화**: unsafe-eval 제거
 - **환경변수 검증**: validateEnv() 시작 시 필수 변수 체크
 - **에러 응답 표준화**: apiError() 헬퍼로 내부 정보 미노출
+- **memo-history IDOR 수정**: requireConsultantOwnership 적용
+- **API 레이트 리밋 확대**: customers POST/PATCH/DELETE, consultants POST 추가
+- **relatedTarget null 방어**: 크래시 방지
 
 ### 성능 최적화
 - **DB 인덱스**: Customer 테이블에 7개 인덱스 추가
 - **쿼리 최적화**: Settlement/logs에 select 적용
 - **CSV 스트리밍**: cursor 기반 배치 처리
 - **컴포넌트 분할**: ConsultantList(1148줄→4개), CustomerDetailTabs(1026줄→5개) + dynamic import
+- **검색 쿼리 13→5개 필드**: 핵심 필드로 축소
+- **CustomerRow React.memo**: 불필요한 리렌더링 방지
+- **미사용 CSS 2,018줄 삭제**: 번들 크기 최적화
 
 ### 테스트
-- Vitest **278개** (기존 246 + 신규 32), Playwright E2E 100+개
+- Vitest **278개 + CRUD 관통 24개 + 교차 로그인 7개**, Playwright E2E 150+개
+
+### 테스트 데이터
+- 조교 12명, 고객 50명(3글자 동명이인 없음), 90% 배정, 정산 17건
 
 ### 이전 변경사항
 - **Aurora Dark Theme**: Glassmorphic 효과와 세련된 다크 테마

@@ -17,21 +17,25 @@ export default function ConsultationForm({ customerId }: { customerId: string })
     setLoading(true)
     setError(null)
 
-    const res = await fetch(`/api/customers/${customerId}/logs`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content }),
-    })
+    try {
+      const res = await fetch(`/api/customers/${customerId}/logs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content }),
+      })
 
-    setLoading(false)
+      if (!res.ok) {
+        setError(t('saveFailed'))
+        return
+      }
 
-    if (!res.ok) {
-      setError(t('saveFailed'))
-      return
+      setContent('')
+      router.refresh()
+    } catch {
+      setError('네트워크 오류가 발생했습니다.')
+    } finally {
+      setLoading(false)
     }
-
-    setContent('')
-    router.refresh()
   }
 
   return (

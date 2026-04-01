@@ -1,6 +1,19 @@
 'use client'
 
+import React from 'react'
 import CheckboxGroup from '@/components/CheckboxGroup'
+
+const hoverProps = {
+  style: { padding: '6px 8px', borderRadius: '8px', transition: 'background-color 0.15s, box-shadow 0.15s', cursor: 'pointer' } as React.CSSProperties,
+  onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = 'rgba(129,140,248,0.12)'
+    e.currentTarget.style.boxShadow = 'inset 0 0 0 1px rgba(129,140,248,0.25)'
+  },
+  onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = ''
+    e.currentTarget.style.boxShadow = ''
+  },
+}
 
 const CALL_OPTIONS = ['', '성공(3분 이상)', '부재', '거절', '재통화', 'DCA/결번', '세미나결제', '세미나 안내 문자 발송']
 const TRADING_CHECKBOX = ['국내주식', '해외주식', '암호화폐', '해외선물', 'ETF/외환', '주식/현물']
@@ -62,13 +75,13 @@ export default function ConsultationTab({
             ⏰ 상담 가능 일정/시간 (V2)
           </span>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailDate ?? '상담가능일정'}</label>
           <select className={inputCls} style={inputStyle} value={form.consultAvailDate ?? ''} onChange={(e) => set('consultAvailDate', e.target.value || null)}>
             {CONSULT_DATE_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailTime ?? '상담가능시간'}</label>
           <select
             className={inputCls}
@@ -79,7 +92,7 @@ export default function ConsultationTab({
             {CONSULT_TIME_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldConsultAvailSlot ?? '기타 시간대 (입력)'}</label>
           <input
             className={inputCls}
@@ -122,25 +135,25 @@ export default function ConsultationTab({
 
         <div className="md:col-span-12 my-2"><hr style={{ borderColor: 'var(--aurora-border)' }} /></div>
 
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldCallStatus ?? '통화상태'}</label>
           <select className={inputCls} style={inputStyle} value={form.callStatus ?? ''} onChange={(e) => set('callStatus', e.target.value || null)}>
             {CALL_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
           </select>
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={{ color: 'var(--aurora-rose)' }}>{t.fieldSeminarDate ?? '세미나 참석일'}</label>
           <input type="date" className={inputCls} style={inputStyle} value={form.seminarDate ? new Date(form.seminarDate).toISOString().split('T')[0] : ''} onChange={(e) => set('seminarDate', e.target.value || null)} />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldAge ?? '나이'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.age ?? ''} placeholder="예: 35" onChange={(e) => set('age', e.target.value ? parseInt(e.target.value) : null)} />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={{ color: 'var(--aurora-primary)' }}>{t.fieldNote ?? '참고사항 (V1 문의내용 등)'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.note ?? ''} onChange={(e) => set('note', e.target.value)} placeholder="고객 참고사항" />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={{ color: 'var(--aurora-emerald)' }}>{t.fieldMembershipStartDate ?? '멤버십 가입일'}</label>
           <input type="date" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.membershipStartDate ? new Date(form.membershipStartDate).toISOString().split('T')[0] : ''} readOnly={!isAdmin} onChange={(e) => set('membershipStartDate', e.target.value || null)} />
         </div>
@@ -152,19 +165,19 @@ export default function ConsultationTab({
             트레이딩 성향
           </span>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldSeed ?? '시드'}</label>
           <select className={inputCls} style={inputStyle} value={form.seed ?? ''} onChange={(e) => set('seed', e.target.value || null)}>
             {SEED_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldFuturesExperience ?? '선물경험 (V1)'}</label>
           <select className={inputCls} style={inputStyle} value={form.futuresExperience ?? ''} onChange={(e) => set('futuresExperience', e.target.value || null)}>
             {EXP_OPTIONS.map((o) => <option key={o} value={o}>{o || selectPlaceholder}</option>)}
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldInvestPeriod ?? '투자기간 (V2)'}</label>
           <select className={inputCls} style={inputStyle} value={form.investPeriod ?? ''} onChange={(e) => set('investPeriod', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option>

@@ -106,6 +106,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
         style={{
           width: '95vw',
           height: '92vh',
+          minHeight: '400px',
           maxWidth: '1600px',
           background: 'var(--aurora-surface-1)',
           boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
@@ -124,7 +125,7 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
           onMouseDown={handleDragStart}
         >
           <div className="flex items-center gap-3">
-            <h2 className="font-bold" style={{ color: 'var(--aurora-text)', fontSize: '17px' }}>
+            <h2 className="font-bold" style={{ color: 'var(--aurora-text)', fontSize: '17px', minWidth: '60px' }}>
               {customer?.name ?? '...'}
             </h2>
             {customer?.status && (
@@ -158,12 +159,12 @@ export default function CustomerDetailModal({ customerId, isAdmin, detailTransla
         {/* 본문 */}
         <div className="flex-1 overflow-hidden">
           {loading && (
-            <div className="flex items-center justify-center h-full" style={{ color: 'var(--aurora-text-muted)' }} role="status">
-              <svg className="animate-spin h-8 w-8 mr-3" viewBox="0 0 24 24" aria-hidden="true">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              <span className="font-medium">데이터를 불러오는 중...</span>
+            <div className="animate-pulse p-6 space-y-4" role="status" aria-label="로딩 중">
+              <div className="h-24 rounded-xl" style={{ background: 'var(--aurora-surface-3)' }} />
+              <div className="flex gap-2">
+                {[1,2,3,4].map(i => <div key={i} className="h-10 flex-1 rounded-lg" style={{ background: 'var(--aurora-surface-3)' }} />)}
+              </div>
+              <div className="h-64 rounded-xl" style={{ background: 'var(--aurora-surface-3)' }} />
             </div>
           )}
           {error && (

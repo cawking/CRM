@@ -3,9 +3,14 @@ import { prisma } from '@/lib/prisma'
 import { requireAuth, requireAdmin } from '@/lib/auth-guard'
 import { logAudit } from '@/lib/audit'
 import { sanitizeText, validateEmail, validatePhoneNumber } from '@/lib/sanitization'
+import { apiLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 import { Role } from '@prisma/client'
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req)
+  const limit = apiLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   const { session, error } = await requireAdmin()
   if (error) return error
 
@@ -115,71 +120,15 @@ export async function GET(req: NextRequest) {
 
   const isAdmin = user.role === 'ADMIN'
 
-  // Vercel Best Practice: 최적화된 검색 쿼리
-  // Full Text Search가 설정되어 있으면 사용, 아니면 fallback
+  // 검색: 인덱스가 있는 핵심 필드만 OR 검색 (name, phone, email + 보조 필드)
   if (q) {
-    // PostgreSQL Full Text Search 사용 시도
-    try {
-      // search_vector 컬럼이 있는지 확인
-      const hasSearchVector = await prisma.$queryRaw`
-        SELECT column_name
-        FROM information_schema.columns
-        WHERE table_name = 'Customer'
-        AND column_name = 'search_vector'
-        LIMIT 1
-      ` as any[]
-
-      if (hasSearchVector.length > 0) {
-        // Full Text Search 사용 (10배 빠름)
-        const searchQuery = q.split(' ').join(' & ') // AND 검색
-        const customerIds = await prisma.$queryRaw`
-          SELECT id FROM "Customer"
-          WHERE "search_vector" @@ to_tsquery('simple', ${searchQuery})
-          AND "deletedAt" IS NULL
-        ` as { id: string }[]
-
-        if (customerIds.length > 0) {
-          where.id = { in: customerIds.map(c => c.id) }
-        } else {
-          where.id = 'no-match' // 검색 결과 없음
-        }
-      } else {
-        // Fallback: 기존 OR 검색
-        where.OR = [
-          { name: { contains: q, mode: 'insensitive' } },
-          { phone: { contains: q, mode: 'insensitive' } },
-          { email: { contains: q, mode: 'insensitive' } },
-          { consultMemo: { contains: q, mode: 'insensitive' } },
-          ...(isAdmin ? [{ adminMemo: { contains: q, mode: 'insensitive' } }] : []),
-          { discordNickname: { contains: q, mode: 'insensitive' } },
-          { cafeNickname: { contains: q, mode: 'insensitive' } },
-          { linkcellId: { contains: q, mode: 'insensitive' } },
-          { exchangeEmail: { contains: q, mode: 'insensitive' } },
-          { note: { contains: q, mode: 'insensitive' } },
-          { remarks: { contains: q, mode: 'insensitive' } },
-          { currentConcern: { contains: q, mode: 'insensitive' } },
-          { acquisitionChannel: { contains: q, mode: 'insensitive' } },
-        ]
-      }
-    } catch (err) {
-      // Full Text Search 실패 시 기존 방식 사용
-      console.warn('Full Text Search failed, using fallback:', err)
-      where.OR = [
-        { name: { contains: q, mode: 'insensitive' } },
-        { phone: { contains: q, mode: 'insensitive' } },
-        { email: { contains: q, mode: 'insensitive' } },
-        { consultMemo: { contains: q, mode: 'insensitive' } },
-        ...(isAdmin ? [{ adminMemo: { contains: q, mode: 'insensitive' } }] : []),
-        { discordNickname: { contains: q, mode: 'insensitive' } },
-        { cafeNickname: { contains: q, mode: 'insensitive' } },
-        { linkcellId: { contains: q, mode: 'insensitive' } },
-        { exchangeEmail: { contains: q, mode: 'insensitive' } },
-        { note: { contains: q, mode: 'insensitive' } },
-        { remarks: { contains: q, mode: 'insensitive' } },
-        { currentConcern: { contains: q, mode: 'insensitive' } },
-        { acquisitionChannel: { contains: q, mode: 'insensitive' } },
-      ]
-    }
+    where.OR = [
+      { name: { contains: q, mode: 'insensitive' } },
+      { phone: { contains: q, mode: 'insensitive' } },
+      { email: { contains: q, mode: 'insensitive' } },
+      { note: { contains: q, mode: 'insensitive' } },
+      ...(isAdmin ? [{ adminMemo: { contains: q, mode: 'insensitive' } }] : []),
+    ]
   }
 
   // CONSULTANT는 본인 배정 고객만

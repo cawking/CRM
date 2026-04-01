@@ -75,11 +75,26 @@ const STATUS_LABELS: Record<string, string> = {
   PENDING: '대기', ACTIVE: '상담 중', UNASSIGNED: '미배정', CLOSED: '종료',
 }
 
+const REASON_LABELS: Record<string, string> = {
+  MANUAL_OVERRIDE: '수동 배정', AUTO_ASSIGN: '자동 배정', REASSIGN: '재배정',
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  manual: '수동', webhook: '웹훅', stripe: '스트라이프', linkcell: '링크셀', import: '가져오기',
+}
+
+const CALL_STATUS_LABELS: Record<string, string> = {
+  PENDING: '대기', CONTACTED: '연락완료', NO_ANSWER: '부재중', CALLBACK: '콜백예정', COMPLETED: '완료',
+}
+
 function formatValue(key: string, value: any): string {
   if (value === null || value === undefined || value === '') return '(없음)'
   if (value === true) return '예'
   if (value === false) return '아니오'
   if (key === 'oldStatus' || key === 'newStatus' || key === 'status') return STATUS_LABELS[value] ?? value
+  if (key === 'reason') return REASON_LABELS[value] ?? value
+  if (key === 'source') return SOURCE_LABELS[value] ?? value
+  if (key === 'callStatus') return CALL_STATUS_LABELS[value] ?? value
   if (key === 'seminarPaid') return value ? '결제완료' : '미결제'
   if (key === 'seminarSmsSent') return value ? '발송완료' : '미발송'
   if (key === 'attendanceConfirmed') return value ? '확인' : '미확인'
@@ -90,6 +105,10 @@ function formatValue(key: string, value: any): string {
   if (key === 'membershipStatus') {
     const ms: Record<string, string> = { NONE: '없음', FIRST_PAYMENT: '첫결제', ACTIVE: '활성', EXPIRED: '만료' }
     return ms[value] ?? value
+  }
+  if (key === 'mustChangePassword') return value ? '예' : '아니오'
+  if (key === 'fields' && Array.isArray(value)) {
+    return value.map((f: string) => FIELD_LABELS[f] ?? f).join(', ')
   }
   if (typeof value === 'object') return JSON.stringify(value)
   return String(value)

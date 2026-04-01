@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth-guard'
 import { logAudit } from '@/lib/audit'
+import { apiLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 import bcrypt from 'bcryptjs'
 
 // GET /api/consultants — 조교 전체 목록 (ADMIN only)
@@ -36,6 +37,10 @@ export async function GET() {
 
 // POST /api/consultants — 조교 생성 (ADMIN only)
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req)
+  const limit = apiLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   const { session, error } = await requireAdmin()
   if (error) return error
 

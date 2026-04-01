@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import dynamic from 'next/dynamic'
-
-const ConsultationTab = dynamic(() => import('./tabs/ConsultationTab'))
-const PreparationTab = dynamic(() => import('./tabs/PreparationTab'))
-const NotesTab = dynamic(() => import('./tabs/NotesTab'))
-const SettingsTab = dynamic(() => import('./tabs/SettingsTab'))
+import ConsultationTab from './tabs/ConsultationTab'
+import PreparationTab from './tabs/PreparationTab'
+import NotesTab from './tabs/NotesTab'
+import SettingsTab from './tabs/SettingsTab'
 
 type MemoHistoryItem = {
   id: string
@@ -108,10 +106,10 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
   }
 
   function formatPhone(value: string): string {
-    const digits = value.replace(/\D/g, '').slice(0, 12)
-    if (digits.length <= 4) return digits
-    if (digits.length <= 8) return `${digits.slice(0, 4)}-${digits.slice(4)}`
-    return `${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8)}`
+    const digits = value.replace(/\D/g, '').slice(0, 11)
+    if (digits.length <= 3) return digits
+    if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`
+    return `${digits.slice(0, 3)}-${digits.slice(3, digits.length - 4)}-${digits.slice(digits.length - 4)}`
   }
 
   async function handleConsultantChange(newConsultantId: string) {
@@ -338,41 +336,58 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
 
         {/* 탭 헤더 */}
         <div role="tablist" className="flex overflow-x-auto" style={{ borderBottom: '1px solid var(--aurora-border)' }}>
-          {tabs.map((tab, i) => (
-            <button
-              key={i}
-              role="tab"
-              aria-selected={activeTab === i}
-              aria-controls={`tabpanel-${i}`}
-              id={`tab-${i}`}
-              onClick={() => setActiveTab(i)}
-              className="px-4 py-3 text-[15px] font-bold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset rounded-t-lg mx-1"
-              style={{
-                color: activeTab === i ? tab.color : 'var(--aurora-text-muted)',
-                borderTop: activeTab === i ? `1px solid var(--aurora-border)` : '1px solid transparent',
-                borderLeft: activeTab === i ? `1px solid var(--aurora-border)` : '1px solid transparent',
-                borderRight: activeTab === i ? `1px solid var(--aurora-border)` : '1px solid transparent',
-                borderBottom: 'none',
-                background: activeTab === i ? 'var(--aurora-surface-2)' : 'var(--aurora-surface-3)',
-                '--tw-ring-color': 'var(--aurora-primary)',
-              } as any}
-            >
-              <span className="flex items-center gap-1.5">
-                <span>{tab.icon}</span>
-                <span>{tab.label}</span>
-              </span>
-            </button>
-          ))}
+          {tabs.map((tab, i) => {
+            const isActive = activeTab === i
+            return (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`tabpanel-${i}`}
+                id={`tab-${i}`}
+                onClick={() => setActiveTab(i)}
+                className="px-4 py-3 text-[15px] font-bold whitespace-nowrap transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset rounded-t-lg mx-1"
+                style={{
+                  color: isActive ? tab.color : 'var(--aurora-text-muted)',
+                  borderTop: isActive ? `1px solid var(--aurora-border)` : '1px solid transparent',
+                  borderLeft: isActive ? `1px solid var(--aurora-border)` : '1px solid transparent',
+                  borderRight: isActive ? `1px solid var(--aurora-border)` : '1px solid transparent',
+                  borderBottom: 'none',
+                  background: isActive ? 'var(--aurora-surface-2)' : 'var(--aurora-surface-3)',
+                  cursor: 'pointer',
+                  '--tw-ring-color': 'var(--aurora-primary)',
+                } as any}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'var(--aurora-surface-4)'
+                    e.currentTarget.style.color = tab.color
+                    e.currentTarget.style.transform = 'translateY(-1px)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'var(--aurora-surface-3)'
+                    e.currentTarget.style.color = 'var(--aurora-text-muted)'
+                    e.currentTarget.style.transform = ''
+                  }
+                }}
+              >
+                <span className="flex items-center gap-1.5">
+                  <span>{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
       {/* 스크롤 가능한 본문 영역 */}
       <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="p-5 border rounded-xl shadow-sm"
-             style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-border)' }}
-             role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
         {/* 탭 0: 고객 상담 정보 */}
-        {activeTab === 0 && (
+        <div className="p-5 border rounded-xl shadow-sm"
+             style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-border)', display: activeTab === 0 ? 'block' : 'none' }}
+             role="tabpanel" id="tabpanel-0" aria-labelledby="tab-0">
           <ConsultationTab
             form={form}
             set={set}
@@ -390,10 +405,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             showMemoHistory={showMemoHistory}
             setShowMemoHistory={setShowMemoHistory}
           />
-        )}
+        </div>
 
         {/* 탭 1: 준비사항 */}
-        {activeTab === 1 && (
+        <div className="p-5 border rounded-xl shadow-sm"
+             style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-border)', display: activeTab === 1 ? 'block' : 'none' }}
+             role="tabpanel" id="tabpanel-1" aria-labelledby="tab-1">
           <PreparationTab
             form={form}
             set={set}
@@ -406,10 +423,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             labelStyle={labelStyle}
             selectPlaceholder={selectPlaceholder}
           />
-        )}
+        </div>
 
         {/* 탭 2: 특이사항 */}
-        {activeTab === 2 && (
+        <div className="p-5 border rounded-xl shadow-sm"
+             style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-border)', display: activeTab === 2 ? 'block' : 'none' }}
+             role="tabpanel" id="tabpanel-2" aria-labelledby="tab-2">
           <NotesTab
             form={form}
             set={set}
@@ -419,10 +438,12 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             inputStyle={inputStyle}
             labelCls={labelCls}
           />
-        )}
+        </div>
 
         {/* 탭 3: 비고 */}
-        {activeTab === 3 && (
+        <div className="p-5 border rounded-xl shadow-sm"
+             style={{ background: 'var(--aurora-surface-2)', borderColor: 'var(--aurora-border)', display: activeTab === 3 ? 'block' : 'none' }}
+             role="tabpanel" id="tabpanel-3" aria-labelledby="tab-3">
           <SettingsTab
             form={form}
             set={set}
@@ -444,8 +465,8 @@ export default function CustomerDetailTabs({ customer, customerId, isAdmin, t, o
             setConsultantSearchTerm={setConsultantSearchTerm}
             filteredConsultants={filteredConsultants}
           />
-        )}
-      </div></div>
+        </div>
+      </div>
 
       {/* 고정 하단: 확인 및 저장 버튼 */}
       <div className="p-4 px-6 border-t shrink-0 flex items-center justify-end gap-3"

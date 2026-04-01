@@ -1,6 +1,6 @@
 # 📊 CRM 시스템 데이터베이스 스키마
 
-> **최신 업데이트**: 2026-03-30 (v2.6.0 종합 테스트 체계 + 정산 UI)
+> **최신 업데이트**: 2026-04-01 (v2.8.0 보안 강화 + 성능 최적화 + CRUD 관통 테스트)
 > **데이터베이스**: PostgreSQL 16+
 > **ORM**: Prisma 7.x (PrismaPg adapter)
 
@@ -204,6 +204,7 @@ erDiagram
     *   `externalCustomerId` + `provider` 조합으로 외부 연동 시 중복 생성을 방지합니다.
     *   소프트 삭제 로직(`deletedAt`)을 사용합니다.
     *   **GAS CRM 필드 40+개**: 상담메모, 투자정보, 커뮤니티, 마케팅 관련 (상세는 ERD 참조)
+    *   **DB 인덱스 7개**: `status`, `callStatus`, `seminarPaid`, `membershipStatus`, `deletedAt`, `createdAt DESC`, 복합 인덱스 (검색·필터 성능 최적화)
     *   **멤버십 관리**: `membershipStatus`, `membershipStartDate`, `membershipExpireDate`
     *   **ADMIN_ONLY 필드**: `adminMemo`, `status`, `exchangeJoined`, `depositStatus`, `alumniJoined`, `clubAssigned`, `discordAuthorized`, `cafeUpgraded`, `lectureAccess`, `marketingConsent`, `utmSource`, `name`, `phone`, `email`, `version`, `termsConsent`, `privacyConsent`, 멤버십 필드
 
@@ -235,6 +236,7 @@ erDiagram
     *   `settleMonth`: 정산 월 (YYYY-MM 형식)
     *   `paidAt`: 지급 완료 시 타임스탬프 자동 설정
     *   **빈 상태 UI**: 정산 내역이 없을 때 조교 현황 테이블 표시 (v2.6.0)
+    *   **정산 조교 필터**: Settlement 테이블에서 `distinct consultantId`로 조회하여 정산이 있는 조교만 드롭다운 표시
 
 ### 4. 시스템 운영 (System Logistics)
 
@@ -266,13 +268,13 @@ erDiagram
 
 ---
 
-## 📌 테스트 데이터 현황 (2026-03-30)
+## 📌 테스트 데이터 현황 (2026-04-01)
 
 | 모델 | 건수 | 비고 |
 |------|------|------|
-| User (조교) | 747명 | 한글 이름(3~4글자) |
-| User (관리자) | 1명 | admin@google.com |
-| Customer | 50+명 | 한글 이름 + E2E 테스트 생성 고객 |
-| Payment | 5건 | 테스트 정산 데이터 |
-| Settlement | 5건 | PENDING(2), CONFIRMED(2), PAID(1) |
-| Referral | 5건 | 조교별 1개 |
+| User (조교) | 12명 | 3글자 한글 이름, 동명이인 없음 |
+| User (관리자) | 1~3명 | admin@google.com |
+| Customer | 50명 | 3글자 한글 이름, 동명이인 없음, 90% 조교 배정 |
+| Assignment | 45건 | ROUND_ROBIN |
+| Payment | 17건 | 테스트 정산 데이터 |
+| Settlement | 17건 | PENDING/CONFIRMED/PAID 혼합 |

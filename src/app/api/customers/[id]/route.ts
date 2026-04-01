@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin, requireAuth, requireConsultantOwnership } from '@/lib/auth-guard'
 import { CustomerStatus, MembershipStatus } from '@prisma/client'
 import { logAudit } from '@/lib/audit'
+import { apiLimiter, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 
 const VALID_STATUSES = Object.values(CustomerStatus)
 const VALID_MEMBERSHIP_STATUSES = Object.values(MembershipStatus)
@@ -35,6 +36,10 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const ip = getClientIp(req)
+  const limit = apiLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   const customerId = (await params).id
 
   // CONSULTANT도 수정 가능 (본인 배정 고객 한정)
@@ -163,9 +168,13 @@ export async function GET(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const ip = getClientIp(req)
+  const limit = apiLimiter.check(ip)
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterMs)
+
   const { session, error } = await requireAdmin()
   if (error) return error
 

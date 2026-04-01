@@ -15,11 +15,12 @@ export default function ReferralCheckoutButton({ code }: { code: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
       })
-      const data = await res.json()
       if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
         setError(data.error ?? '결제를 다시 시도해 주세요.')
         return
       }
+      const data = await res.json()
       if (data.url) {
         window.location.href = data.url
       }

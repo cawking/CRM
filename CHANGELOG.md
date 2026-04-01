@@ -4,6 +4,52 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [2.8.0] - 2026-04-01
+
+### 🔒 보안 강화
+- **memo-history IDOR 수정**: requireConsultantOwnership 적용으로 타인 고객 메모 이력 접근 차단
+- **API 레이트 리밋 확대**: customers POST/PATCH/DELETE, consultants POST에 apiLimiter 적용
+- **relatedTarget null 크래시 방지**: ConsultantCard, ConsultantContactEdit의 onBlur 핸들러 null 체크
+- **parseInt NaN 방어**: settlements API 파라미터 파싱 시 fallback 값 적용
+- **정산 상태 enum 검증**: status 필터에 유효값만 허용
+
+### ⚡ 성능 최적화
+- **검색 쿼리 최적화**: 13개 필드 OR 검색 → 5개 핵심 필드(name, phone, email, note, adminMemo)로 축소
+- **CustomerTable 인라인 함수 제거**: 행별 6개 인라인 → 공통 함수 6개로 통합
+- **CustomerRow React.memo**: 테이블 행을 별도 메모이즈드 컴포넌트로 분리
+- **미사용 CSS 삭제**: 5개 파일 2,018줄 제거 (animation-mastery, noir-brutalism, quantum-theme, typography-revolution, quantum-particles)
+- **모바일 반응형 테이블**: overflow-x auto + minWidth 1100px
+
+### 🏗️ 리팩토링
+- **ConsultantCard 분할**: 856줄 → 726줄 (ConsultantContactEdit 분리)
+- **탭 렌더링 개선**: dynamic() import → 일반 import, 조건부 렌더링 → display:none/block
+- **CustomerDetailTabs**: 탭 전환 시 컴포넌트 언마운트 제거로 "로딩 중" 문제 해결
+
+### 🎨 UI/UX
+- **에러 바운더리**: dashboard/error.tsx 추가 (컴포넌트 에러 시 전체 백지화 방지)
+- **스켈레톤 로딩**: 4개 페이지(dashboard, consultants, audit, settlements)에 loading.tsx 추가
+- **모달 CLS 방지**: minHeight 추가 + 스피너 → 스켈레톤으로 교체
+- **탭 버튼 호버**: 마우스 올림 시 배경색/글자색/위치 변화
+- **감사로그 한글화 보강**: reason, source, callStatus, fields 배열 한글 변환 추가
+- **연락처 포맷 수정**: 3개 컴포넌트 formatPhone 4-4-4 → 010-XXXX-XXXX (3-3/4-4)
+- **은행명 숫자 차단**: 프론트엔드 + 백엔드 양쪽 적용
+
+### 🐛 버그 수정
+- **정산 조교 필터**: 전체 조교(937명) → 정산 있는 조교만 드롭다운 표시 (ID 불일치 해결)
+- **정산 엔터키 조회**: SettlementFilter div → form + type="submit"
+- **프론트 fetch 에러 핸들링**: ConsultationForm, CustomerStatusSelect, ReferralCheckoutButton에 try-catch-finally 적용
+
+### 🧪 테스트
+- **전 기능 CRUD 관통 테스트** (24개): 조교/고객/감사로그/정산 전 영역 API+브라우저 검증
+- **교차 로그인 테스트** (7개): 관리자/조교 권한 교차 검증
+- 단위 테스트 **278개** 유지
+- **테스트 데이터 정리**: 조교 12명, 고객 50명(3글자, 동명이인 없음), 90% 배정, 정산 17건
+
+### 📋 Playwright 설정 개선
+- 테스트 타임아웃 30초 → 60초
+- 네비게이션 타임아웃 30초
+- 로컬 retry 1회 추가
+
 ## [2.7.0] - 2026-03-31
 
 ### 🔒 보안 강화

@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireConsultantOwnership } from '@/lib/auth-guard'
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const [session, { id: customerId }] = await Promise.all([
-    getServerSession(authOptions),
-    params,
-  ])
-  const user = session?.user as any
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id: customerId } = await params
+  const { error } = await requireConsultantOwnership(customerId)
+  if (error) return error
 
   const auditLogs = await prisma.auditLog.findMany({
     where: { targetType: 'CUSTOMER', targetId: customerId, action: 'CUSTOMER_UPDATED' },

@@ -1,5 +1,19 @@
 'use client'
 
+import React from 'react'
+
+const hoverProps = {
+  style: { padding: '6px 8px', borderRadius: '8px', transition: 'background-color 0.15s, box-shadow 0.15s', cursor: 'pointer' } as React.CSSProperties,
+  onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = 'rgba(129,140,248,0.12)'
+    e.currentTarget.style.boxShadow = 'inset 0 0 0 1px rgba(129,140,248,0.25)'
+  },
+  onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = ''
+    e.currentTarget.style.boxShadow = ''
+  },
+}
+
 type PreparationTabProps = {
   form: Record<string, any>
   set: (field: string, value: any) => void
@@ -33,44 +47,44 @@ export default function PreparationTab({
             관리자 전용 항목
           </span>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldExchangeJoined ?? '거래소 가입'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.exchangeJoined ?? ''} disabled={!isAdmin} onChange={(e) => set('exchangeJoined', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldDepositStatus ?? '입금여부'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.depositStatus ?? ''} disabled={!isAdmin} onChange={(e) => set('depositStatus', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
           </select>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldLectureAccess ?? '강의개방 여부'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.lectureAccess ?? ''} disabled={!isAdmin} onChange={(e) => set('lectureAccess', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option><option value="1주차">1주차</option><option value="2주차 완료">2주차 완료</option>
           </select>
         </div>
 
-        <div className="md:col-span-3">
+        <div className="md:col-span-3" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldAlumniJoined ?? '동문회 가입'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.alumniJoined ?? ''} disabled={!isAdmin} onChange={(e) => set('alumniJoined', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
           </select>
         </div>
-        <div className="md:col-span-3">
+        <div className="md:col-span-3" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldClubAssigned ?? '동아리편성'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.clubAssigned ?? ''} disabled={!isAdmin} onChange={(e) => set('clubAssigned', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
           </select>
         </div>
-        <div className="md:col-span-3">
+        <div className="md:col-span-3" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldDiscordAuthorized ?? '디스코드 권한'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.discordAuthorized ?? ''} disabled={!isAdmin} onChange={(e) => set('discordAuthorized', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
           </select>
         </div>
-        <div className="md:col-span-3">
+        <div className="md:col-span-3" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldCafeUpgraded ?? '카페 등업'}</label>
           <select className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.cafeUpgraded ?? ''} disabled={!isAdmin} onChange={(e) => set('cafeUpgraded', e.target.value || null)}>
             <option value="">{selectPlaceholder}</option><option value="NO">NO</option><option value="YES">YES</option>
@@ -97,19 +111,19 @@ export default function PreparationTab({
           </div>
         </div>
 
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldExchangeEmail ?? '거래소 이메일'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.exchangeEmail ?? ''} onChange={(e) => set('exchangeEmail', e.target.value)} />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldLinkcellId ?? '링크셀 아이디'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.linkcellId ?? ''} onChange={(e) => set('linkcellId', e.target.value)} />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldDiscordNickname ?? '디스코드 닉네임'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.discordNickname ?? ''} onChange={(e) => set('discordNickname', e.target.value)} />
         </div>
-        <div className="md:col-span-6">
+        <div className="md:col-span-6" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldCafeNickname ?? '카페 닉네임'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.cafeNickname ?? ''} onChange={(e) => set('cafeNickname', e.target.value)} />
         </div>

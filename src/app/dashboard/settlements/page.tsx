@@ -70,11 +70,11 @@ export default async function SettlementsPage({
       _sum: { amount: true },
       _count: true,
     }),
-    prisma.user.findMany({
-      where: { role: 'CONSULTANT' },
-      select: { id: true, name: true },
-      orderBy: { name: 'asc' },
-    }),
+    prisma.settlement.findMany({
+      select: { consultant: { select: { id: true, name: true } } },
+      distinct: ['consultantId'],
+      orderBy: { consultant: { name: 'asc' } },
+    }).then((rows) => rows.map((r) => r.consultant)),
     prisma.settlement.count({
       where: { status: 'PENDING', payment: { settleAt: { lte: new Date() } } },
     }),

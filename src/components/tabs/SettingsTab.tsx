@@ -1,5 +1,19 @@
 'use client'
 
+import React from 'react'
+
+const hoverProps = {
+  style: { padding: '6px 8px', borderRadius: '8px', transition: 'background-color 0.15s, box-shadow 0.15s', cursor: 'pointer' } as React.CSSProperties,
+  onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = 'rgba(129,140,248,0.12)'
+    e.currentTarget.style.boxShadow = 'inset 0 0 0 1px rgba(129,140,248,0.25)'
+  },
+  onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.backgroundColor = ''
+    e.currentTarget.style.boxShadow = ''
+  },
+}
+
 type SettingsTabProps = {
   form: Record<string, any>
   set: (field: string, value: any) => void
@@ -51,7 +65,7 @@ export default function SettingsTab({
             기타 시스템 정보
           </span>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={{ color: 'var(--aurora-primary)', fontWeight: 'bold' }}>{t.fieldConsultant ?? '담당조교'}</label>
           {isAdmin ? (
             <div className="flex gap-2">
@@ -82,33 +96,33 @@ export default function SettingsTab({
             <input type="text" className={inputCls} style={readonlyStyle} value={customer._consultantName ?? ''} readOnly />
           )}
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldUtmSource ?? 'UTM 소스'}</label>
           <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.utmSource ?? ''} readOnly={!isAdmin} onChange={(e) => set('utmSource', e.target.value)} />
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldAcquisitionChannel ?? '유입경로'}</label>
           <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.acquisitionChannel ?? ''} readOnly={!isAdmin} onChange={(e) => set('acquisitionChannel', e.target.value)} />
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldMarketingConsent ?? '마케팅동의'}</label>
           <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.marketingConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('marketingConsent', e.target.value)} />
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldTermsConsent ?? '이용약관동의'}</label>
           <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.termsConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('termsConsent', e.target.value)} />
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-4" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldPrivacyConsent ?? '개인정보동의'}</label>
           <input type="text" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.privacyConsent ?? ''} readOnly={!isAdmin} onChange={(e) => set('privacyConsent', e.target.value)} />
         </div>
 
-        <div className="md:col-span-12">
+        <div className="md:col-span-12" {...hoverProps}>
           <label className={labelCls} style={labelStyle}>{t.fieldRemarks ?? '비고'}</label>
           <input type="text" className={inputCls} style={inputStyle} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
         </div>
-        <div className="md:col-span-12">
+        <div className="md:col-span-12" {...hoverProps}>
           <label htmlFor="cd-email" className={labelCls} style={labelStyle}>{t.fieldEmail ?? '이메일'}</label>
           <input id="cd-email" type="email" className={inputCls} style={isAdmin ? inputStyle : readonlyStyle} value={form.email ?? ''} readOnly={!isAdmin} onChange={(e) => set('email', e.target.value)} />
         </div>
