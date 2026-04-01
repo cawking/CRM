@@ -105,20 +105,31 @@ export default function SettlementFilter({
       </div>
       <div className="relative" ref={dropdownRef}>
         <label htmlFor="sf-consultant" className="block text-[15px] font-medium mb-1" style={{ color: 'var(--aurora-text-secondary)' }}>{t('filterConsultant')}</label>
-        <input
-          id="sf-consultant"
-          type="text"
-          value={consultantQuery}
-          onChange={(e) => {
-            setConsultantQuery(e.target.value)
-            setConsultantId('')
-            setShowDropdown(true)
-          }}
-          onFocus={() => setShowDropdown(true)}
-          placeholder={t('filterConsultantSearch')}
-          className="text-[15px] rounded-lg px-3 py-1.5 w-40 focus:outline-none focus-visible:ring-2"
-          style={inputStyle}
-        />
+        <div className="relative">
+          <input
+            id="sf-consultant"
+            type="text"
+            value={consultantQuery}
+            onChange={(e) => {
+              setConsultantQuery(e.target.value)
+              setConsultantId('')
+              setShowDropdown(true)
+            }}
+            onFocus={() => setShowDropdown(true)}
+            placeholder={t('filterConsultantSearch')}
+            className="text-[15px] rounded-lg px-3 py-1.5 w-40 pr-7 focus:outline-none focus-visible:ring-2"
+            style={inputStyle}
+          />
+          {consultantQuery && (
+            <button
+              type="button"
+              onClick={() => { setConsultantQuery(''); setConsultantId('') }}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[13px] w-5 h-5 rounded-full flex items-center justify-center transition-colors"
+              style={{ color: 'var(--aurora-text-muted)', background: 'var(--aurora-surface-4)' }}
+              aria-label="조교 필터 지우기"
+            >✕</button>
+          )}
+        </div>
         {showDropdown && (
           <div className="absolute z-50 top-full left-0 mt-1 w-56 rounded-lg max-h-48 overflow-y-auto"
             style={{ background: 'var(--aurora-surface-2)', border: '1px solid var(--aurora-border-strong)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
@@ -163,6 +174,22 @@ export default function SettlementFilter({
       >
         {t('filterSearch')}
       </button>
+      {(status || settleMonth || consultantId) && (
+        <button
+          type="button"
+          onClick={() => {
+            setStatus('')
+            setSettleMonth('')
+            setConsultantId('')
+            setConsultantQuery('')
+            router.push('/dashboard/settlements')
+          }}
+          className="text-[15px] px-3 py-1.5 rounded-lg font-medium transition-colors"
+          style={{ background: 'var(--aurora-surface-4)', color: 'var(--aurora-text-muted)' }}
+        >
+          초기화
+        </button>
+      )}
     </form>
   )
 }
